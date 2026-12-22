@@ -34,6 +34,14 @@ python -m report.make_report --route NH744 --data results --basemap
 `refresh` puts the newest predictions into the sheet after an engine run and keeps every answer. The PDF
 picks up `validation.csv` and `worst_ten_check.csv` by itself.
 
+**Finished PDFs** go in `report/pdf/`, one per route, so they can be opened from the repository.
+`report/output/` is for trial runs and git ignores it. After the results or the sheet change, make them again:
+
+```
+python -m report.make_report --route NH744 --data results --basemap --out report/pdf/NH744_audit.pdf
+python -m report.make_report --route NH183 --data results --basemap --out report/pdf/NH183_audit.pdf
+```
+
 The files are checked with `engine/validate_contract.py`, and the script stops if they break
 [CONTRACT.md](../CONTRACT.md). It then compares them with `engine/irc_table.json`. If the table was
 corrected after the results were made, or its values are unverified, the PDF says so under

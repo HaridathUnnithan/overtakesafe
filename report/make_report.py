@@ -504,14 +504,16 @@ def validation_text(summary, sheet):
         if sheet["unclear"]:
             notes += f"{sheet['unclear']} more could not be judged and are not counted. "
         if sheet["blank"]:
-            notes += f"{sheet['blank']} of the {sheet['rows']} chosen segments are still to be checked. "
+            notes += (f"Only {checked + sheet['unclear']} of the {sheet['rows']} chosen segments have been "
+                      f"checked so far; {sheet['blank']} are still to do. ")
         notes += "Checked by: " + "; ".join(
             f"{name}, {n} segments" for name, n in sheet["by_checker"].items()) + "."
     else:
         block = summary["validation"]
         checked, matches, notes = block["segments_checked"], block["matches"], block["notes"]
     if not checked:
-        return "No segments have been checked yet, so accuracy on the ground is not known."
+        return ("This route is not validated. No segments have been checked against street-level imagery "
+                "or on site, so accuracy on the ground is not known.")
     # a percentage of a half-done sheet would look more certain than it is
     share = "" if sheet and sheet["blank"] else f" ({100 * matches / checked:.0f}%)"
     text = (f"{matches} of {checked} segments checked in street-level imagery matched the "
