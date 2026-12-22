@@ -28,7 +28,7 @@ The engine writes two files per route, and the dashboard and report read them:
 `<route_id>_segments.geojson` and `<route_id>_summary.json`.
 Field meanings are in [CONTRACT.md](CONTRACT.md). Do not change the format without telling the whole team.
 
-Real output is in `results/`. `sample_results/` has fake files in the same format.
+Real output is in `results/`, with a comparison run for a wider view in `results/clearance_8m/`. `sample_results/` has fake files in the same format.
 
 ```python
 import json

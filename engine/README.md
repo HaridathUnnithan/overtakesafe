@@ -49,6 +49,14 @@ The steps also run one at a time: `python -m engine.fetch_data NH744`, then `pyt
 
 Not modelled: trees, buildings, night-time headlight range, and the driver sitting left of the centreline.
 
+## Two clearances
+
+Every run also repeats the calculation with `compare_clearance_m` (8 m), because the real clear view differs from bend to
+bend. The 5 m run stays the main result, in `results/`. The dashboard does not pick up the 8 m files, because they are in a subfolder.
+
+- `results/clearance_8m/` has the same two files for 8 m. The route name in them says "comparison only".
+- `results/NH744_clearance.csv` lists every segment with both results and a `red_at_both` column.
+
 ## What the NH744 results show
 
 33 km at 50 km/h. Each row changes one setting.
@@ -57,14 +65,16 @@ Not modelled: trees, buildings, night-time headlight range, and the driver sitti
 |---|---|---|---|
 | **As configured** | 55% | 45% | 0% |
 | Clearance 3 m, not 5 | 85% | 15% | 0% |
-| Clearance 8 m, not 5 | 33% | 66% | 1% |
+| Clearance 8 m, not 5 | 34% | 65% | 1% |
 | Forward direction only | 50% | 47% | 3% |
 | Smoothing 200 m, not 300 | 56% | 44% | 0.3% |
 | 1.2 m object for stopping too | 55% | 44% | 0.3% |
 
 - **Bends decide almost everything.** Crests are the shorter limit in 10 of 329 segments.
-- **The clearance is the biggest uncertainty.** 5 m is assumed everywhere. Measuring it at a few bends, on site or from
-  street photos, would improve the results more than anything else.
+- **The clearance is the biggest uncertainty.** 5 m is assumed everywhere, which is too strict where the ground beside the
+  road is open. Measuring it at more bends would improve the results more than anything else.
+- **111 of the 182 red segments stay red with 8 m.** They add up to 11.1 km in 33 stretches and are the firmest findings.
+  The other 71 are red only if the view is as narrow as 5 m, so check those on site first.
 - **Object height.** Compared with 1.2 m for everything, the 0.15 m stopping check turns 4 more segments red at 60 km/h and 2
   more at 100 km/h, and none at 50 or 80 km/h. At 50 km/h it also turns the only green segment (at 9.6 km) amber. A
   driver there can see an oncoming car 255 m away, enough for the 235 m needed, but a low object only 132 m away.
