@@ -2,7 +2,7 @@
 import streamlit as st
 
 from routes import find_routes
-from ui import pick_route
+from ui import pick_route, report_button
 from views import driver_alert, method, overview, route_map, worst_spots
 
 st.set_page_config(page_title="OvertakeSafe", page_icon="🛣️", layout="wide")
@@ -25,4 +25,5 @@ page = st.navigation([
     st.Page(lambda: method.show(route), title="Method and credits", icon=":material/info:", url_path="method"),
 ])
 route = pick_route(available)
+report_button(route)
 page.run()
