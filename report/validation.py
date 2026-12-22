@@ -47,7 +47,11 @@ def make_sheet(segments, n_flagged, n_ok, seed):
     chosen = (pick(by_status["ssd_deficit"], n_red, rng)
               + pick(by_status["no_overtaking"], n_flagged - n_red, rng)
               + pick(by_status["overtake_ok"], n_ok, rng))
-    chosen.sort(key=lambda s: s["chainage_start_m"])
+    # hill roads can have almost no green, so also check the amber segments with the longest view
+    spare = [s for s in by_status["no_overtaking"] if s not in chosen]
+    spare.sort(key=lambda s: s["available_sd_m"], reverse=True)
+    extra = spare[:max(0, n_ok - len(by_status["overtake_ok"]))]
+    chosen = sorted(chosen + extra, key=lambda s: s["chainage_start_m"])
     rows = []
     for seg in chosen:
         lat, lon = midpoint(seg)
@@ -60,6 +64,7 @@ def make_sheet(segments, n_flagged, n_ok, seed):
             "required_ssd_m": seg["required_ssd_m"], "required_osd_m": seg["required_osd_m"],
             "street_view_forward": street_view_url(seg),
             "street_view_backward": street_view_url(seg, backward=True),
+            "notes": "Longest amber view, too few green segments" if seg in extra else "",
         })
     return rows
 

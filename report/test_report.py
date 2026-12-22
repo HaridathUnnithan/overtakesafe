@@ -16,17 +16,39 @@ class ReportTest(unittest.TestCase):
     def setUp(self):
         self.summary, self.segments = load_route(SAMPLE, "NH744")
 
-    def test_red_spots_rank_first_and_touching_segments_join(self):
+    def test_spots_rank_red_first_and_stay_apart_and_short(self):
         spots = make_report.dangerous_spots(self.segments)
         reds = [s["worst"]["status"] == "ssd_deficit" for s in spots]
         self.assertEqual(reds, sorted(reds, reverse=True))
-        self.assertEqual(sum(reds), self.summary["n_ssd_deficit_spots"])
+        starts = sorted(s["worst"]["chainage_start_m"] for s in spots)
+        self.assertTrue(all(b - a > make_report.SPOT_GAP_M for a, b in zip(starts, starts[1:])))
+        self.assertTrue(all(len(s["segments"]) <= 3 for s in spots))
+
+    def test_design_speed_gives_the_same_red_length_as_the_file(self):
+        speed = self.segments[0]["design_speed_kmph"]
+        lengths = make_report.lengths_at_speed(self.segments, load_table(), speed)
+        red = sum(s["chainage_end_m"] - s["chainage_start_m"] for s in self.segments
+                  if s["status"] == "ssd_deficit")
+        self.assertEqual(lengths["ssd_deficit"], red)
+
+    def test_clearance_runs_that_do_not_fit_the_results_are_left_out(self):
+        path = make_report.HERE / "clearance_runs.csv"
+        self.assertEqual(len(make_report.load_clearance_runs(path, "NH744", 5, 18_200)), 3)
+        self.assertEqual(make_report.load_clearance_runs(path, "NH744", 5, 12_000), [])
+        self.assertEqual(make_report.load_clearance_runs(path, "NH183", 5, 12_000), [])
+
+    def test_short_green_gap_is_not_an_overtaking_zone(self):
+        def road(length):
+            return [{"chainage_start_m": 0, "chainage_end_m": length, "required_osd_m": 235,
+                     "status": "overtake_ok"}]
+        self.assertEqual(len(make_report.overtaking_zones(road(700))), 0)
+        self.assertEqual(len(make_report.overtaking_zones(road(705))), 1)
 
     def test_cost_quantities(self):
-        seg = {"chainage_start_m": 0, "chainage_end_m": 120,
-               "recommendation": "Double yellow centre line + No Overtaking sign"}
+        seg = {"chainage_start_m": 0, "chainage_end_m": 1000,
+               "recommendation": "Continuous no-overtaking centre line + No Overtaking sign"}
         self.assertEqual(make_report.quantities([seg]),
-                         {"marking": 36, "stud": 20, "sign": 2, "chevron": 0})
+                         {"marking": 150, "stud": 167, "sign": 6, "chevron": 0})
 
     def test_results_older_than_the_table_are_reported(self):
         table = load_table()

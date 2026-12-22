@@ -17,6 +17,7 @@ from xml.sax.saxutils import escape
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib import patheffects
 from matplotlib.collections import LineCollection
 from matplotlib.lines import Line2D
 from reportlab.lib import colors
@@ -26,7 +27,7 @@ from reportlab.lib.units import mm
 from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate,
                                 Spacer, Table, TableStyle)
 
-from engine.classify import advisory_speed, load_table, required_distances
+from engine.classify import advisory_speed, load_table, required_distances, status_for
 from report.route_data import (STATUS_LABEL, ContractError, length_m, load_route, midpoint, runs,
                                street_view_url)
 from report.validation import score_sheet
@@ -39,11 +40,17 @@ WIDTH = A4[0] - 36 * mm
 
 STRAIGHT_RADIUS_M = 9999  # the engine writes this for straight road
 
-# Cost quantities. These are our planning assumptions, stated in the report.
-LINE_WIDTH_M, LINES, STUD_SPACING_M, SIGNS_PER_STRETCH, CHEVRON_SPACING_M = 0.15, 2, 6, 2, 20
+CHART_TOP = 1.35  # the chart stops at this many times the overtaking distance
 
-# IRC:35-2015 Table 4.1: (speed up to, minimum visibility distance in m)
-IRC35_MVD = [(50, 75), (65, 120), (80, 170), (math.inf, 240)]
+# Cost quantities. These are our planning assumptions, stated in the report.
+LINE_WIDTH_M = 0.15  # one continuous line, IRC:35-2015 Table 4.3 and Fig. 4.5
+STUD_SPACING_M = 6
+SIGN_REPEAT_M = 400  # No Overtaking repeaters, IRC:73-2023 clause 5.4.3
+CHEVRON_SPACING_M, MIN_CHEVRONS = 20, 10
+
+# IRC:73-2023 clause 5.4.3: an overtaking zone is at least 3 x OSD long
+ZONE_OSD_MULTIPLE = 3
+SPOT_GAP_M = 300  # keep the top ten at different places
 
 BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=9.5, leading=13.5,
                       textColor=INK, spaceAfter=5)
@@ -76,18 +83,48 @@ def severity(seg):
 
 
 def dangerous_spots(segments, count=10):
-    """Join touching segments of one status into spots and return the worst ones."""
+    """The worst places, each with its touching neighbours of the same status.
+
+    A flagged stretch can run for kilometres, so spots are built around single worst segments.
+    """
     spots = []
-    for status in ("ssd_deficit", "no_overtaking"):
-        for group in runs(segments, lambda s: s["status"] == status):
-            spots.append({"segments": group, "worst": max(group, key=severity)})
-    spots.sort(key=lambda s: severity(s["worst"]), reverse=True)
-    return spots[:count]
+    for i in sorted((i for i, s in enumerate(segments) if is_flagged(s)),
+                    key=lambda i: severity(segments[i]), reverse=True):
+        worst = segments[i]
+        if any(abs(worst["chainage_start_m"] - s["worst"]["chainage_start_m"]) <= SPOT_GAP_M
+               for s in spots):
+            continue
+        near = [s for s in segments[max(0, i - 1):i + 2] if s["status"] == worst["status"]]
+        spots.append({"segments": near, "worst": worst})
+        if len(spots) == count:
+            break
+    return spots
 
 
-def below_irc35(seg):
-    limit = next(mvd for speed, mvd in IRC35_MVD if seg["design_speed_kmph"] <= speed)
-    return seg["available_sd_m"] < limit
+def overtaking_zones(segments):
+    """Green stretches long enough to be a real overtaking zone."""
+    return [g for g in runs(segments, lambda s: not is_flagged(s))
+            if length_m(g) >= ZONE_OSD_MULTIPLE * max(s["required_osd_m"] for s in g)]
+
+
+def lengths_at_speed(segments, table, speed):
+    """Metres of each status if everyone drove at this speed."""
+    ssd, osd = required_distances(table, speed)
+    totals = dict.fromkeys(STATUS_LABEL, 0)
+    for s in segments:
+        totals[status_for(s["available_sd_m"], ssd, osd)] += length_m([s])
+    return totals
+
+
+def load_clearance_runs(path, route_id, assumed, red_m):
+    """Red km from engine runs with other clearances: [(clearance, km), ...], or [] if out of date."""
+    with open(path, newline="", encoding="utf-8") as f:
+        found = sorted((float(r["clearance_m"]), float(r["red_km"])) for r in csv.DictReader(f)
+                       if r["route_id"] == route_id)
+    if found and abs(dict(found).get(assumed, math.inf) - red_m / 1000) > 0.1:
+        print(f"Warning: {path} does not fit these results, so it is left out. Run it again.")
+        return []
+    return found
 
 
 def load_rates(path):
@@ -98,14 +135,16 @@ def load_rates(path):
 
 def quantities(segments):
     """Turn the recommendation text into quantities, one treatment per touching stretch."""
-    def stretches(*words):
-        return runs(segments, lambda s: any(w in s["recommendation"].lower() for w in words))
+    def stretches(words):
+        return [length_m(g) for g in
+                runs(segments, lambda s: words in s["recommendation"].lower())]
 
-    lines = sum(length_m(g) for g in stretches("yellow", "centre line"))
-    signs = SIGNS_PER_STRETCH * (len(stretches("overtaking sign")) + len(stretches("advisory")))
-    chevrons = sum(max(4, math.ceil(length_m(g) / CHEVRON_SPACING_M))
-                   for g in stretches("chevron"))
-    return {"marking": lines * LINES * LINE_WIDTH_M, "stud": math.ceil(lines / STUD_SPACING_M),
+    lines = sum(stretches("centre line"))
+    signs = sum(2 * math.ceil(m / SIGN_REPEAT_M) for m in stretches("overtaking sign"))
+    signs += 2 * len(stretches("advisory speed"))
+    chevrons = sum(max(MIN_CHEVRONS, math.ceil(m / CHEVRON_SPACING_M))
+                   for m in stretches("chevron"))
+    return {"marking": lines * LINE_WIDTH_M, "stud": math.ceil(lines / STUD_SPACING_M),
             "sign": signs, "chevron": chevrons}
 
 
@@ -177,9 +216,10 @@ def draw_map(segments, spots, basemap):
     mid_lat = (min(lats) + max(lats)) / 2
     squash = math.cos(math.radians(mid_lat))
     # frame the route in the box, keeping the true shape
-    fig_w, fig_h = 7.0, 4.3
+    fig_w = 7.0
     span_x = max((max(lons) - min(lons)) * squash, 1e-4) * 1.12
-    span_y = max(max(lats) - min(lats), 1e-4) * 1.2
+    span_y = max(max(lats) - min(lats), 1e-4) * 1.45  # room for the number labels
+    fig_h = min(4.0, max(3.0, fig_w * span_y / span_x))
     span_y = max(span_y, span_x * fig_h / fig_w)
     span_x = max(span_x, span_y * fig_w / fig_h)
     mid_lon = (min(lons) + max(lons)) / 2
@@ -202,8 +242,26 @@ def draw_map(segments, spots, basemap):
             colors=STATUS_COLOR[status], linewidths=STATUS_WIDTH[status], capstyle="round",
             zorder=3 + list(STATUS_LABEL).index(status)))
 
-    # number the worst spots, pushing labels off the road and away from each other
+    # kilometre marks, so places on the map can be found in the tables
+    halo = [patheffects.withStroke(linewidth=2.5, foreground="white")]
+    first, last = segments[0], segments[-1]
+    step = 5000 if last["chainage_end_m"] - first["chainage_start_m"] > 8000 else 500
+    marks = [(first["coords"][0], first["chainage_start_m"]),
+             (last["coords"][-1], last["chainage_end_m"])]
+    for at in range(0, int(last["chainage_end_m"] - step / 2), step):
+        if at > first["chainage_start_m"] + step / 2:
+            seg = min(segments, key=lambda s: abs(s["chainage_start_m"] - at))
+            marks.append((seg["coords"][0], at))
     placed = []
+    for (lon, lat), at in marks:
+        x0, y0 = ax.transData.transform((lon, lat)) * 72 / fig.dpi
+        placed += [(x0 + dx, y0 - 12) for dx in (-9, 0, 9)]  # keep spot numbers off the label
+        ax.plot(lon, lat, "o", ms=4.5, mfc="white", mec=INK, zorder=7)
+        ax.annotate(f"km {at / 1000:.1f}".replace(".0", ""), (lon, lat), xytext=(0, -14),
+                    textcoords="offset points", ha="center", fontsize=7.5, color=INK, zorder=8,
+                    path_effects=halo)
+
+    # number the worst spots, pushing labels off the road and away from each other
     for number, spot in enumerate(spots, 1):
         lat, lon = midpoint(spot["worst"])
         x0, y0 = ax.transData.transform((lon, lat)) * 72 / fig.dpi
@@ -217,10 +275,6 @@ def draw_map(segments, spots, basemap):
                     ha="center", va="center", fontsize=8, fontweight="bold", color="white",
                     bbox={"boxstyle": "circle,pad=0.25", "fc": INK, "ec": "white"},
                     arrowprops={"arrowstyle": "-", "color": INK, "lw": 0.8}, zorder=8)
-    for seg, name, end in ((segments[0], "Start", 0), (segments[-1], "End", -1)):
-        ax.annotate(name, seg["coords"][end], xytext=(0, -13), textcoords="offset points",
-                    ha="center", fontsize=8, color=INK, zorder=8)
-
     # scale bar: the longest round length under a quarter of the width
     metres_wide = span_x * 111_320
     bar = max(b for b in (50, 100, 200, 500, 1000, 2000, 5000, 10_000, 20_000)
@@ -242,7 +296,7 @@ def draw_profile(segments):
     """Available sight distance along the route against the two required distances."""
     fig, ax = plt.subplots(figsize=(7, 2.5), constrained_layout=True)
     # stay on one scale: long clear views are cut at the top of the chart
-    top = 1.35 * max(s["required_osd_m"] for s in segments)
+    top = CHART_TOP * max(s["required_osd_m"] for s in segments)
     for status in STATUS_LABEL:
         group = [s for s in segments if s["status"] == status]
         ax.bar([s["chainage_start_m"] / 1000 for s in group],
@@ -297,6 +351,22 @@ def km(metres):
     return f"{metres / 1000:.1f} km"
 
 
+def percent(share):
+    """Whole percent, without rounding a small rest away to 0% or 100%."""
+    if 0 < share < 0.01:
+        return "under 1%"
+    return "over 99%" if 0.99 < share < 1 else f"{100 * share:.0f}%"
+
+
+def cause(seg):
+    """What limits the view at this segment."""
+    if seg["vertical_sd_m"] < seg["horizontal_sd_m"]:
+        return "Crest"
+    if seg["curve_radius_m"] >= STRAIGHT_RADIUS_M:
+        return "Bend"
+    return f"Bend, radius {seg['curve_radius_m']:.0f} m"
+
+
 def spots_table(spots, rates):
     rows, extra = [], []
     for number, spot in enumerate(spots, 1):
@@ -304,25 +374,64 @@ def spots_table(spots, rates):
         lat, lon = midpoint(worst)
         rule = "to stop" if worst["status"] == "ssd_deficit" else "to overtake"
         needed = worst["available_sd_m"] + shortfall(worst)
-        speeds = [s["advisory_speed_kmph"] for s in group if s["advisory_speed_kmph"] is not None]
-        fix = worst["recommendation"]
-        if speeds and "km/h" not in fix:
-            fix += f". Advise {min(speeds)} km/h"
         url = escape(street_view_url(worst), {'"': "&quot;"})
         rows.append([
             para(number, CELL),
             para(f"{group[0]['chainage_start_m'] / 1000:.1f} to "
                  f"{group[-1]['chainage_end_m'] / 1000:.1f}", CELL),
             Paragraph(f'<link href="{url}" color="#1f5fbf">{lat:.5f}, {lon:.5f}</link>', CELL),
-            para(f"{worst['available_sd_m']:.0f} m of {needed:.0f} m needed {rule}", CELL),
+            para(cause(worst), CELL),
+            para(f"Sees {worst['available_sd_m']:.0f} m, needs {needed:.0f} m {rule}", CELL),
             para(f"{shortfall(worst):.0f} m", CELL),
-            para(fix, CELL),
+            para(worst["recommendation"], CELL),
             para(rupees(cost(group, rates)), CELL),
         ])
         extra.append(("LINEBEFORE", (0, number), (0, number), 4, STATUS_COLOR[worst["status"]]))
-    widths = [w * mm for w in (9, 20, 27, 33, 17, 45, 23)]
-    return table(["#", "Chainage (km)", "Worst point (lat, lon)", "Sight distance", "Shortfall",
-                  "Recommended fix", "Rough cost"], rows, widths, extra)
+    widths = [w * mm for w in (8, 18, 19, 21, 25, 17, 47, 19)]
+    return table(["#", "Chainage (km)", "Worst point", "View blocked by", "Sight distance",
+                  "Shortfall", "Recommended fix", "Rough cost"], rows, widths, extra)
+
+
+def speed_table(segments, table_irc, design_speed):
+    speeds = sorted({r["speed_kmph"] for r in table_irc["rows"]} | {design_speed})
+    total, rows = length_m(segments), []
+    for speed in speeds:
+        ssd, osd = required_distances(table_irc, speed)
+        lengths = lengths_at_speed(segments, table_irc, speed)
+        name = f"{speed:g} km/h" + (" (this audit)" if speed == design_speed else "")
+        rows.append([para(name, CELL), para(f"{ssd:.0f} m", CELL), para(f"{osd:.0f} m", CELL)]
+                    + [para(f"{km(lengths[s])} ({percent(lengths[s] / total)})", CELL)
+                       for s in ("ssd_deficit", "no_overtaking", "overtake_ok")])
+    return table(["If traffic drives at", "Needed to stop", "Needed to overtake",
+                  "Cannot stop in time", "No overtaking", "Overtaking OK"],
+                 rows, [w * mm for w in (36, 24, 27, 30, 29, 28)])
+
+
+def clearance_text(clearance_runs, assumed):
+    text = ("The clear view beside the road matters most. We assumed it reaches "
+            f"{assumed:g} m from the centre line everywhere, which was not measured. ")
+    if clearance_runs:
+        shown = ", ".join(f"{red:.1f} km with {c:g} m" for c, red in clearance_runs)
+        text += f"Running the tool with other values, drivers cannot stop in time on {shown}. "
+    return text + "Measure this first on site."
+
+
+def key_assumptions_text(segments, table_irc, clearance_runs, clearance, design):
+    """Page 1 warning: the red length depends on two assumed numbers."""
+    total = length_m(segments)
+    speeds = [r["speed_kmph"] for r in table_irc["rows"]]
+    near = [max((v for v in speeds if v < design), default=None),
+            min((v for v in speeds if v > design), default=None)]
+    by_speed = " and ".join(
+        f"{percent(lengths_at_speed(segments, table_irc, v)['ssd_deficit'] / total)} at {v:g} km/h"
+        for v in near if v)
+    text = (f"These figures depend on two assumptions: a speed of {design:g} km/h, and a clear view "
+            f"up to {clearance:g} m from the centre line. The share where drivers cannot stop would "
+            f"be {by_speed}.")
+    others = [f"{red:.1f} km with {c:g} m" for c, red in clearance_runs if c != clearance]
+    if others:
+        text += f" The length would be {' and '.join(others)} of clear view."
+    return text
 
 
 def segment_table(segments):
@@ -378,68 +487,107 @@ def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, bas
     notes = check_table(segments, summary["limitations"], table_irc)
     for note in notes:
         print("Warning:", note)
+    marked = [s for s in segments if "centre line" in s["recommendation"].lower()]
     route_map, map_credit = draw_map(segments, spots, basemap)
 
     # Page 1: the answer
+    red = length_m([s for s in segments if s["status"] == "ssd_deficit"])
+    amber = length_m(flagged) - red
+    zones = overtaking_zones(segments)
+    design = summary["assumptions"]["design_speed_kmph"]
+    clearance = summary["assumptions"]["lateral_clearance_m"]
+    clearance_runs = load_clearance_runs(HERE / "clearance_runs.csv", summary["route_id"],
+                                         clearance, red)
+    ten_cost = sum(cost(s["segments"], rates) for s in spots)
+    zone_text = (f"Only {len(zones)} stretch(es) are long enough to overtake in safely."
+                 if zones else "No stretch is long enough to overtake in safely.")
     story = [
         para("Sight distance safety audit", H1),
-        para(f"{summary['route_name']}  |  {km(total)}  |  {date.today():%d %B %Y}", BODY),
-        para(f"Drivers cannot see far enough to overtake safely on {km(length_m(flagged))} of this "
-             f"{km(total)} route ({100 * length_m(flagged) / total:.0f}%). At {len(red_runs)} "
-             "spots they cannot even see far enough to stop at the design speed. "
-             "Lines, signs and speed advice at these places are a low-cost first step."),
+        para(f"{summary['route_name']}  |  {km(total)}  |  {date.today():%d %B %Y}  |  "
+             "Desk study for the road authority", BODY),
+        para(f"On {km(red)} of this {km(total)} route ({percent(red / total)}), a driver at "
+             f"{design:g} km/h cannot see far enough to stop for something on the road. "
+             + zone_text + (" That is common on hill roads (IRC:52-2019, clause 6.6.2), so the "
+                            "places where drivers cannot stop come first."
+                            if length_m(flagged) > 0.9 * total else "")),
         Spacer(1, 4),
         number_tiles([
-            (km(length_m(flagged)), "where overtaking is unsafe"),
-            (str(len(red_runs)), "spots too short to stop in"),
-            (km(length_m([s for s in segments if below_irc35(s)])),
-             "below the IRC:35 limit for no-overtaking lines"),
+            (km(red), f"cannot stop in time at {design:g} km/h, in {len(red_runs)} stretches"),
+            (km(amber), "can stop, but cannot overtake safely"),
+            (km(length_m(marked)), "needs a no-overtaking centre line (IRC:35-2015)"),
             (rupees(cost(segments, rates)), "rough cost to treat the whole route"),
         ]),
-        Spacer(1, 8), route_map,
-        para(f"Numbers mark the {len(spots)} most dangerous spots, listed on the next page. "
-             + (map_credit or "Plain background, not a surveyed map."), SMALL),
-        PageBreak(),
+        Spacer(1, 6),
+        para(key_assumptions_text(segments, table_irc, clearance_runs, clearance, design)),
+        Spacer(1, 3), route_map,
+        para(f"Black numbers are the {len(spots)} most dangerous spots, listed on the next page. "
+             "Distances (km) run from the start of the study route, not from the official kilometre "
+             "stones. " + (map_credit or "Plain background, not a surveyed map."), SMALL),
     ]
+    if spots:
+        story += [
+            para("What to do first", H2),
+            *bullets([
+                f"Visit the {len(spots)} spots on the next page and measure the real sight distance.",
+                f"Where the site visit agrees, treat them. Rough cost: {rupees(ten_cost)} for all "
+                f"{len(spots)}, excluding GST.",
+                "Then work through the other red stretches in the appendix, and the amber ones last.",
+            ])]
+    story.append(PageBreak())
 
     # Page 2: what to fix
+    cut_off = max(s["available_sd_m"] for s in segments) > CHART_TOP * max(
+        s["required_osd_m"] for s in segments)
     story += [
         para(f"The {len(spots)} most dangerous spots", H2),
-        para("Spots where a driver cannot stop in time come first (red bar), then places where only "
+        para("Places where a driver cannot stop in time come first (red bar), then places where only "
              "overtaking is unsafe (amber bar). Within each group, the largest share of missing "
-             "sight distance ranks highest. Coordinates open Google Street View.", BODY),
+             "sight distance ranks highest. Each spot is at most about 300 m long. The coordinates "
+             "open Google Street View.", BODY),
         spots_table(spots, rates) if spots else para("No dangerous spots were found."),
-        para("Sight distance along the route", H2), draw_profile(segments),
-        para("Bars are cut off at the top of the chart where the view is longer.", SMALL),
-        PageBreak(),
+        KeepTogether([
+            para("Sight distance along the route", H2), draw_profile(segments),
+            para("Bars are cut off at the top of the chart where the view is longer.", SMALL)
+            if cut_off else Spacer(1, 1)]),
     ]
 
     # Page 3: how far to trust it
     q = quantities(segments)
     story += [
+        para("What if traffic is faster or slower?", H2),
+        speed_table(segments, table_irc, design),
+        Spacer(1, 5),
+        para("Drivers often go faster than the design speed. A speed survey would show which row "
+             "applies."),
         para("How the numbers were made", H2),
         para("The road line comes from OpenStreetMap and the ground height from a free satellite "
              "terrain model. For each segment the tool works out how far a driver can see around "
-             "the curve and over the crest, and keeps the shorter of the two. It compares this with "
-             "the distances in the Indian standard IRC:66-1976 at the design speed. If the driver "
-             "cannot see far enough to overtake, the segment is amber. "
-             "If the driver cannot see far enough to stop, it is "
-             "red and gets an advisory speed, the highest speed at which the driver could still "
-             "stop within the distance seen."),
-        para("IRC:35-2015 (clause 4.3.4, Table 4.1) sets shorter distances for painting "
-             "no-overtaking lines than IRC:66 sets for safe overtaking, for example 170 m against "
-             "470 m at 80 km/h. Stretches below the IRC:35 limit should be marked first. The other "
-             "amber stretches need an engineer's decision."),
-        para("Validation", H2), para(validation_text(summary, sheet)),
+             "the bend and over the crest, and keeps the shorter of the two. It compares this with "
+             f"the distances in {table_irc['source']}."),
+        *bullets([
+            "Red: the driver cannot see far enough to stop. The advisory speed is the highest speed "
+            "at which the driver could still stop.",
+            "Amber: the driver can stop but cannot see far enough to overtake. IRC:73-2023 clause "
+            "5.4.3 calls for No Overtaking signs here. The continuous centre line is added only below "
+            "the shorter limit in IRC:35-2015, Table 4.1.",
+            f"An overtaking zone must be at least {ZONE_OSD_MULTIPLE} times the overtaking distance "
+            "long (IRC:73-2023, clause 5.4.3). Shorter green gaps are not counted as zones."]),
+        para("How sure are we?", H2),
+        para(validation_text(summary, sheet)),
+        para(clearance_text(clearance_runs, clearance)),
+        para("Tight bends can also come from a road line drawn with few points, so check the shape of "
+             "each spot in Street View before a visit. The confidence column in the appendix rates "
+             "the terrain height only, not the bends."),
+        PageBreak(),
         para("Assumptions", H2),
         *bullets(assumption_text(k, v) for k, v in summary["assumptions"].items()),
         para("Limitations", H2),
         *bullets(summary["limitations"]),
         *bullets(["This is a desk study to decide where to look first. A site visit is needed "
-                  "before any work."]),
-        *bullets(f"Data check: {n}." for n in notes),
+                  "before any work"]),
+        *bullets(f"Data check: {n}" for n in notes),
         KeepTogether([
-            para("Rough cost", H2),
+            para("Rough cost for the whole route", H2),
             table(["Item", "Quantity", "Rate", "Cost", "Source of rate"],
                   [[para(r["item"].capitalize(), CELL),
                     para(f"{q[r['item']]:,.0f} {r['unit']}", CELL),
@@ -448,15 +596,18 @@ def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, bas
                     para(r["source"], CELL)] for r in rate_rows],
                   [w * mm for w in (20, 26, 24, 26, 78)]),
             Spacer(1, 4),
-            para(f"Assumes {LINES} lines each {LINE_WIDTH_M * 1000:.0f} mm wide, a stud every "
-                 f"{STUD_SPACING_M} m, {SIGNS_PER_STRETCH} signs of each type per stretch, and a "
-                 f"chevron every {CHEVRON_SPACING_M} m (at least 4). Excludes taxes, traffic "
-                 "management and maintenance. Neighbouring spots can share signs, so spot costs do "
-                 "not add up to the route total.", SMALL)]),
+            para(f"Assumes one line {LINE_WIDTH_M * 1000:.0f} mm wide, a stud every "
+                 f"{STUD_SPACING_M} m, No Overtaking signs in both directions at most "
+                 f"{SIGN_REPEAT_M} m apart, 2 advisory speed signs per red stretch, and a chevron "
+                 f"every {CHEVRON_SPACING_M} m (at least {MIN_CHEVRONS}). Excludes GST, traffic "
+                 "management and maintenance. Kerala PWD rates should replace these.", SMALL)]),
         para("Data and software credits", H2),
         *bullets(summary["data_sources"]),
-        *bullets(["Road data (c) OpenStreetMap contributors, openstreetmap.org/copyright",
-                  "Standards: IRC:66-1976, IRC:35-2015 (Indian Roads Congress)",
+        *bullets(["Road data \u00a9 OpenStreetMap contributors, openstreetmap.org/copyright",
+                  "Terrain: produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and "
+                  "\u00a9 Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the "
+                  "European Union and ESA; all rights reserved",
+                  "Standards (Indian Roads Congress): IRC:73-2023, IRC:35-2015, IRC:52-2019",
                   "Report made with ReportLab and Matplotlib"
                   + (" and contextily" if map_credit else "")]),
         PageBreak(),

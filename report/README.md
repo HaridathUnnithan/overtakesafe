@@ -6,8 +6,9 @@ PDF audit report and Street View validation. Owner: Lakshmi Nandana.
 |---|---|
 | `make_report.py` | Turns one route's results into a PDF for PWD/NHAI |
 | `validation.py` | Makes the checking sheet, then works out the match % |
-| `validation.csv` | The sheet to fill in (currently made from fake data) |
+| `validation.csv` | The sheet to fill in (made from the real NH744 results, not filled in yet) |
 | `unit_costs.csv` | Rates behind the rough costs. Edit these when you have PWD rates |
+| `clearance_runs.csv` | Red length from engine runs with 3, 5 and 8 m of clear view. Left out of the PDF if it no longer fits the results |
 | `route_data.py` | Shared loading and segment helpers |
 
 ## Run it
@@ -31,7 +32,7 @@ python -m report.make_report --route NH744 --data results --basemap --validation
 
 The files are checked with `engine/validate_contract.py`, and the script stops if they break
 [CONTRACT.md](../CONTRACT.md). It then compares them with `engine/irc_table.json`. If the table was
-corrected after the results were made, or while its values are unverified, the PDF says so under
+corrected after the results were made, or its values are unverified, the PDF says so under
 Limitations.
 
 ## Check segments in Google Street View
@@ -39,7 +40,8 @@ Limitations.
 Allow about 3 minutes per segment. Use a laptop.
 
 1. **Make the sheet.** Run the `validation.py make` command above. It picks 25 flagged and 10
-   "overtake_ok" segments at random, spread along the route. Do not swap in easier ones.
+   "overtake_ok" segments at random, spread along the route. If there are too few "overtake_ok" ones, it
+   adds the amber segments with the longest view and says so in `notes`. Do not swap in easier ones.
 2. **Open it** in Google Sheets (File > Import) and hide `predicted_status` and `available_sd_m`,
    so the prediction does not influence you.
 3. **Open `street_view_forward`.** It drops you at the segment, facing along the road. Check that
@@ -82,13 +84,23 @@ correct prediction, and also a finding worth showing: a dangerous place that is 
 - The Street View camera sits higher than a driver's eyes, so it sees further over hilltops.
 - Images can be years old. Lines and signs may have changed since.
 
+- NH744 has only one "overtake_ok" segment at 50 km/h. The sheet can test whether red bends really are
+  blind and whether amber ones are better. It cannot show how often a green is right.
+
+## Clearance runs
+
+`clearance_runs.csv` is made by hand. For each value, change `lateral_clearance_m` in a scratch copy of
+`engine/config.yaml`, run `python -m engine.run NH744 --out <scratch folder>`, and add up the length of
+the `ssd_deficit` segments. Do this again whenever the results change.
+
 ## Cost basis
 
-Marking, stud and sign rates are from a [Cochin Port bill of quantities](https://cochinport.gov.in/sites/default/files/2025-11/Price%20Bid_1.pdf).
-No chevron rate was found, so chevrons use the sign rate. Quantities (line width, stud spacing, signs
-per stretch, chevron spacing) are constants at the top of `make_report.py`.
+Rates come from the Chhattisgarh PWD Schedule of Rates 2026 and a Cochin Port bill of quantities, as in
+[docs/evidence.md](../docs/evidence.md), section 5. No Kerala PWD rates were found. Quantities (line width,
+stud, sign and chevron spacing) are constants at the top of `make_report.py`, with the IRC clause where
+there is one.
 
 ## Credits
 
 Road data (c) OpenStreetMap contributors (ODbL). Terrain: Copernicus DEM GLO-30. Base map tiles:
-OpenStreetMap. Standards: IRC:66-1976 and IRC:35-2015. Software: ReportLab, Matplotlib, contextily.
+OpenStreetMap. Standards: IRC:73-2023, IRC:35-2015 and IRC:52-2019. Software: ReportLab, Matplotlib, contextily.
