@@ -6,7 +6,8 @@ PDF audit report and Street View validation. Owner: Lakshmi Nandana.
 |---|---|
 | `make_report.py` | Turns one route's results into a PDF for PWD/NHAI |
 | `validation.py` | Makes the checking sheet, then works out the match % |
-| `validation.csv` | The 35 chosen NH744 segments. `assigned_to` says whose half each one is in, `checked_by` who did it |
+| `validation.csv` | The 35 chosen NH744 segments. `checked_by` says who did each one, `saw_prediction` whether they already knew our answer |
+| `pdf/` | The finished PDFs for NH744 and NH183 |
 | `worst_ten_check.csv` | The team's quick look at the ten worst NH744 spots, by eye. Not part of the match % |
 | `unit_costs.csv` | Rates behind the rough costs. Edit these when you have PWD rates |
 | `clearance_runs.csv` | Red length from an extra engine run with 3 m of clear view. The 8 m figure comes from `results/<route>_clearance.csv`. Either is left out of the PDF if it no longer fits the results |
@@ -33,6 +34,14 @@ python -m report.make_report --route NH744 --data results --basemap
 
 `refresh` puts the newest predictions into the sheet after an engine run and keeps every answer. The PDF
 picks up `validation.csv` and `worst_ten_check.csv` by itself.
+
+**Finished PDFs** go in `report/pdf/`, one per route, so they can be opened from the repository.
+`report/output/` is for trial runs and git ignores it. After the results or the sheet change, make them again:
+
+```
+python -m report.make_report --route NH744 --data results --basemap --out report/pdf/NH744_audit.pdf
+python -m report.make_report --route NH183 --data results --basemap --out report/pdf/NH183_audit.pdf
+```
 
 The files are checked with `engine/validate_contract.py`, and the script stops if they break
 [CONTRACT.md](../CONTRACT.md). It then compares them with `engine/irc_table.json`. If the table was
@@ -62,7 +71,8 @@ Allow about 3 minutes per segment. Use a laptop.
    landmark. Write the metres in `visible_forward_m`.
 7. **Open `street_view_backward`** and repeat for `visible_backward_m`.
 8. **Fill in what you saw**, `yes` or `no`: `curve_or_crest_visible`, `continuous_centre_line`,
-   `warning_sign`. Write your name in `checked_by`.
+   `warning_sign`. Write your name in `checked_by`,
+   and `yes` or `no` in `saw_prediction`.
 9. **Fill in `match`** using the smaller of your two distances:
 
    | Prediction | Write `yes` if the smaller distance is |
@@ -83,7 +93,7 @@ correct prediction, and also a finding worth showing: a dangerous place that is 
 
 ### What to say about the result
 
-- Give the count as well as the percentage, for example "28 of 33 (85%)", and the split by colour.
+- Give the count, for example "28 of 33", and the split by colour. Say who checked.
 - The sheet has fixed numbers of flagged and OK segments, so the match % describes this sample. It
   is not the accuracy over the whole route.
 - The Street View camera sits higher than a driver's eyes, so it sees further over hilltops.
@@ -96,8 +106,19 @@ correct prediction, and also a finding worth showing: a dangerous place that is 
 
 Rows with `Claude (AI)` in `checked_by` were read from Google Street View pictures. The distance is where the
 road disappears, worked out from the compass direction of camera positions further along the road, and from
-the size of vehicles where the view was long. Expect errors of about a quarter. Claude had already seen the
-predictions, so a person should repeat a few. Distances for long amber views are the roughest.
+the size of vehicles where the view was long. Expect errors of about a quarter. Distances for long amber views are the roughest.
+
+All 35 rows were done this way, so no person has checked them. The result is 34 of 35: 11 of 12 red and 23 of 23
+amber. The miss is NH744_0287 (km 28.8), marked red but with about 70 m in view.
+
+- **It leans on the 15% allowance.** Without it, 7 of the 12 reds match, because 5 have 60 to 70 m in view
+  and the limit is 60 m.
+- **18 rows have `no` in `saw_prediction`: 17 of 18 match.** The prediction for the spot was not opened, but the
+  checker knew the route totals, that the first 17 had matched, and the match rule.
+- **For the other 17, the predictions had been seen.** All 17 match.
+- **Amber is easy to match,** because it covers about 51 to 270 m.
+
+Quote the count with these limits, not a percentage, and have a person repeat some rows.
 
 ### The ten worst spots
 

@@ -31,7 +31,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 from engine.classify import advisory_speed, load_table, required_distances, status_for
 from report.route_data import (STATUS_LABEL, ContractError, length_m, load_route, midpoint, runs,
                                street_view_url)
-from report.validation import SHEET, load_worst_ten, score_sheet
+from report.validation import SHEET, TOLERANCE, load_worst_ten, score_sheet
 
 HERE = Path(__file__).resolve().parent
 STATUS_COLOR = {"overtake_ok": "#0ca30c", "no_overtaking": "#f0a000", "ssd_deficit": "#d03b3b"}
@@ -221,9 +221,9 @@ def add_basemap(ax):
         import contextily
         provider = contextily.providers.OpenStreetMap.Mapnik
         # OpenStreetMap refuses contextily's own name and sends "Access blocked" tiles instead
-        contextily.add_basemap(ax, crs="EPSG:4326", source=provider, attribution_size=5,
+        contextily.add_basemap(ax, crs="EPSG:4326", source=provider, attribution=False,
                                headers={"user-agent": TILE_USER_AGENT})
-        return "Base map: OpenStreetMap contributors (ODbL)"
+        return "Base map: © OpenStreetMap contributors (ODbL)"  # the legend covered it on the map
     except Exception as error:  # no internet, no contextily, tile server down
         print(f"Warning: no base map ({type(error).__name__}: {error}). Using a plain background.")
         return None
@@ -489,6 +489,8 @@ def segment_table(segments):
 
 def assumption_text(key, value):
     """Turn a key such as eye_height_m into 'Eye height: 1.2 m'."""
+    if key == "object_height_m":  # the stopping check uses a lower object, given in the limitations
+        return f"Object height for overtaking: {value} m"
     for ending, unit in (("_kmph", " km/h"), ("_m", " m"), ("_pct", "%")):
         if key.endswith(ending):
             key, value = key[:-len(ending)], f"{value}{unit}"
@@ -504,23 +506,37 @@ def validation_text(summary, sheet):
         if sheet["unclear"]:
             notes += f"{sheet['unclear']} more could not be judged and are not counted. "
         if sheet["blank"]:
-            notes += f"{sheet['blank']} of the {sheet['rows']} chosen segments are still to be checked. "
+            notes += (f"Only {checked + sheet['unclear']} of the {sheet['rows']} chosen segments have been "
+                      f"checked so far; {sheet['blank']} are still to do. ")
         notes += "Checked by: " + "; ".join(
             f"{name}, {n} segments" for name, n in sheet["by_checker"].items()) + "."
     else:
         block = summary["validation"]
         checked, matches, notes = block["segments_checked"], block["matches"], block["notes"]
     if not checked:
-        return "No segments have been checked yet, so accuracy on the ground is not known."
-    # a percentage of a half-done sheet would look more certain than it is
-    share = "" if sheet and sheet["blank"] else f" ({100 * matches / checked:.0f}%)"
+        return ("This route is not validated. No segments have been checked against street-level imagery "
+                "or on site, so accuracy on the ground is not known.")
     text = (f"{matches} of {checked} segments checked in street-level imagery matched the "
-            f"prediction{share}. {notes}")
+            f"prediction. This is a count for a chosen sample, not an accuracy figure. {notes}")
     if sheet:
         text += (" Distances were estimated from the images and can be off by about a quarter. Amber "
                  "covers a wide range of distances, so an amber match is weak evidence.")
         if any("AI" in name for name in sheet["by_checker"]):
-            text += " The AI checker had seen the predictions, so a person should repeat some of these."
+            text += " An AI did these checks, not a person, so a person should repeat some of them."
+        if sheet["strict"] != sheet["by_status"]:
+            text += (f" Distances up to {TOLERANCE:.0%} past a limit still count as a match. Without that "
+                     "allowance the counts are " + "; ".join(
+                         f"{STATUS_LABEL.get(s, s)} {yes} of {total}"
+                         for s, (yes, total) in sheet["strict"].items()) + ".")
+        blind = len(sheet["blind_km"])
+        if blind:
+            text += (f" {blind} of the {sheet['rows']} were checked without opening the prediction for that spot, "
+                     f"though the checker knew the route totals and the earlier results: "
+                     f"{sheet['blind'][0]} of {sheet['blind'][1]} matched. They are "
+                     f"at km {', '.join(f'{km:.1f}' for km in sheet['blind_km'])}.")
+        if sheet["rows"] - sheet["blank"] > blind:
+            text += (f" For the other {sheet['rows'] - sheet['blank'] - blind}, the checker had already "
+                     "seen the prediction, which can bias the reading.")
     return text
 
 
