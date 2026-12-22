@@ -5,7 +5,7 @@ The sight-distance engine. Owner: Hari.
 | File | State | Purpose |
 |---|---|---|
 | `config.yaml` | ready | Design speed, heights, clearance |
-| `irc_table.json` | ready, values unverified | Required SSD and OSD by speed. The only place these values live |
+| `irc_table.json` | ready, values from IRC:73-2023 | Required SSD and OSD by speed. The only place these values live |
 | `validate_contract.py` | ready | Checks a pair of output files against the contract |
 | `make_sample.py` | ready | Regenerates the fake files in `sample_results/` |
 | `fetch_data.py` | ready | Downloads the road line and terrain tiles |
@@ -46,7 +46,7 @@ Not modelled: trees, buildings, night-time headlight range, and the driver sitti
 
 ## What the NH744 results show
 
-33 km at 50 km/h, using unverified IRC distances. Each row changes one setting.
+33 km at 50 km/h. Each row changes one setting.
 
 | Setting | Red | Amber | Green |
 |---|---|---|---|
@@ -61,8 +61,8 @@ Not modelled: trees, buildings, night-time headlight range, and the driver sitti
 - **The clearance is the biggest uncertainty.** 5 m is assumed everywhere. Measuring it at a few bends, on site or from
   street photos, would improve the results more than anything else.
 - **Object height.** IRC uses 0.15 m for stopping and 1.2 m for overtaking, and the engine uses 1.2 m for both.
-  With 0.15 m, no extra segment turns red at 50 km/h, 4 of 329 do at 60 km/h and 1 does at 80 km/h, where most are
-  already red.
+  With 0.15 m, no extra segment turns red at 50 km/h, 4 of 329 do at 60 km/h and none do at 80 km/h, where 96%
+  are already red.
 
 ## How classify.py works
 
@@ -74,7 +74,10 @@ Not modelled: trees, buildings, night-time headlight range, and the driver sitti
 - **Advisory speeds** appear only on `ssd_deficit` segments, rounded down to a multiple of 5 km/h.
 - **Confidence** compares raw and cleaned terrain height: up to 2 m is high, up to 4 m is medium, more is low.
   These cut-offs are our own choice, not from a standard.
-- **Unverified IRC values** are listed under `limitations` in the summary until `values_verified` is `true`.
+- **Unverified IRC values** would be listed under `limitations` in the summary. Lakshmi Nandakumar checked the current ones.
+- **Recommendation.** Amber always gets a No Overtaking sign. The continuous centre line is added only below its own
+  limit in IRC:35-2015, clause 4.3.4 and Table 4.1 (`line_limits` in `config.yaml`): 75 m at up to 50 km/h. That table goes by
+  the speed 85% of drivers stay under. We use the design speed instead, so a road driven faster needs more line than shown.
 
 ## Road and terrain data
 

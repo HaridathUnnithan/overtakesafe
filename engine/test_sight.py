@@ -5,10 +5,10 @@ import unittest
 
 from engine.run import analyse
 from engine.sight import add_sight, trim_unknown_ends
-from engine.test_classify import TABLE
+from engine.test_classify import LINE_LIMITS, TABLE
 
 CFG = {"point_spacing_m": 10, "eye_height_m": 1.2, "object_height_m": 1.2, "lateral_clearance_m": 5,
-       "max_sight_m": 700, "directions": "forward", "design_speed_kmph": 80, "segment_length_m": 100}
+       "max_sight_m": 700, "directions": "forward", "design_speed_kmph": 80, "segment_length_m": 100, "line_limits": LINE_LIMITS}
 
 
 def road(turn_at=lambda s: 0.0, height_at=lambda s: 0.0, length=3000):

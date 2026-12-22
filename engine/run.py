@@ -40,6 +40,8 @@ def analyse(points, route_id, name, cfg, table, out_dir):
     limitations = [f"Bends assume a clear view up to {cfg['lateral_clearance_m']} m from the centreline everywhere, "
                    "not measured on site",
                    f"Crests use an object height of {cfg['object_height_m']} m, for stopping as well as overtaking"]
+    if "note" in cfg.get("route", {}):
+        limitations.insert(0, cfg["route"]["note"])
     if cfg["directions"] == "forward":
         limitations.append("Checked in one direction of travel only, from the start of the route to its end")
     cut = len(points) - len(seen)
@@ -67,7 +69,7 @@ def main():
     for status in ("overtake_ok", "no_overtaking", "ssd_deficit"):
         print(f"  {status:14}{statuses[status]:5}  {100 * statuses[status] / len(segments['features']):5.1f}%")
     if not table["values_verified"]:
-        print("The IRC distances are placeholders (values_verified is false in irc_table.json).")
+        print("The IRC distances are not verified (values_verified is false in irc_table.json).")
     print(f"Written to {args.out}")
 
 

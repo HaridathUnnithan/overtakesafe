@@ -66,7 +66,7 @@
         "grade_pct": 2.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -135,7 +135,7 @@
         "grade_pct": 3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -204,7 +204,7 @@
         "grade_pct": 3.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -273,7 +273,7 @@
         "grade_pct": 3.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -342,7 +342,7 @@
         "grade_pct": 2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -411,7 +411,7 @@
         "grade_pct": 0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -480,7 +480,7 @@
         "grade_pct": -0.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -549,7 +549,7 @@
         "grade_pct": 0.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -618,7 +618,7 @@
         "grade_pct": 1.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -687,7 +687,7 @@
         "grade_pct": 0.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -756,7 +756,7 @@
         "grade_pct": 0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -825,7 +825,7 @@
         "grade_pct": 0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -894,7 +894,7 @@
         "grade_pct": 0,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -963,7 +963,7 @@
         "grade_pct": 0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1032,7 +1032,7 @@
         "grade_pct": -0.6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -1101,7 +1101,7 @@
         "grade_pct": -0.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 20,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1170,7 +1170,7 @@
         "grade_pct": -1.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1239,7 +1239,7 @@
         "grade_pct": -3.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -1308,7 +1308,7 @@
         "grade_pct": -3.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1377,7 +1377,7 @@
         "grade_pct": -4.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -1446,7 +1446,7 @@
         "grade_pct": -3.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1515,7 +1515,7 @@
         "grade_pct": -1.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -1584,7 +1584,7 @@
         "grade_pct": 2.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1653,7 +1653,7 @@
         "grade_pct": 3.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1722,7 +1722,7 @@
         "grade_pct": 4.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1791,7 +1791,7 @@
         "grade_pct": 4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1860,7 +1860,7 @@
         "grade_pct": 6.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1929,7 +1929,7 @@
         "grade_pct": 6.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -1998,7 +1998,7 @@
         "grade_pct": 6.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -2067,7 +2067,7 @@
         "grade_pct": 6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -2136,7 +2136,7 @@
         "grade_pct": 6.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -2205,7 +2205,7 @@
         "grade_pct": 7.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -2274,7 +2274,7 @@
         "grade_pct": 7.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -2343,7 +2343,7 @@
         "grade_pct": 5.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -2412,7 +2412,7 @@
         "grade_pct": 3.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -2481,7 +2481,7 @@
         "grade_pct": 1.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 20,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -2550,7 +2550,7 @@
         "grade_pct": -2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -2619,7 +2619,7 @@
         "grade_pct": -0.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -2688,7 +2688,7 @@
         "grade_pct": -0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -2757,7 +2757,7 @@
         "grade_pct": 3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -2826,7 +2826,7 @@
         "grade_pct": 3.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -2895,7 +2895,7 @@
         "grade_pct": 5.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -2964,7 +2964,7 @@
         "grade_pct": 4.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -3033,7 +3033,7 @@
         "grade_pct": 2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -3102,7 +3102,7 @@
         "grade_pct": -1.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -3171,7 +3171,7 @@
         "grade_pct": -5.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -3240,7 +3240,7 @@
         "grade_pct": -4.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -3309,7 +3309,7 @@
         "grade_pct": -4.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -3378,7 +3378,7 @@
         "grade_pct": -0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -3447,7 +3447,7 @@
         "grade_pct": 1.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -3516,7 +3516,7 @@
         "grade_pct": 0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -3585,7 +3585,7 @@
         "grade_pct": -1.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -3654,7 +3654,7 @@
         "grade_pct": -1.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -3723,7 +3723,7 @@
         "grade_pct": 0.6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -3792,7 +3792,7 @@
         "grade_pct": 1.6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -3861,7 +3861,7 @@
         "grade_pct": -0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 20,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -3930,7 +3930,7 @@
         "grade_pct": -1.6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -3999,7 +3999,7 @@
         "grade_pct": -1.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -4068,7 +4068,7 @@
         "grade_pct": -0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -4137,7 +4137,7 @@
         "grade_pct": -0.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -4206,7 +4206,7 @@
         "grade_pct": -0.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -4275,7 +4275,7 @@
         "grade_pct": -0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -4344,7 +4344,7 @@
         "grade_pct": -0.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -4413,7 +4413,7 @@
         "grade_pct": -0.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -4482,7 +4482,7 @@
         "grade_pct": -1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -4551,7 +4551,7 @@
         "grade_pct": -0.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -4620,7 +4620,7 @@
         "grade_pct": 0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -4689,7 +4689,7 @@
         "grade_pct": 0.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -4758,7 +4758,7 @@
         "grade_pct": -0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -4827,7 +4827,7 @@
         "grade_pct": 0,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -4896,7 +4896,7 @@
         "grade_pct": -0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -4965,7 +4965,7 @@
         "grade_pct": -0.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -5034,7 +5034,7 @@
         "grade_pct": -3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -5103,7 +5103,7 @@
         "grade_pct": -5.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -5172,7 +5172,7 @@
         "grade_pct": -5.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -5241,7 +5241,7 @@
         "grade_pct": -3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -5310,7 +5310,7 @@
         "grade_pct": -1.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -5379,7 +5379,7 @@
         "grade_pct": -0.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -5448,7 +5448,7 @@
         "grade_pct": 0.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -5517,7 +5517,7 @@
         "grade_pct": 1.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -5586,7 +5586,7 @@
         "grade_pct": 2.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -5655,7 +5655,7 @@
         "grade_pct": 2.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -5724,7 +5724,7 @@
         "grade_pct": 3.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -5793,7 +5793,7 @@
         "grade_pct": 3.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -5862,7 +5862,7 @@
         "grade_pct": 1.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -5931,7 +5931,7 @@
         "grade_pct": -1.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -6000,7 +6000,7 @@
         "grade_pct": -5.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -6069,7 +6069,7 @@
         "grade_pct": -5.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -6138,7 +6138,7 @@
         "grade_pct": -4.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -6207,7 +6207,7 @@
         "grade_pct": -3.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -6276,7 +6276,7 @@
         "grade_pct": -3.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -6345,7 +6345,7 @@
         "grade_pct": -1.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -6414,7 +6414,7 @@
         "grade_pct": 1.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -6483,7 +6483,7 @@
         "grade_pct": 3.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -6552,7 +6552,7 @@
         "grade_pct": 4.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -6690,7 +6690,7 @@
         "grade_pct": 4.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -6759,7 +6759,7 @@
         "grade_pct": 2.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -6828,7 +6828,7 @@
         "grade_pct": 2.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -6897,7 +6897,7 @@
         "grade_pct": 0.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -6966,7 +6966,7 @@
         "grade_pct": -0.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -7035,7 +7035,7 @@
         "grade_pct": -1.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -7104,7 +7104,7 @@
         "grade_pct": -2.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -7173,7 +7173,7 @@
         "grade_pct": -0.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -7242,7 +7242,7 @@
         "grade_pct": -0.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -7311,7 +7311,7 @@
         "grade_pct": -0.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -7380,7 +7380,7 @@
         "grade_pct": -1.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -7449,7 +7449,7 @@
         "grade_pct": -2.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -7518,7 +7518,7 @@
         "grade_pct": -3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -7587,7 +7587,7 @@
         "grade_pct": -3.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -7656,7 +7656,7 @@
         "grade_pct": -4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -7725,7 +7725,7 @@
         "grade_pct": -3.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -7794,7 +7794,7 @@
         "grade_pct": -3.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -7863,7 +7863,7 @@
         "grade_pct": -3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -7932,7 +7932,7 @@
         "grade_pct": -2.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -8001,7 +8001,7 @@
         "grade_pct": -2.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -8070,7 +8070,7 @@
         "grade_pct": -1.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -8139,7 +8139,7 @@
         "grade_pct": 0.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -8208,7 +8208,7 @@
         "grade_pct": 1.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -8277,7 +8277,7 @@
         "grade_pct": 1.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -8346,7 +8346,7 @@
         "grade_pct": 0.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -8415,7 +8415,7 @@
         "grade_pct": -0.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -8484,7 +8484,7 @@
         "grade_pct": -0.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -8553,7 +8553,7 @@
         "grade_pct": -0.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -8622,7 +8622,7 @@
         "grade_pct": -1.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -8691,7 +8691,7 @@
         "grade_pct": -0.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -8760,7 +8760,7 @@
         "grade_pct": 0.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -8829,7 +8829,7 @@
         "grade_pct": -0.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -8898,7 +8898,7 @@
         "grade_pct": -1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -8967,7 +8967,7 @@
         "grade_pct": -1.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -9036,7 +9036,7 @@
         "grade_pct": 0.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -9105,7 +9105,7 @@
         "grade_pct": 1.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -9174,7 +9174,7 @@
         "grade_pct": 0.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -9243,7 +9243,7 @@
         "grade_pct": 0.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -9312,7 +9312,7 @@
         "grade_pct": 2.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -9381,7 +9381,7 @@
         "grade_pct": 5.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -9450,7 +9450,7 @@
         "grade_pct": 8.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -9519,7 +9519,7 @@
         "grade_pct": 9.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -9588,7 +9588,7 @@
         "grade_pct": 8.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -9657,7 +9657,7 @@
         "grade_pct": 6.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -9726,7 +9726,7 @@
         "grade_pct": 4.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -9795,7 +9795,7 @@
         "grade_pct": 3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -9864,7 +9864,7 @@
         "grade_pct": 1.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -9933,7 +9933,7 @@
         "grade_pct": 0.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -10002,7 +10002,7 @@
         "grade_pct": 0.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -10071,7 +10071,7 @@
         "grade_pct": 1.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -10140,7 +10140,7 @@
         "grade_pct": 0.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -10209,7 +10209,7 @@
         "grade_pct": -1.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -10278,7 +10278,7 @@
         "grade_pct": -1.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -10347,7 +10347,7 @@
         "grade_pct": 2.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -10416,7 +10416,7 @@
         "grade_pct": 4.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -10485,7 +10485,7 @@
         "grade_pct": 2.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -10554,7 +10554,7 @@
         "grade_pct": -3.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -10623,7 +10623,7 @@
         "grade_pct": -5.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -10692,7 +10692,7 @@
         "grade_pct": -4.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -10761,7 +10761,7 @@
         "grade_pct": -5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -10830,7 +10830,7 @@
         "grade_pct": -4.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -10899,7 +10899,7 @@
         "grade_pct": -2.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -10968,7 +10968,7 @@
         "grade_pct": -1.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -11037,7 +11037,7 @@
         "grade_pct": -1.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -11106,7 +11106,7 @@
         "grade_pct": -2.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -11175,7 +11175,7 @@
         "grade_pct": -0.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -11244,7 +11244,7 @@
         "grade_pct": 0.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -11313,7 +11313,7 @@
         "grade_pct": -0.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -11382,7 +11382,7 @@
         "grade_pct": -0.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -11451,7 +11451,7 @@
         "grade_pct": 1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -11520,7 +11520,7 @@
         "grade_pct": 3.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -11589,7 +11589,7 @@
         "grade_pct": 2.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -11658,7 +11658,7 @@
         "grade_pct": 2.6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -11727,7 +11727,7 @@
         "grade_pct": 2.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -11796,7 +11796,7 @@
         "grade_pct": 5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -11865,7 +11865,7 @@
         "grade_pct": 5.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -11934,7 +11934,7 @@
         "grade_pct": 4.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -12003,7 +12003,7 @@
         "grade_pct": 3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -12072,7 +12072,7 @@
         "grade_pct": 1.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -12141,7 +12141,7 @@
         "grade_pct": 1.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -12210,7 +12210,7 @@
         "grade_pct": 1.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 15,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (15 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (15 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -12279,7 +12279,7 @@
         "grade_pct": 0.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -12348,7 +12348,7 @@
         "grade_pct": -1.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -12417,7 +12417,7 @@
         "grade_pct": -4.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -12486,7 +12486,7 @@
         "grade_pct": -5.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 20,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -12555,7 +12555,7 @@
         "grade_pct": -4.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -12624,7 +12624,7 @@
         "grade_pct": -1.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -12693,7 +12693,7 @@
         "grade_pct": 0.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -12762,7 +12762,7 @@
         "grade_pct": 2.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -12831,7 +12831,7 @@
         "grade_pct": 2.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -12900,7 +12900,7 @@
         "grade_pct": 3.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -12969,7 +12969,7 @@
         "grade_pct": 3.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -13038,7 +13038,7 @@
         "grade_pct": 2.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -13107,7 +13107,7 @@
         "grade_pct": 3.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -13176,7 +13176,7 @@
         "grade_pct": 3.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -13245,7 +13245,7 @@
         "grade_pct": 4.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -13314,7 +13314,7 @@
         "grade_pct": 4.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -13383,7 +13383,7 @@
         "grade_pct": 3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -13452,7 +13452,7 @@
         "grade_pct": 2.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -13521,7 +13521,7 @@
         "grade_pct": 2.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 20,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -13590,7 +13590,7 @@
         "grade_pct": 3.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 20,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -13659,7 +13659,7 @@
         "grade_pct": 4.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 20,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (20 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -13728,7 +13728,7 @@
         "grade_pct": 6.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -13797,7 +13797,7 @@
         "grade_pct": 6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -13866,7 +13866,7 @@
         "grade_pct": 4.6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -13935,7 +13935,7 @@
         "grade_pct": 3.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -14004,7 +14004,7 @@
         "grade_pct": 3.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -14073,7 +14073,7 @@
         "grade_pct": 3.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -14142,7 +14142,7 @@
         "grade_pct": 2.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -14211,7 +14211,7 @@
         "grade_pct": -0.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -14280,7 +14280,7 @@
         "grade_pct": 0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -14349,7 +14349,7 @@
         "grade_pct": 0.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -14418,7 +14418,7 @@
         "grade_pct": -0.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -14487,7 +14487,7 @@
         "grade_pct": 1.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -14556,7 +14556,7 @@
         "grade_pct": 3.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -14625,7 +14625,7 @@
         "grade_pct": 2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -14694,7 +14694,7 @@
         "grade_pct": 2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -14763,7 +14763,7 @@
         "grade_pct": 0.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -14832,7 +14832,7 @@
         "grade_pct": 1.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -14901,7 +14901,7 @@
         "grade_pct": 0.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -14970,7 +14970,7 @@
         "grade_pct": 0.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -15039,7 +15039,7 @@
         "grade_pct": 1.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -15108,7 +15108,7 @@
         "grade_pct": 0,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -15177,7 +15177,7 @@
         "grade_pct": -0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 25,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (25 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -15246,7 +15246,7 @@
         "grade_pct": 0.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -15315,7 +15315,7 @@
         "grade_pct": 1.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -15384,7 +15384,7 @@
         "grade_pct": 0.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -15453,7 +15453,7 @@
         "grade_pct": -0.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -15522,7 +15522,7 @@
         "grade_pct": -1.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -15591,7 +15591,7 @@
         "grade_pct": 0.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -15660,7 +15660,7 @@
         "grade_pct": 0.6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -15729,7 +15729,7 @@
         "grade_pct": 0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -15798,7 +15798,7 @@
         "grade_pct": 1.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -15867,7 +15867,7 @@
         "grade_pct": 4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -15936,7 +15936,7 @@
         "grade_pct": 3.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -16005,7 +16005,7 @@
         "grade_pct": -0.6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -16074,7 +16074,7 @@
         "grade_pct": -3.6,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -16143,7 +16143,7 @@
         "grade_pct": -3.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -16212,7 +16212,7 @@
         "grade_pct": -1.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -16281,7 +16281,7 @@
         "grade_pct": -2.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -16350,7 +16350,7 @@
         "grade_pct": -2.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -16419,7 +16419,7 @@
         "grade_pct": -1.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -16488,7 +16488,7 @@
         "grade_pct": 0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -16557,7 +16557,7 @@
         "grade_pct": 2.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -16626,7 +16626,7 @@
         "grade_pct": 3.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -16695,7 +16695,7 @@
         "grade_pct": 5.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -16764,7 +16764,7 @@
         "grade_pct": 5.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -16833,7 +16833,7 @@
         "grade_pct": 1.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -16902,7 +16902,7 @@
         "grade_pct": -3.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -16971,7 +16971,7 @@
         "grade_pct": -4.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -17040,7 +17040,7 @@
         "grade_pct": -1.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -17109,7 +17109,7 @@
         "grade_pct": 2.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -17178,7 +17178,7 @@
         "grade_pct": 2.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -17247,7 +17247,7 @@
         "grade_pct": 0.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -17316,7 +17316,7 @@
         "grade_pct": -1.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -17385,7 +17385,7 @@
         "grade_pct": -0.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -17454,7 +17454,7 @@
         "grade_pct": 0.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -17523,7 +17523,7 @@
         "grade_pct": 1.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -17592,7 +17592,7 @@
         "grade_pct": 0.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -17661,7 +17661,7 @@
         "grade_pct": -0.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -17730,7 +17730,7 @@
         "grade_pct": -0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -17799,7 +17799,7 @@
         "grade_pct": 1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -17868,7 +17868,7 @@
         "grade_pct": 1.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -17937,7 +17937,7 @@
         "grade_pct": 1.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -18006,7 +18006,7 @@
         "grade_pct": 0.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -18075,7 +18075,7 @@
         "grade_pct": 0.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -18144,7 +18144,7 @@
         "grade_pct": 2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -18213,7 +18213,7 @@
         "grade_pct": 1.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -18282,7 +18282,7 @@
         "grade_pct": 2.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -18351,7 +18351,7 @@
         "grade_pct": 0.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -18420,7 +18420,7 @@
         "grade_pct": 1.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -18489,7 +18489,7 @@
         "grade_pct": 0.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -18558,7 +18558,7 @@
         "grade_pct": 0.2,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -18627,7 +18627,7 @@
         "grade_pct": 0,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -18696,7 +18696,7 @@
         "grade_pct": 1.3,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -18765,7 +18765,7 @@
         "grade_pct": 1.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -18834,7 +18834,7 @@
         "grade_pct": 1.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -18903,7 +18903,7 @@
         "grade_pct": 0.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -18972,7 +18972,7 @@
         "grade_pct": 0.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -19041,7 +19041,7 @@
         "grade_pct": -0.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -19110,7 +19110,7 @@
         "grade_pct": -1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -19179,7 +19179,7 @@
         "grade_pct": -1.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -19248,7 +19248,7 @@
         "grade_pct": -0.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -19317,7 +19317,7 @@
         "grade_pct": 1.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -19386,7 +19386,7 @@
         "grade_pct": 1.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -19455,7 +19455,7 @@
         "grade_pct": 0.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -19524,7 +19524,7 @@
         "grade_pct": 0.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -19593,7 +19593,7 @@
         "grade_pct": 0.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -19662,7 +19662,7 @@
         "grade_pct": 1.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -19731,7 +19731,7 @@
         "grade_pct": 0.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 30,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (30 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -19800,7 +19800,7 @@
         "grade_pct": -0.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -19869,7 +19869,7 @@
         "grade_pct": -1.1,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -19938,7 +19938,7 @@
         "grade_pct": -0.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -20007,7 +20007,7 @@
         "grade_pct": 0.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -20076,7 +20076,7 @@
         "grade_pct": 1.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -20145,7 +20145,7 @@
         "grade_pct": 1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -20214,7 +20214,7 @@
         "grade_pct": 1.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -20283,7 +20283,7 @@
         "grade_pct": 1.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -20352,7 +20352,7 @@
         "grade_pct": 1.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -20421,7 +20421,7 @@
         "grade_pct": 0.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -20490,7 +20490,7 @@
         "grade_pct": -0.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -20559,7 +20559,7 @@
         "grade_pct": -1.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -20628,7 +20628,7 @@
         "grade_pct": 0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "high"
       }
     },
@@ -20697,7 +20697,7 @@
         "grade_pct": 1.9,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -20766,7 +20766,7 @@
         "grade_pct": 2.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -20835,7 +20835,7 @@
         "grade_pct": 1.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -20904,7 +20904,7 @@
         "grade_pct": 0.6,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -20973,7 +20973,7 @@
         "grade_pct": 1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -21042,7 +21042,7 @@
         "grade_pct": 1.4,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -21111,7 +21111,7 @@
         "grade_pct": 0.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -21180,7 +21180,7 @@
         "grade_pct": 0.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 35,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (35 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -21249,7 +21249,7 @@
         "grade_pct": -0.4,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -21318,7 +21318,7 @@
         "grade_pct": 1.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -21387,7 +21387,7 @@
         "grade_pct": 1.8,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -21456,7 +21456,7 @@
         "grade_pct": 2.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -21525,7 +21525,7 @@
         "grade_pct": 1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -21594,7 +21594,7 @@
         "grade_pct": 0.1,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -21663,7 +21663,7 @@
         "grade_pct": 0.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "high"
       }
     },
@@ -21732,7 +21732,7 @@
         "grade_pct": 0.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -21801,7 +21801,7 @@
         "grade_pct": -0.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -21870,7 +21870,7 @@
         "grade_pct": -0.9,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -21939,7 +21939,7 @@
         "grade_pct": -1.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -22008,7 +22008,7 @@
         "grade_pct": -1.2,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -22077,7 +22077,7 @@
         "grade_pct": -0.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -22146,7 +22146,7 @@
         "grade_pct": 0.8,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -22215,7 +22215,7 @@
         "grade_pct": 1.5,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 45,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (45 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -22284,7 +22284,7 @@
         "grade_pct": 1.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "medium"
       }
     },
@@ -22353,7 +22353,7 @@
         "grade_pct": 0,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -22422,7 +22422,7 @@
         "grade_pct": -0.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -22491,7 +22491,7 @@
         "grade_pct": -0.3,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "medium"
       }
     },
@@ -22560,7 +22560,7 @@
         "grade_pct": 3.7,
         "status": "ssd_deficit",
         "advisory_speed_kmph": 40,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "recommendation": "Continuous no-overtaking centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
         "confidence": "low"
       }
     },
@@ -22629,7 +22629,7 @@
         "grade_pct": 3.5,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     },
@@ -22698,7 +22698,7 @@
         "grade_pct": 3.7,
         "status": "no_overtaking",
         "advisory_speed_kmph": null,
-        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "recommendation": "No Overtaking sign",
         "confidence": "low"
       }
     }
