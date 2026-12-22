@@ -29,6 +29,8 @@ Source for all rows: MoRTH, *Road Accidents in India 2024* ([IRF copy](https://i
 
 **Do not say "26.3% of deaths are caused by overtaking".** The category mixes overtaking with other careless driving. No official count of overtaking-only deaths was found. MoRTH and NCRB also use different totals, so do not mix their percentages.
 
+**Weather, India 2024** ([MoRTH 2024](https://indiairf.com/wp-content/uploads/2026/08/Road-Accidents-in-India-2024.pdf), Table 3.8 p. 50): 12,665 deaths in rain and 15,115 in fog and mist, 27,780 together (15.7% of all deaths, calculated). OvertakeSafe does not model either.
+
 ## 3. Kerala and the study routes
 
 | Fact | Figure | Source |
@@ -78,6 +80,16 @@ All costs are approximate. Main source: [Chhattisgarh PWD Schedule of Rates for 
 - One curve: 2 warning signs + 2 speed signs + 10 chevrons = 8,654 + 8,000 + 56,170 = Rs 72,824
 - The number of signs and chevrons at the curve is our assumption, not a code requirement.
 
+**Why the audit report's figure is higher.** The rates are the same. The 1 km example assumes one treated bend (10 chevrons) and no road studs. The audit report prices the real routes, which have many bends and get a stud every 6 m.
+
+| | Chevrons per km | Road studs, cost per km | Rough cost | Per km |
+| --- | --- | --- | --- | --- |
+| Example: 1 km, one bend | 10 | none | | Rs 1.5 to 1.8 lakh |
+| NH 744, Punalur to Aryankavu, 32.9 km | 28 | Rs 0.29 lakh | Rs 91 lakh | Rs 2.8 lakh |
+| NH 183, Mundakayam to Kumily, 55.6 km | 37 | Rs 0.34 lakh | Rs 1.9 crore | Rs 3.4 lakh |
+
+Calculated from the results files with the cost rules in `report/make_report.py`: 150 mm line, a stud every 6 m, signs at most 400 m apart, and a chevron every 20 m on red stretches. Chevrons are more than half of the total. Excludes GST. These are upper-end screening figures, because site checks should remove some red stretches.
+
 ## 6. Prior work: what is and is not new
 
 Automated no-passing zones are an established idea in the USA. Do not present the idea itself as new.
@@ -115,7 +127,7 @@ Agreed 22 December 2026, for any speed v: red if available sight distance is bel
 | Below SSD (130 m) | Our red status: advisory speed and curve signs | SSD from IRC:73-2023 Table 5.2 (p. 25) |
 
 - **Do not call "double yellow" the IRC marking.** For two-lane roads, IRC:35-2015 Table 4.3 and Figs. 4.5 and 4.6 (pp. 18-19) show a single continuous white line.
-- **SSD at 80 km/h is 130 m** in the current code, IRC:73-2023. The 120 m in the team's placeholder table is the older IRC:66-1976 value.
+- **SSD at 80 km/h is 130 m** in the current code, IRC:73-2023. The engine's table (engine/irc_table.json) uses 130 m. The older IRC:66-1976 gives 120 m.
 - **Ghat design speed is 50 km/h ruling and 40 km/h minimum** in mountainous terrain (IRC:73-2023 Table 3.2, p. 8), so 80 km/h suits only the flatter parts of our routes. At 50 km/h, SSD is 60 m and OSD is 235 m.
 - [IRC:52-2019](https://law.resource.org/pub/in/bis/irc/irc.gov.in.052.2019.pdf) clause 6.6.2 (p. 23) says overtaking sight distance is largely not feasible on hill roads. Most of a ghat section may be amber, and that alone is not a finding.
 
@@ -124,3 +136,25 @@ Agreed 22 December 2026, for any speed v: red if available sight distance is bel
 - Copernicus DEM is a surface model that includes buildings and vegetation, with absolute vertical accuracy under 4 m (90% linear error). [Copernicus Data Space](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM). In forest, the terrain height can therefore be wrong by the height of the trees.
 - Credit: "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved". Check the wording on the same page.
 - Map data © OpenStreetMap contributors, ODbL. [Attribution guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines)
+- Weather, light and traffic are not modelled. The results describe a clear, dry road in daylight.
+- Work was done with help from Claude, an AI assistant by Anthropic: code, research and documents.
+
+## 9. First results from our own tool: preliminary
+
+Calculated from `results/` in the repository, commit c0d9f98, 22 December 2026. Design speed 50 km/h, clear view at bends assumed 5 m from the centreline.
+
+| | NH 744, Punalur to Aryankavu | NH 183, Mundakayam to Kumily |
+| --- | --- | --- |
+| Length analysed | 32.9 km | 55.6 km |
+| Red: too short to stop in time | 18.2 km (55%), 36 stretches | 41.3 km (74%), 57 stretches |
+| Amber: can stop, too short to overtake | 14.7 km (45%) | 14.3 km (26%) |
+| Green | none | none |
+| Red if the clear view at bends is 8 m | 11.1 km (34%) | 27.5 km (49%) |
+| Red at 40 / 60 / 80 km/h | 33% / 82% / 96% | 48% / 91% / 98% |
+
+- **Both routes together:** 88.5 km analysed. No segment meets the overtaking sight distance at 50 km/h, and 93 stretches are too short to stop in time (36 + 57, 59.5 km).
+- **Not validated yet, so quote no accuracy figure.** Two checks exist for NH 744 and none for NH 183:
+  - **The 10 worst spots, looked at by eye** in Google Street View (`report/worst_ten_check.csv`). All 10 are real bends. The view is clearly blocked at 7, partly open at 1, unclear at 1 and open at 1. The open one, km 17.7, is a false alarm, and it is also the spot with the shortest calculated view on the route (22 m). Images were blurry and undated, nothing was measured, and the worst 10 are not a random sample.
+  - **The measured check of 35 segments** (`report/validation.csv`) is unfinished. 17 rows are filled in and all 17 say "match". Do not quote this as 17 of 17 or 100%: those rows were read by Claude (AI), which had already seen the predictions, with distance errors of about a quarter (`report/README.md`). A person should finish the sheet and repeat some of those rows.
+- **The assumed clear view at bends decides the result.** Bends set the shorter view in 319 of 329 segments on NH 744 and 553 of 556 on NH 183.
+- Green is absent because full overtaking distance is largely not feasible on hill roads (IRC:52-2019 clause 6.6.2). The red stretches are the useful finding.
