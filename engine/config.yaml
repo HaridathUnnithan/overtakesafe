@@ -5,3 +5,19 @@ eye_height_m: 1.2
 object_height_m: 1.2       # For overtaking. IRC 66-1976 uses 0.15 m for stopping sight distance.
 lateral_clearance_m: 5
 segment_length_m: 100
+
+# One block per road. start and end are [lat, lon] and snap to the nearest point on the road.
+routes:
+  NH744:
+    name: "NH 744 Punalur–Aryankavu"
+    design_speed_kmph: 50             # replaces the 80 above for this road, see engine/README.md
+    ref: 744                          # road number without "NH"
+    start: [9.0184, 76.9285]          # east end of Punalur bridge, after the one-way streets in town
+    end: [8.9774, 77.1512]            # Aryankavu village
+
+# Terrain cleaning and geometry, used by profile.py
+point_spacing_m: 10
+despike_window_m: 90        # rolling median, removes spikes under about 45 m long
+smoothing_window_m: 300     # rolling mean. Shorter leaves false crests, longer hides real ones
+grade_half_window_m: 50
+radius_half_chord_m: 30
