@@ -53,6 +53,5 @@ The agreed format left these points open. This is the reading used in the sample
 - **A "spot"** is a run of neighbouring flagged segments, not one segment. Three red segments in a row are one spot.
 - **Segment length** is 100 m in the sample, but readers should use the chainage fields and not assume it.
 - **Advisory speeds** are rounded down to a multiple of 5 km/h so they fit on a sign.
-
-Still open: the table covers 40 to 100 km/h, so there is no agreed rule for slower speeds, or for an advisory speed
-where `available_sd_m` is below the 40 km/h stopping distance.
+- **Below 40 km/h** the table has no rows. For advisory speeds only, the engine draws a straight line from the 40 km/h
+  stopping distance down to 0 m at 0 km/h. With 30 m of sight distance that gives 25 km/h. Not yet agreed by the team.

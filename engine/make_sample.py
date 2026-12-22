@@ -5,9 +5,12 @@ from pathlib import Path
 
 import yaml
 
+from engine.classify import advisory_speed, load_table, required_distances, tidy
+from engine.validate_contract import count_spots
+
 ROOT = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((ROOT / "engine" / "config.yaml").read_text(encoding="utf-8"))
-IRC_ROWS = json.loads((ROOT / "engine" / "irc_table.json").read_text(encoding="utf-8"))["rows"]
+TABLE = load_table()
 ROUTE_ID = "NH744"
 FIRST_INDEX = 123  # the contract's example segment is NH744_0123 at chainage 12300
 START_LON, START_LAT = 77.0700, 8.9600
@@ -48,21 +51,6 @@ def horizontal_sd(radius):
     return min(MAX_SD_M, round(2 * radius * math.acos(1 - CFG["lateral_clearance_m"] / radius)))
 
 
-def required(speed, key):
-    """Required distance at a speed, interpolated between table rows. key is "ssd_m" or "osd_m"."""
-    for a, b in zip(IRC_ROWS, IRC_ROWS[1:]):
-        if a["speed_kmph"] <= speed <= b["speed_kmph"]:
-            share = (speed - a["speed_kmph"]) / (b["speed_kmph"] - a["speed_kmph"])
-            return a[key] + share * (b[key] - a[key])
-    raise ValueError(f"{speed} km/h is outside the IRC table")
-
-
-def advisory_speed(available):
-    """Highest speed whose stopping distance fits, in steps of 5 km/h."""
-    lowest, highest = IRC_ROWS[0]["speed_kmph"], IRC_ROWS[-1]["speed_kmph"]
-    return max(v for v in range(lowest, highest + 1, 5) if required(v, "ssd_m") <= available)
-
-
 def segment_line(lon, lat, heading, radius, turn):
     """100 m of road in 10 m steps. Heading is degrees anticlockwise from east."""
     coords = [[round(lon, 6), round(lat, 6)]]
@@ -77,14 +65,9 @@ def segment_line(lon, lat, heading, radius, turn):
     return coords, lon, lat, heading
 
 
-def count_spots(flags):
-    """Number of runs of neighbouring True values."""
-    return sum(1 for i, f in enumerate(flags) if f and (i == 0 or not flags[i - 1]))
-
-
 def main():
     speed = CFG["design_speed_kmph"]
-    osd, ssd = round(required(speed, "osd_m")), round(required(speed, "ssd_m"))
+    ssd, osd = map(tidy, required_distances(TABLE, speed))
     lon, lat, heading = START_LON, START_LAT, START_HEADING_DEG
     features = []
     for i, (radius, turn, grade, vertical, confidence) in enumerate(ROAD):
@@ -98,7 +81,7 @@ def main():
             status, advice = "no_overtaking", "Double yellow centre line + No Overtaking sign"
         if available < ssd:
             status = "ssd_deficit"
-            advisory = advisory_speed(available)
+            advisory = advisory_speed(TABLE, available)
             advice += f" + Advisory speed sign ({advisory} km/h)"
             if horizontal <= vertical:
                 advice += " + Chevrons"
