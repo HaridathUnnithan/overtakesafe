@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.4 "Source Sans 3", "Source Sans Pro", "Segoe UI", sans-serif; color: #191919; }
+  #stage { position: relative; height: 620px; border-radius: 8px; overflow: hidden; background: #ddd; }
+  #map { position: absolute; inset: 0; }
+  #banner {
+    position: absolute; z-index: 1000; top: 12px; left: 64px; right: 64px; padding: 14px 20px;
+    border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.3); display: flex; align-items: center; gap: 18px;
+    background: #fff; border-left: 12px solid #888;
+  }
+  #banner.clear { border-color: var(--overtake_ok); }
+  #banner.no-overtaking { background: var(--no_overtaking); border-color: #191919; }
+  #banner.slow { background: #b42324; color: #fff; border-color: #fff; }
+  #icon { font-size: 40px; line-height: 1; font-weight: 700; min-width: 44px; text-align: center; }
+  #title { font-size: 28px; font-weight: 700; line-height: 1.15; }
+  #detail { font-size: 17px; }
+  #hud { position: absolute; z-index: 1000; bottom: 24px; left: 12px; display: flex; gap: 8px; }
+  .tile { background: #fff; border-radius: 8px; padding: 8px 14px; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+  .tile span { display: block; color: #666; font-size: 13px; }
+  .tile b { font-size: 24px; font-variant-numeric: tabular-nums; }
+  #controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 2px; }
+  button, select {
+    font: inherit; padding: 7px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer;
+  }
+  button:hover { border-color: #257de0; }
+  button:disabled { color: #999; cursor: default; border-color: #ccc; }
+  #play { background: #2370cd; border-color: #2370cd; color: #fff; min-width: 90px; font-weight: 600; }
+  #seek { flex: 1; min-width: 160px; }
+  .car { font-size: 0; }
+  .car div { width: 24px; height: 24px; border-radius: 50%; background: #2370cd; border: 4px solid #fff;
+             box-shadow: 0 0 0 2px #191919; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="map"></div>
+  <div id="banner"><div id="icon"></div><div><div id="title"></div><div id="detail"></div></div></div>
+  <div id="hud">
+    <div class="tile"><span>Speed</span><b id="speed"></b></div>
+    <div class="tile"><span>Driver can see</span><b id="see"></b></div>
+    <div class="tile"><span>Position</span><b id="where"></b></div>
+  </div>
+</div>
+<div id="controls">
+  <button id="play">Play</button>
+  <button id="next">Skip to next slow-down</button>
+  <input id="seek" type="range" min="0" step="10" aria-label="Position along the route">
+  <label>Pace <select id="pace"><option value="1">1× real time</option><option value="3" selected>3×</option>
+    <option value="10">10×</option></select></label>
+  <label><input id="voice" type="checkbox"> Voice alerts</label>
+</div>
+<div id="spoken" role="status" style="position:absolute;left:-9999px"></div>
+<script>
+const DATA = __DATA__;
+const WARN_AHEAD_M = 200;      // announce a slow-down this far before it starts
+const BRAKE = 2.5, PICK_UP = 1; // m/s², gentle driving
+const $ = (id) => document.getElementById(id);
+const { path, segments, noOvertaking, slow, colors } = DATA;
+const START = path[0][2], END = path[path.length - 1][2];
+for (const [name, color] of Object.entries(colors)) document.documentElement.style.setProperty(`--${name}`, color);
+
+// --- where things are -------------------------------------------------------
+function findLast(list, test) {           // binary search: last item passing test, or 0
+  let lo = 0, hi = list.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (test(list[mid])) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+function positionAt(m) {
+  const i = findLast(path, (p) => p[2] <= m), a = path[i], b = path[Math.min(i + 1, path.length - 1)];
+  const t = b[2] > a[2] ? (m - a[2]) / (b[2] - a[2]) : 0;
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+const segmentAt = (m) => segments[findLast(segments, (s) => s.start <= m)];
+const inZone = (zones, m, ahead = 0) => zones.find((z) => m >= z.start - ahead && m < z.end);
+const roundUp = (m) => Math.max(50, Math.ceil(m / 50) * 50);
+const longText = (m) => m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${roundUp(m)} m`;
+const sayDistance = (m) => m >= 1000 ? `${(m / 1000).toFixed(1)} kilometres` : `${roundUp(m)} metres`;
+
+// --- which alert applies ----------------------------------------------------
+function alertAt(m) {
+  const danger = inZone(slow, m, WARN_AHEAD_M);
+  if (danger) {
+    const what = danger.reason === "crest" ? "Sharp crest" : "Sharp bend";
+    const action = danger.speed ? `slow to ${danger.speed} km/h` : "slow down";
+    const here = m >= danger.start;
+    return {
+      key: `slow-${danger.start}`, kind: "slow", icon: "!",
+      title: here ? `${what}: ${action}` : `${what} ahead: ${action}`,
+      detail: here ? `Short view ahead. Clear in ${longText(danger.end - m)}. No overtaking.`
+                   : `In ${longText(danger.start - m)}. No overtaking.`,
+      say: `${what} ahead. ${danger.speed ? `Slow to ${danger.speed} kilometres per hour.` : "Slow down."}`,
+    };
+  }
+  const zone = inZone(noOvertaking, m);
+  if (zone) return {
+    key: `no-${zone.start}`, kind: "no-overtaking", icon: "✕",
+    title: `No overtaking next ${longText(zone.end - m)}`, detail: "You cannot see far enough ahead to overtake.",
+    say: `No overtaking for the next ${sayDistance(zone.end - m)}.`,
+  };
+  const next = noOvertaking.find((z) => z.start > m);
+  return {
+    key: "clear", kind: "clear", icon: "✓", title: "Enough view to overtake",
+    detail: "Only if the road is clear." + (next ? ` No-overtaking zone in ${longText(next.start - m)}.` : ""), say: "",
+  };
+}
+
+// --- map --------------------------------------------------------------------
+const map = L.map("map", { zoomControl: false }).setView(positionAt(START), 16);
+L.control.zoom({ position: "bottomright" }).addTo(map);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19, opacity: 0.75, attribution: "© OpenStreetMap contributors",
+}).addTo(map);
+const canvas = L.canvas({ padding: 0.5 });
+L.polyline(path.map((p) => [p[0], p[1]]), { renderer: canvas, color: "#fff", weight: 16, interactive: false }).addTo(map);
+let cursor = 0;
+for (const s of segments) {
+  const line = [];
+  while (cursor < path.length && path[cursor][2] < s.start) cursor++;
+  for (let i = cursor; i < path.length && path[i][2] <= s.end; i++) line.push([path[i][0], path[i][1]]);
+  L.polyline(line, { renderer: canvas, color: colors[s.status], weight: 9, interactive: false }).addTo(map);
+}
+const car = L.marker(positionAt(START), {
+  icon: L.divIcon({ className: "car", html: "<div></div>", iconSize: [24, 24] }), interactive: false, keyboard: false,
+}).addTo(map);
+
+// --- voice ------------------------------------------------------------------
+const canSpeak = "speechSynthesis" in window;
+if (!canSpeak) { $("voice").disabled = true; $("voice").parentElement.title = "This browser has no speech support"; }
+function speak(text) {
+  $("spoken").textContent = text;
+  if (!canSpeak || !$("voice").checked || !text) return;
+  speechSynthesis.cancel();               // a newer alert always replaces an older one
+  const words = new SpeechSynthesisUtterance(text);
+  words.lang = "en-IN";
+  speechSynthesis.speak(words);
+}
+
+// --- driving ----------------------------------------------------------------
+let at = START, playing = false, lastFrame = 0, lastKey = null;
+let speed = (segmentAt(START).design || 50) / 3.6;
+
+function targetSpeed(m) {
+  const design = (segmentAt(m).design || 50) / 3.6;
+  const zone = inZone(slow, m, WARN_AHEAD_M);
+  return zone && zone.speed ? Math.min(design, zone.speed / 3.6) : design;
+}
+function draw() {
+  const alert = alertAt(at), here = segmentAt(at), point = positionAt(at);
+  car.setLatLng(point);
+  map.setView(point, map.getZoom(), { animate: false });
+  $("banner").className = alert.kind;
+  $("icon").textContent = alert.icon;
+  $("title").textContent = alert.title;
+  $("detail").textContent = alert.detail;
+  $("speed").textContent = `${Math.round(speed * 3.6)} km/h`;
+  $("see").textContent = here.see === null ? "–" : `${here.see} m`;
+  $("where").textContent = `Km ${Math.floor(at / 1000)}+${String(Math.floor(at % 1000)).padStart(3, "0")}`;
+  $("seek").value = at;
+  $("next").disabled = !slow.some((z) => z.start - WARN_AHEAD_M > at + 1);
+  if (playing && alert.key !== lastKey) { lastKey = alert.key; speak(alert.say); }
+}
+function frame(now) {
+  if (!playing) return;
+  // Cap the step so a background tab does not jump ahead when it wakes up.
+  const dt = Math.min((now - lastFrame) / 1000, 0.1) * Number($("pace").value);
+  lastFrame = now;
+  const target = targetSpeed(at);
+  speed = target < speed ? Math.max(target, speed - BRAKE * dt) : Math.min(target, speed + PICK_UP * dt);
+  at = Math.min(END, at + speed * dt);
+  if (at >= END) setPlaying(false);
+  draw();
+  requestAnimationFrame(frame);
+}
+function setPlaying(on) {
+  if (on && at >= END) jump(START);
+  playing = on;
+  $("play").textContent = on ? "Pause" : "Play";
+  if (on) { lastFrame = performance.now(); requestAnimationFrame(frame); }
+  else if (canSpeak) speechSynthesis.cancel();
+}
+function jump(m) { at = m; speed = targetSpeed(m); lastKey = null; draw(); }
+
+$("seek").min = START; $("seek").max = END;
+$("seek").oninput = (e) => jump(Number(e.target.value));
+$("play").onclick = () => setPlaying(!playing);
+// Land a little before the warning, so it is seen and heard starting.
+$("next").onclick = () => {
+  const zone = slow.find((z) => z.start - WARN_AHEAD_M > at + 1);
+  if (zone) jump(Math.max(at, zone.start - WARN_AHEAD_M - 60));
+};
+$("voice").onchange = () => {
+  if (!canSpeak) return;
+  if (!$("voice").checked) return speechSynthesis.cancel();
+  const alert = alertAt(at);
+  lastKey = alert.key;                    // so pressing Play does not say it twice
+  speak(alert.say || "Voice alerts on.");
+};
+if (!slow.length) $("next").title = "This route has no slow-down spots";
+draw();
+</script>
+</body>
+</html>

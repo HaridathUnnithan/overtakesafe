@@ -1,5 +1,72 @@
-# Dashboard
+# OvertakeSafe dashboard
 
-Streamlit map app and driver-alert mode. Owner: Gokul.
+Streamlit app that shows where overtaking is unsafe on a two-lane highway.
 
-Read `sample_results/` until `results/` has real files. The format is in [CONTRACT.md](../CONTRACT.md).
+## Run it
+
+From the repo root, with Python 3.10 or newer:
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate            # Windows
+# source .venv/bin/activate       # macOS / Linux
+pip install -r dashboard/requirements.txt
+streamlit run dashboard/app.py
+```
+
+The map needs an internet connection for its background tiles and map library.
+
+## Where the data comes from
+
+The app loads every `<route_id>_summary.json` with its `<route_id>_segments.geojson`:
+
+- If `results/` has any route, only `results/` is shown.
+- Otherwise it shows `sample_results/`, with a "Sample data" banner on every page.
+
+A new engine run appears after a browser refresh. A file that breaks the team contract is
+skipped with a message saying what is wrong, and the other routes still load.
+
+`python dashboard/make_sample_routes.py` rewrites the three fake routes (`NH744SAMPLE`,
+`NH183SAMPLE`, `NH85SAMPLE`). Their shapes and values are invented and do not follow the
+real highways. Do not quote them as findings.
+
+## Pages
+
+- **Overview**: route picker, headline numbers, length in each status, and where each status sits along the route.
+- **Map**: segments coloured by status at the speed set on the slider (40 to 100 km/h, starting at design speed). Click one for sight distances, curve radius, grade, recommendation and confidence, with its road profile below the map.
+- **Worst 10 spots**: ranked by overtaking sight distance needed minus available. A segment within 300 m
+  of a worse one counts as the same spot. Select a row for its details.
+- **Driver alert**: a car drives the route and gets banners, and optional spoken alerts, for no-overtaking zones
+  and slow-downs. A simulation, not a navigation aid.
+- **Method and credits**: assumptions, limitations and checks from the route's summary file, plus credits.
+
+The road profile is an estimate. The contract has no elevation field, so heights are added up from `grade_pct`.
+
+The slider uses the shared rule in [CONTRACT.md](../CONTRACT.md) with the table in `engine/irc_table.json`, interpolating between rows.
+Without that file it uses placeholder values, and the page says so. It also says when the table is marked as
+not verified. The other pages show the engine's own results at design speed.
+
+| Status | Colour | Meaning |
+|---|---|---|
+| `overtake_ok` | green | The driver can see far enough to overtake |
+| `no_overtaking` | amber | Can stop in time, but cannot see far enough to overtake |
+| `ssd_deficit` | red | Cannot see far enough to stop at design speed |
+
+## Filming the driver alert
+
+Tick **Voice alerts**, press **Skip to next slow-down**, then **Play**. Pace 1× is real driving speed.
+Speech uses the browser's own voices, so check the sound on the computer you record with.
+
+## Files
+
+- `routes.py`: finds, reads and checks route files
+- `speed_rule.py`: the shared status rule, the sight-distance table and advisory speeds
+- `alerts.py`: groups segments into the zones the driver alert announces
+- `ui.py`: route picker, page header, shared formatting
+- `views/`: one file per page
+- `tests/`: `python -m unittest discover dashboard/tests`
+
+## Credits
+
+Map data © OpenStreetMap contributors (ODbL). Terrain map style © OpenTopoMap (CC-BY-SA).
+Built with Streamlit, Folium / Leaflet, streamlit-folium, Plotly, pandas and NumPy.
