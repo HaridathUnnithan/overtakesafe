@@ -1,9 +1,9 @@
 """How far ahead a driver can see from every 10 m point of a profile.
 
-add_sight(points, cfg) takes the rows from profile.py and adds:
+add_sight(points, cfg, longest_ssd) takes the rows from profile.py and adds:
 
     vertical_sd_m     limited by crests: a straight line from the driver's eye to the top of the object ahead
-                      must stay above the road surface
+                      must stay above the road surface. See one_vertical() for the height of the object
     horizontal_sd_m   limited by bends: the straight line of sight may pass at most lateral_clearance_m
                       from the road's centreline
     sight_known       False where the view is still clear at the end of the data, so the real distance is unknown
@@ -47,15 +47,28 @@ def horizontal_margins(xy, clearance):
     return clearance - np.where(before_target, offset, 0).max(axis=1)
 
 
-def look(heights, xy, cfg):
+def one_vertical(stopping, overtaking, longest_ssd):
+    """One vertical distance from two, because the contract has a single field for it.
+
+    IRC measures stopping distance to a 0.15 m object and overtaking distance to a 1.2 m one, which can be seen from
+    further away. longest_ssd is the largest stopping distance in irc_table.json. Where the low object disappears
+    sooner than that, use its distance, so red and the advisory speed are right at every speed. Overtaking is then
+    judged on a distance that is too short, never too long. Everywhere else no speed in the table can be red, so the
+    overtaking distance is safe to use.
+    """
+    return stopping if stopping[0] < longest_ssd else overtaking
+
+
+def look(heights, xy, cfg, longest_ssd):
     """Vertical and horizontal sight distance from each point towards the end of the arrays."""
     spacing = cfg["point_spacing_m"]
     steps = round(cfg["max_sight_m"] / spacing)
     vertical, horizontal, known = np.zeros(len(xy)), np.zeros(len(xy)), np.zeros(len(xy), dtype=bool)
     for i in range(len(xy) - 1):
         ahead = slice(i, i + steps + 1)
-        vertical[i], crest = clear_distance(
-            vertical_margins(heights[ahead], spacing, cfg["eye_height_m"], cfg["object_height_m"]), spacing)
+        vertical[i], crest = one_vertical(*(
+            clear_distance(vertical_margins(heights[ahead], spacing, cfg["eye_height_m"], cfg[target]), spacing)
+            for target in ("stopping_object_height_m", "object_height_m")), longest_ssd)
         horizontal[i], bend = clear_distance(horizontal_margins(xy[ahead], cfg["lateral_clearance_m"]), spacing)
         # Known if the shorter one ends at something blocking the view, or if the whole range was in the data.
         full = i + steps < len(xy)
@@ -63,15 +76,15 @@ def look(heights, xy, cfg):
     return vertical, horizontal, known
 
 
-def add_sight(points, cfg):
+def add_sight(points, cfg, longest_ssd):
     """The same points with the two sight distances added."""
     if cfg["directions"] not in ("forward", "both"):
         raise ValueError(f"directions must be forward or both, not {cfg['directions']}")
     heights = np.array([p["elev_m"] for p in points], dtype=float)
     xy = np.array([(p["x_m"], p["y_m"]) for p in points], dtype=float)
-    vertical, horizontal, known = look(heights, xy, cfg)
+    vertical, horizontal, known = look(heights, xy, cfg, longest_ssd)
     if cfg["directions"] == "both":
-        back_v, back_h, back_known = (a[::-1] for a in look(heights[::-1], xy[::-1], cfg))
+        back_v, back_h, back_known = (a[::-1] for a in look(heights[::-1], xy[::-1], cfg, longest_ssd))
         vertical, horizontal, known = np.minimum(vertical, back_v), np.minimum(horizontal, back_h), known & back_known
     return [p | {"vertical_sd_m": round(v, 1), "horizontal_sd_m": round(h, 1), "sight_known": k}
             for p, v, h, k in zip(points, vertical.tolist(), horizontal.tolist(), known.tolist())]
