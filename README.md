@@ -310,7 +310,7 @@ Section 4 has the command to run each tool from this repository.
 
 | Member | Built |
 |---|---|
-| Hari | Sight-distance engine: road and terrain data, sight distances, rules and results |
+| Hari | Repo owner and engine lead: set the engine's design and data contract, and directed its development with Claude, which wrote the code. See [engine/ABOUT.md](engine/ABOUT.md) |
 | Gokul | Dashboard: map, speed slider, worst spots and driver-alert simulation |
 | Lakshmi Nandana | PDF audit report, Street View validation and live phone mode |
 | Lakshmi Nandakumar | IRC standards, crash and cost evidence, idea document, pitch deck and this README |
