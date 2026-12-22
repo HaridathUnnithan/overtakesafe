@@ -23,11 +23,22 @@ A GeoJSON FeatureCollection. Each feature is one LineString in `[longitude, lati
 | `recommendation` | string | Text to show to the reader |
 | `confidence` | string | `high`, `medium` or `low` |
 
+In the file, `status` is worked out at `design_speed_kmph`. The same rule works at any other speed.
+
+## Status rule at any speed
+
+For a speed `v`, compare `available_sd_m` with SSD(v) and OSD(v) from [engine/irc_table.json](engine/irc_table.json).
+Check from the top and stop at the first match:
+
 | Status | Rule | Colour |
 |---|---|---|
-| `overtake_ok` | available ≥ required OSD | green |
-| `no_overtaking` | required SSD ≤ available < required OSD | amber |
-| `ssd_deficit` | available < required SSD | red |
+| `ssd_deficit` | available < SSD(v) | red |
+| `no_overtaking` | available < OSD(v) | amber |
+| `overtake_ok` | anything else | green |
+
+- **Between table rows**, interpolate linearly. At 70 km/h, SSD is halfway between the 60 and 80 rows: 100 m.
+- **Advisory speed** is the highest speed whose SSD fits within `available_sd_m`.
+- **Read the table from the file**, do not copy the numbers. They are placeholders while `values_verified` is `false`.
 
 ## `<route_id>_summary.json`
 
@@ -41,3 +52,7 @@ The agreed format left these points open. This is the reading used in the sample
 - **`pct_no_overtaking`** is the share of length where overtaking should be banned, so it counts amber **and** red.
 - **A "spot"** is a run of neighbouring flagged segments, not one segment. Three red segments in a row are one spot.
 - **Segment length** is 100 m in the sample, but readers should use the chainage fields and not assume it.
+- **Advisory speeds** are rounded down to a multiple of 5 km/h so they fit on a sign.
+
+Still open: the table covers 40 to 100 km/h, so there is no agreed rule for slower speeds, or for an advisory speed
+where `available_sd_m` is below the 40 km/h stopping distance.
