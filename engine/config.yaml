@@ -27,6 +27,13 @@ routes:
     ref: 744                          # road number without "NH"
     start: [9.0184, 76.9285]          # east end of Punalur bridge, after the one-way streets in town
     end: [8.9774, 77.1512]            # Aryankavu village
+    # Copied into the summary file. Based on report/worst_ten_check.csv, so change both together.
+    validation_note: >-
+      The measured check in report/validation.csv is not finished, so no segments are counted here.
+      The team also looked at the 10 worst spots by eye in Google Street View, on blurry, undated images.
+      They are the worst 10, not a random sample, so this is not an accuracy figure.
+      All 10 are real bends. The view is clearly blocked at 7 (km 1.6, 2.6, 3.3, 3.6, 5.6, 19.1 and 21.9),
+      partly open at km 19.7, unclear at km 18.1 and open at km 17.7, which is a false alarm.
   NH183:
     name: "NH 183 Mundakayam–Kumily"
     design_speed_kmph: 50             # same choice as NH744
