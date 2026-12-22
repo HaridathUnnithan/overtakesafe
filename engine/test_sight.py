@@ -2,13 +2,17 @@
 import math
 import tempfile
 import unittest
+from pathlib import Path
 
-from engine.run import analyse
+from engine.classify import required_distances
+from engine.run import analyse, compare_clearance
 from engine.sight import add_sight, trim_unknown_ends
 from engine.test_classify import LINE_LIMITS, TABLE
 
-CFG = {"point_spacing_m": 10, "eye_height_m": 1.2, "object_height_m": 1.2, "lateral_clearance_m": 5,
-       "max_sight_m": 700, "directions": "forward", "design_speed_kmph": 80, "segment_length_m": 100, "line_limits": LINE_LIMITS}
+CFG = {"point_spacing_m": 10, "eye_height_m": 1.2, "object_height_m": 1.2, "stopping_object_height_m": 0.15,
+       "lateral_clearance_m": 5, "max_sight_m": 700, "directions": "forward", "design_speed_kmph": 80,
+       "segment_length_m": 100, "line_limits": LINE_LIMITS}
+LONGEST_SSD = 180  # the last row of TABLE
 
 
 def road(turn_at=lambda s: 0.0, height_at=lambda s: 0.0, length=3000):
@@ -25,7 +29,7 @@ def road(turn_at=lambda s: 0.0, height_at=lambda s: 0.0, length=3000):
 
 
 def sight(points, **changes):
-    return {p["chainage_m"]: p for p in add_sight(points, CFG | changes)}
+    return {p["chainage_m"]: p for p in add_sight(points, CFG | changes, LONGEST_SSD)}
 
 
 class Sight(unittest.TestCase):
@@ -42,18 +46,26 @@ class Sight(unittest.TestCase):
                 self.assertLess(abs(got - expected) / expected, 0.03, radius)
 
     def test_long_crest_matches_the_exact_answer(self):
-        # On the parabola -x^2 / (2 r) a sight line between two 1.2 m heights touches the ground at 2 sqrt(2 r 1.2).
-        for r in (1000, 3000, 10000):
+        # On the parabola -x^2 / (2 r) a sight line from height a to height b spans sqrt(2 r a) + sqrt(2 r b).
+        # 0.15 m is used while that is under 180 m, then 1.2 m.
+        for r, target in ((1000, 0.15), (3000, 0.15), (10000, 1.2), (20000, 1.2)):
             got = sight(road(height_at=lambda s: -(s - 1500) ** 2 / (2 * r)))[1400]["vertical_sd_m"]
-            self.assertAlmostEqual(got, 2 * math.sqrt(2 * r * 1.2), delta=6)
+            self.assertAlmostEqual(got, math.sqrt(2 * r * 1.2) + math.sqrt(2 * r * target), delta=6)
 
     def test_valley_does_not_block(self):
         self.assertEqual(sight(road(height_at=lambda s: (s - 1500) ** 2 / 4000))[1200]["vertical_sd_m"], 700)
 
-    def test_lower_object_disappears_sooner(self):
-        points = road(height_at=lambda s: -(s - 1500) ** 2 / 4000)
-        self.assertLess(sight(points, object_height_m=0.15)[1400]["vertical_sd_m"],
-                        sight(points)[1400]["vertical_sd_m"] - 20)
+    def test_one_distance_gives_the_right_red_at_every_speed(self):
+        for r in (500, 1000, 2000, 4000, 8000, 16000):
+            points = road(height_at=lambda s: -(s - 1500) ** 2 / (2 * r), length=2600)
+            low, high = (add_sight(points, CFG | {"stopping_object_height_m": h, "object_height_m": h}, LONGEST_SSD)
+                         for h in (0.15, 1.2))
+            for one, stop, overtake in zip(add_sight(points, CFG, LONGEST_SSD), low, high):
+                one, stop, overtake = (p["vertical_sd_m"] for p in (one, stop, overtake))
+                self.assertLessEqual(one, overtake)
+                for speed in range(40, 101, 10):
+                    ssd, _ = required_distances(TABLE, speed)
+                    self.assertEqual(one < ssd, stop < ssd)
 
     def test_a_bend_ahead_limits_the_straight_before_it(self):
         points = road(lambda s: 1 / 40 if 1000 <= s < 1100 else 0)
@@ -70,12 +82,12 @@ class Sight(unittest.TestCase):
             sight(points, directions="Both")
 
     def test_unknown_view_at_the_end_is_dropped(self):
-        kept = trim_unknown_ends(add_sight(road(), CFG))
+        kept = trim_unknown_ends(add_sight(road(), CFG, LONGEST_SSD))
         self.assertEqual((kept[0]["chainage_m"], kept[-1]["chainage_m"]), (0, 2300))
-        kept = trim_unknown_ends(add_sight(road(), CFG | {"directions": "both"}))
+        kept = trim_unknown_ends(add_sight(road(), CFG | {"directions": "both"}, LONGEST_SSD))
         self.assertEqual((kept[0]["chainage_m"], kept[-1]["chainage_m"]), (700, 2300))
         with self.assertRaises(ValueError):
-            trim_unknown_ends(add_sight(road(length=300), CFG))
+            trim_unknown_ends(add_sight(road(length=300), CFG, LONGEST_SSD))
 
 
 class WholeEngine(unittest.TestCase):
@@ -94,6 +106,23 @@ class WholeEngine(unittest.TestCase):
         self.assertEqual(bend["status"], "ssd_deficit")
         self.assertLessEqual(bend["advisory_speed_kmph"], 35)
         self.assertIn("Chevrons", bend["recommendation"])
+
+    def test_clearance_comparison_keeps_the_segments_and_the_main_files(self):
+        # Two bends: the sharp one stays red with 8 m, the wide one does not.
+        points = road(lambda s: 1 / 30 if 1000 <= s < 1090 else 1 / 220 if 1700 <= s < 2100 else 0)
+        cfg = CFG | {"design_speed_kmph": 60, "lateral_clearance_m": 3, "compare_clearance_m": 8}
+        with tempfile.TemporaryDirectory() as folder:
+            segments, _ = analyse(points, "T1", "Test road", cfg, TABLE, folder)
+            before = {p.name: p.read_bytes() for p in Path(folder).iterdir()}
+            rows = compare_clearance(points, "T1", "Test road", cfg, TABLE, folder, segments)
+            self.assertEqual(before, {name: (Path(folder) / name).read_bytes() for name in before})
+            self.assertTrue((Path(folder) / "clearance_8m" / "T1_segments.geojson").exists())
+        self.assertEqual([r["seg_id"] for r in rows], [f["properties"]["seg_id"] for f in segments["features"]])
+        at = {r["chainage_start_m"]: r for r in rows}
+        self.assertEqual((at[1000]["status_3m"], at[1000]["red_at_both"]), ("ssd_deficit", "yes"))
+        self.assertEqual((at[1800]["status_3m"], at[1800]["red_at_both"]), ("ssd_deficit", "no"))
+        for r in rows:
+            self.assertGreaterEqual(r["available_sd_8m"], r["available_sd_3m"])
 
     def test_looking_too_short_a_distance_is_refused(self):
         with self.assertRaisesRegex(ValueError, "max_sight_m"):
