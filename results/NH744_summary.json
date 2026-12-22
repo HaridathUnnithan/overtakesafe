@@ -18,7 +18,7 @@
   "validation": {
     "segments_checked": 0,
     "matches": 0,
-    "notes": "Not validated yet"
+    "notes": "The measured check in report/validation.csv is not finished, so no segments are counted here. The team also looked at the 10 worst spots by eye in Google Street View, on blurry, undated images. They are the worst 10, not a random sample, so this is not an accuracy figure. All 10 are real bends. The view is clearly blocked at 7 (km 1.6, 2.6, 3.3, 3.6, 5.6, 19.1 and 21.9), partly open at km 19.7, unclear at km 18.1 and open at km 17.7, which is a false alarm."
   },
   "limitations": [
     "30 m DEM misses small crests",

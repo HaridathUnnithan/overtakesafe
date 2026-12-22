@@ -123,6 +123,12 @@ class Routes(unittest.TestCase):
         self.assertTrue(declared(TABLE))
         self.assertFalse(declared(TABLE | {"values_verified": True}))
 
+    def test_validation_note_comes_from_the_route(self):
+        checked = lambda **cfg: self.run_route(road(200), **cfg)[1]["validation"]
+        self.assertEqual(checked()["notes"], "Not validated yet")
+        self.assertEqual(checked(route={"validation_note": "Looked at"}),
+                         {"segments_checked": 0, "matches": 0, "notes": "Looked at"})
+
     def test_missing_sight_value_stops_the_run(self):
         with self.assertRaises(ValueError):
             self.run_route(road(200, vertical_sd_m=lambda s: float("nan") if s == 50 else 500))
