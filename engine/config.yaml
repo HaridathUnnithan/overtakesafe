@@ -8,11 +8,20 @@ max_sight_m: 700           # how far ahead to look. Must be longer than the larg
 directions: both           # both = the worse of the two directions, forward = along the chainage only
 segment_length_m: 100
 
+# A continuous no-overtaking centre line is advised only below this sight distance (minimum visibility distance).
+# IRC:35-2015, clause 4.3.4 and Table 4.1. Each row covers speeds up to max_speed_kmph.
+line_limits:
+  - {max_speed_kmph: 50, sight_m: 75}
+  - {max_speed_kmph: 65, sight_m: 120}
+  - {max_speed_kmph: 80, sight_m: 170}
+  - {max_speed_kmph: .inf, sight_m: 240}
+
 # One block per road. start and end are [lat, lon] and snap to the nearest point on the road.
 routes:
   NH744:
     name: "NH 744 Punalur–Aryankavu"
     design_speed_kmph: 50             # replaces the 80 above for this road, see engine/README.md
+    note: "A 50 km/h design speed for the whole stretch is our assumption. IRC supports it for the ghat sections"
     ref: 744                          # road number without "NH"
     start: [9.0184, 76.9285]          # east end of Punalur bridge, after the one-way streets in town
     end: [8.9774, 77.1512]            # Aryankavu village

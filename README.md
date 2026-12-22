@@ -6,7 +6,7 @@ sight distances required by Indian road standards (IRC), and suggests the cheape
 
 Built for the IIT Madras CoERS Road Safety Hackathon 2027, Theme 01: Safer Speeds on Rural Roads and Highways.
 
-> **Status:** `results/` has a first real run for NH 744, not yet validated and using unverified IRC distances.
+> **Status:** `results/` has a first real run for NH 744, not yet validated against the real road.
 > Everything in `sample_results/` is fake data for developing against.
 
 ## Who owns what
