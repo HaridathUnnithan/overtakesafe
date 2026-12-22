@@ -183,7 +183,8 @@ def make_summary(route_id, route_name, features, cfg, table, extra_limitations=(
         "assumptions": {k: cfg[k] for k in
                         ("eye_height_m", "object_height_m", "lateral_clearance_m", "design_speed_kmph")},
         "data_sources": ["OpenStreetMap (ODbL), via Overture Maps", "Copernicus DEM GLO-30"],
-        "validation": {"segments_checked": 0, "matches": 0, "notes": "Not validated yet"},
+        "validation": {"segments_checked": 0, "matches": 0,
+                       "notes": cfg.get("route", {}).get("validation_note", "Not validated yet")},
         "limitations": limitations,
     }
 

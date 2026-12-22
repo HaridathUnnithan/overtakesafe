@@ -79,6 +79,10 @@ bend. The 5 m run stays the main result, in `results/`. The dashboard does not p
   more at 100 km/h, and none at 50 or 80 km/h. At 50 km/h it also turns the only green segment (at 9.6 km) amber. A
   driver there can see an oncoming car 255 m away, enough for the 235 m needed, but a low object only 132 m away.
 
+**Checked so far.** The team looked at the 10 worst spots by eye in Street View: 7 clearly blocked, 1 partly open, 1 unclear
+and 1 false alarm (17.7 km). Nothing was measured, and the worst 10 are not a random sample. That text is `validation_note` in
+`config.yaml`, which the engine copies into the summary file. The measured check is in [report/](../report/README.md).
+
 ## What the NH183 results show
 
 Mundakayam to Kumily, 55.6 km at 50 km/h, with the same settings as NH744. Adding it took one block in `config.yaml` and
@@ -133,3 +137,11 @@ Punalur bridge to Aryankavu village, 33.2 km, from the 2026-12-16 map release.
 - **Grades** reach 9.5%. The steepest ones may be terrain error: the height model includes trees and buildings, and
   a road cut into a slope is narrower than its 30 m pixels.
 - **Curve radius depends on how carefully the road was drawn.** Half of the map points are about 34 m or more apart.
+
+## Credits
+
+- **Data:** © OpenStreetMap contributors (ODbL), via the Overture Maps Foundation. Copernicus DEM GLO-30, with the full
+  notice in the [main README](../README.md#data-credits).
+- **Standards:** IRC:73-2023 for the sight distances, IRC:35-2015 for the centre line limits.
+- **Libraries:** NumPy (BSD-3-Clause), pyproj (MIT), Rasterio (BSD-3-Clause), Apache Arrow / pyarrow (Apache-2.0),
+  PyYAML (MIT), jsonschema (MIT).
