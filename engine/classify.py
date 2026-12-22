@@ -75,10 +75,18 @@ def advisory_speed(table, available):
     return SIGN_STEP_KMPH
 
 
-def recommend(status, advisory, curve_limited):
+def line_limit(cfg, speed):
+    """Sight distance below which IRC:35-2015 calls for a continuous no-overtaking centre line."""
+    return next(row["sight_m"] for row in cfg["line_limits"] if speed <= row["max_speed_kmph"])
+
+
+def recommend(status, available, limit, advisory, curve_limited):
+    """The cheapest fix. The line has a shorter limit than the sign, so some amber segments get only the sign."""
     if status == "overtake_ok":
         return "No action needed"
-    advice = "Double yellow centre line + No Overtaking sign"
+    advice = "No Overtaking sign"
+    if available < limit:
+        advice = "Continuous no-overtaking centre line + " + advice
     if status == "ssd_deficit":
         advice += f" + Advisory speed sign ({advisory} km/h)"
         if curve_limited:
@@ -124,8 +132,9 @@ def tidy(value, digits=1):
     return int(value) if value == int(value) else value
 
 
-def make_segment(route_id, index, points, speed, table):
+def make_segment(route_id, index, points, cfg, table):
     """One contract feature. The worst point in the segment decides its sight distances."""
+    speed = cfg["design_speed_kmph"]
     ssd, osd = required_distances(table, speed)
     # Rounded down before classifying, so the status always agrees with the numbers in the file.
     vertical = math.floor(min(p["vertical_sd_m"] for p in points))
@@ -151,19 +160,19 @@ def make_segment(route_id, index, points, speed, table):
             "grade_pct": tidy(sum(p["grade_pct"] for p in points) / len(points)),
             "status": status,
             "advisory_speed_kmph": advisory,
-            "recommendation": recommend(status, advisory, horizontal <= vertical),
+            "recommendation": recommend(status, available, line_limit(cfg, speed), advisory, horizontal <= vertical),
             "confidence": confidence_for(max(p["elev_quality"] for p in points)),
         },
     }
 
 
-def make_summary(route_id, route_name, features, cfg, table):
+def make_summary(route_id, route_name, features, cfg, table, extra_limitations=()):
     props = [f["properties"] for f in features]
     lengths = [p["chainage_end_m"] - p["chainage_start_m"] for p in props]
     banned = sum(n for n, p in zip(lengths, props) if p["status"] != "overtake_ok")
-    limitations = ["30 m DEM misses small crests", "trees/buildings blocking view not modelled"]
+    limitations = ["30 m DEM misses small crests", "trees/buildings blocking view not modelled", *extra_limitations]
     if not table["values_verified"]:
-        limitations.insert(0, "Required sight distances are placeholders, not yet verified against IRC")
+        limitations.insert(0, "Required sight distances not yet verified against IRC")
     return {
         "route_id": route_id,
         "route_name": route_name,
@@ -173,20 +182,21 @@ def make_summary(route_id, route_name, features, cfg, table):
         "n_advisory_speed_spots": count_spots([p["advisory_speed_kmph"] is not None for p in props]),
         "assumptions": {k: cfg[k] for k in
                         ("eye_height_m", "object_height_m", "lateral_clearance_m", "design_speed_kmph")},
-        "data_sources": ["OpenStreetMap (ODbL)", "Copernicus DEM GLO-30"],
+        "data_sources": ["OpenStreetMap (ODbL), via Overture Maps", "Copernicus DEM GLO-30"],
         "validation": {"segments_checked": 0, "matches": 0, "notes": "Not validated yet"},
         "limitations": limitations,
     }
 
 
-def classify_route(points, route_id, route_name, cfg, table=None, out_dir=ROOT / "results"):
+def classify_route(points, route_id, route_name, cfg, table=None, out_dir=ROOT / "results",
+                   extra_limitations=()):
     """Write <route_id>_segments.geojson and <route_id>_summary.json. Returns (segments, summary)."""
     table = table or load_table()
     check_points(points)
-    features = [make_segment(route_id, i, part, cfg["design_speed_kmph"], table)
+    features = [make_segment(route_id, i, part, cfg, table)
                 for i, part in enumerate(split_points(points, cfg["segment_length_m"]))]
     segments = {"type": "FeatureCollection", "features": features}
-    summary = make_summary(route_id, route_name, features, cfg, table)
+    summary = make_summary(route_id, route_name, features, cfg, table, extra_limitations)
     problems = check(segments, summary)
     if problems:
         raise ValueError("output breaks the contract, nothing written:\n" + "\n".join(problems))

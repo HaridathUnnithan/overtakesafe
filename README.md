@@ -6,7 +6,8 @@ sight distances required by Indian road standards (IRC), and suggests the cheape
 
 Built for the IIT Madras CoERS Road Safety Hackathon 2027, Theme 01: Safer Speeds on Rural Roads and Highways.
 
-> **Status:** the engine is partly built and has no results yet. Everything in `sample_results/` is fake data for developing against.
+> **Status:** `results/` has a first real run for NH 744, not yet validated against the real road.
+> Everything in `sample_results/` is fake data for developing against.
 
 ## Who owns what
 
@@ -27,19 +28,20 @@ The engine writes two files per route, and the dashboard and report read them:
 `<route_id>_segments.geojson` and `<route_id>_summary.json`.
 Field meanings are in [CONTRACT.md](CONTRACT.md). Do not change the format without telling the whole team.
 
-Point your code at `sample_results/` now. Switch the folder to `results/` when real output exists.
+Real output is in `results/`. `sample_results/` has fake files in the same format.
 
 ```python
 import json
-with open("sample_results/NH744_segments.geojson", encoding="utf-8") as f:
+with open("results/NH744_segments.geojson", encoding="utf-8") as f:
     segments = json.load(f)["features"]
 ```
 
-Check any pair of files (Python 3.12 or newer):
+Run the engine and check its output (Python 3.12 or newer):
 
 ```
 pip install -r engine/requirements.txt
-python -m engine.validate_contract sample_results NH744
+python -m engine.run NH744
+python -m engine.validate_contract results NH744
 ```
 
 ## Data credits
