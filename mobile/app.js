@@ -3,13 +3,18 @@ import * as R from "./rules.js";
 // Banner and voice text. Change the wording here only.
 const WORDING = {
   green: { headline: "Clear view ahead – check traffic", detail: "The road shape gives enough view at this speed. This page cannot see traffic." },
-  amber: { headline: (dist) => `No overtaking for next ${dist}` },
+  amber: {
+    headline: (dist) => `No overtaking for next ${dist}`,
+    long: "No overtaking here",
+  },
   red: { headline: (cause, kmph) => `Blind ${cause} – slow to ${kmph} km/h` },
 };
 const COLOURS = { overtake_ok: "#1e9e50", no_overtaking: "#ffb300", ssd_deficit: "#d32f2f" };
 
 const MAX_ACCURACY_M = 50; // a worse fix could be on another bend
 const OFF_ROUTE_M = 40;
+const LONG_STRETCH_M = 2000; // beyond this the distance is left out: it means little to a driver
+const RED_AHEAD_M = 1000; // amber also mentions the next red stretch when it is this close
 const LOST_AFTER_MS = 10000; // no fix for this long while moving: stop showing a colour
 const SPEED_HOLD_MS = 2000; // judge by the highest speed in this window, so the colour does not flicker
 const VOICE_LIMIT_DROP = 10; // km/h
@@ -153,26 +158,33 @@ function onFix(fix) {
 
 const metres = (m) => (m < 995 ? `${Math.max(10, Math.ceil(m / 10) * 10)} m` : `${(Math.ceil(m / 100) / 10).toFixed(1)} km`);
 
+const spokenDistance = (text) => text.replace(/ m$/, " metres").replace(/ km$/, " kilometres");
+const causeOf = ({ vertical_sd_m: v, horizontal_sd_m: h }) => (v < h ? "crest" : h < v ? "curve" : "curve/crest");
+
 function showSegment(seg, hit, speed, note) {
   const state = R.statusAt(table, seg.available_sd_m, speed);
   const ahead = R.noOvertakingFor(table, segments, hit.index, hit.chainage, speed, track.direction);
-  const dist = metres(ahead.metres);
+  const isLong = ahead.metres > LONG_STRETCH_M;
+  const noOvertaking = (toText) => (isLong ? WORDING.amber.long : WORDING.amber.headline(toText(metres(ahead.metres))));
   let headline, detail, say = null, limit = null;
   if (state === "overtake_ok") {
     ({ headline, detail } = WORDING.green);
   } else if (state === "no_overtaking") {
-    headline = WORDING.amber.headline(dist);
+    headline = noOvertaking((d) => d);
+    say = noOvertaking(spokenDistance);
     detail = `You can see about ${seg.available_sd_m} m. Overtaking at ${speed} km/h needs ${Math.ceil(R.osd(table, speed))} m.`;
-    say = headline;
+    const red = R.nextRed(table, segments, hit.index, hit.chainage, speed, track.direction);
+    if (red && red.metres <= RED_AHEAD_M) {
+      detail += ` Blind ${causeOf(red.segment)} in ${metres(red.metres)}: slow to ${R.advisorySpeed(table, red.segment.available_sd_m)} km/h.`;
+    }
   } else {
     limit = R.advisorySpeed(table, seg.available_sd_m);
-    const { vertical_sd_m: v, horizontal_sd_m: h } = seg;
-    const cause = v < h ? "crest" : h < v ? "curve" : "curve/crest";
+    const cause = causeOf(seg);
     headline = WORDING.red.headline(cause, limit);
-    detail = `No overtaking for next ${dist}. You can see about ${seg.available_sd_m} m.`;
+    detail = `${noOvertaking((d) => d)}. You can see about ${seg.available_sd_m} m.`;
     say = `Blind ${cause.replace("/", " or ")}. Slow to ${limit}.`;
   }
-  if (state !== "overtake_ok" && ahead.toRouteEnd) detail += " The mapped route ends there.";
+  if (state !== "overtake_ok" && ahead.toRouteEnd && !isLong) detail += ` The mapped route ends in ${metres(ahead.metres)}.`;
   if (seg.confidence === "low") detail += " Low-confidence data here.";
 
   setBanner(state, headline, detail);
@@ -206,7 +218,7 @@ let pending = null;
 function speak(text) {
   if (!voiceOn || !window.speechSynthesis) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/ m$/, " metres").replace(/ km$/, " kilometres"));
+  const u = new SpeechSynthesisUtterance(text);
   u.lang = "en-IN";
   speechSynthesis.speak(u);
 }
