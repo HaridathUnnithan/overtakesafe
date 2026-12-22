@@ -8,6 +8,7 @@ import pandas as pd
 REPO = Path(__file__).resolve().parent.parent
 RESULTS_DIR = REPO / "results"
 SAMPLE_DIR = REPO / "sample_results"
+FIRST_ROUTE = "NH744"       # the route the dashboard opens on, if it is there
 
 SEGMENT_FIELDS = [
     "seg_id", "chainage_start_m", "chainage_end_m", "design_speed_kmph",
@@ -50,9 +51,11 @@ class Route:
 
 
 def find_routes():
-    """{route_id: (summary_path, is_sample)}. Real results replace the samples entirely."""
+    """{route_id: (summary_path, is_sample)}. FIRST_ROUTE comes first, then by name.
+    Real results replace the samples entirely."""
     for folder, is_sample in ((RESULTS_DIR, False), (SAMPLE_DIR, True)):
-        paths = sorted(folder.glob("*_summary.json"))
+        paths = sorted(folder.glob("*_summary.json"),
+                       key=lambda p: (p.name != f"{FIRST_ROUTE}_summary.json", p.name))
         if paths:
             return {p.name.removesuffix("_summary.json"): (p, is_sample) for p in paths}
     return {}
