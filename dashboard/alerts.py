@@ -3,9 +3,10 @@ import math
 
 import pandas as pd
 
-# A clear gap this short between two zones is not announced: it would flicker
-# past and could invite a rushed overtake.
+# Two slow-downs this close together are announced as one.
 JOIN_GAP_M = 200
+# With this much clear road left, or less, the driver is told not to start overtaking.
+SHORT_CLEAR_M = 200
 
 
 def _joined(df, max_gap_m):
@@ -15,9 +16,10 @@ def _joined(df, max_gap_m):
 
 
 def no_overtaking_zones(route):
+    """Ends exactly where the map turns green, so the banner and the map always agree."""
     df = route.segments[route.segments["status"] != "overtake_ok"]
     return [{"start": int(z["chainage_start_m"].min()), "end": int(z["chainage_end_m"].max())}
-            for _, z in _joined(df, JOIN_GAP_M)]
+            for _, z in _joined(df, 0)]
 
 
 def slow_zones(route):
@@ -62,4 +64,5 @@ def simulation_data(route):
                      for s in route.segments.itertuples()],
         "noOvertaking": no_overtaking_zones(route),
         "slow": slow_zones(route),
+        "shortClear": SHORT_CLEAR_M,
     }

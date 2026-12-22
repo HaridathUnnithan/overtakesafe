@@ -4,7 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from alerts import JOIN_GAP_M, simulation_data
+from alerts import SHORT_CLEAR_M, simulation_data
 from routes import STATUS
 from ui import page_header
 
@@ -17,7 +17,7 @@ def show(route):
     st.caption(
         "A simulation, not a navigation aid. The car travels from the start to the end of the route at design "
         "speed and slows to the advisory speed. It does not know about traffic, weather or road works. "
-        f"Clear gaps of {JOIN_GAP_M} m or less between two zones are not announced.")
+        f"With {SHORT_CLEAR_M} m or less of green road left, it says not to start overtaking.")
 
 
 def simulation_html(route):
