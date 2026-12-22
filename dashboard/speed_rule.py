@@ -15,17 +15,17 @@ from routes import REPO
 SIGN_STEP_KMPH = 5      # advisory speeds are rounded down to a multiple of this
 TABLE_PATH = REPO / "engine" / "irc_table.json"
 
-# Used only until engine/irc_table.json exists. Not yet verified against IRC.
-PLACEHOLDER = {
+# Copy of engine/irc_table.json, used only if that file is missing. Update both together.
+BACKUP = {
     "rows": [
         {"speed_kmph": 40, "ssd_m": 45, "osd_m": 165},
         {"speed_kmph": 50, "ssd_m": 60, "osd_m": 235},
         {"speed_kmph": 60, "ssd_m": 80, "osd_m": 300},
-        {"speed_kmph": 80, "ssd_m": 120, "osd_m": 470},
+        {"speed_kmph": 80, "ssd_m": 130, "osd_m": 470},
         {"speed_kmph": 100, "ssd_m": 180, "osd_m": 640},
     ],
-    "source": "IRC (to be verified)",
-    "values_verified": False,
+    "source": "IRC:73-2023, Table 5.2 (p. 25) and Table 5.3 (p. 29)",
+    "values_verified": True,
 }
 
 
@@ -36,7 +36,7 @@ class SpeedTable:
     osd: tuple
     source: str
     verified: bool
-    problem: str = ""       # why the placeholder is in use, if it is
+    problem: str = ""       # why the backup is in use, if it is
 
     def ssd_at(self, speed):
         return float(np.interp(speed, self.speeds, self.ssd))
@@ -59,9 +59,9 @@ def parse_table(data):
 
 
 def load_table(path=TABLE_PATH):
-    fallback = parse_table(PLACEHOLDER)
+    fallback = parse_table(BACKUP)
     if not path.exists():
-        return replace(fallback, problem="engine/irc_table.json is not there yet")
+        return replace(fallback, problem="engine/irc_table.json is missing")
     try:
         return parse_table(json.loads(path.read_text(encoding="utf-8")))
     except (ValueError, KeyError, TypeError, AttributeError) as err:

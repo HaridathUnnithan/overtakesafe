@@ -22,20 +22,15 @@ def no_overtaking_zones(route):
             for _, z in _joined(df, 0)]
 
 
+def needs_slowing(df):
+    return (df["status"] == "ssd_deficit") | df["advisory_speed_kmph"].notna()
+
+
 def slow_zones(route):
-    """Stretches needing a lower speed, with the reason and the lowest advisory speed."""
-    df = route.segments
-    df = df[(df["status"] == "ssd_deficit") | df["advisory_speed_kmph"].notna()]
-    zones = []
-    for _, z in _joined(df, JOIN_GAP_M):
-        worst = z.loc[z["available_sd_m"].idxmin()] if z["available_sd_m"].notna().any() else z.iloc[0]
-        speed = z["advisory_speed_kmph"].min()
-        zones.append({
-            "start": int(z["chainage_start_m"].min()), "end": int(z["chainage_end_m"].max()),
-            "reason": "crest" if worst["vertical_sd_m"] < worst["horizontal_sd_m"] else "bend",
-            "speed": None if pd.isna(speed) else int(speed),
-        })
-    return zones
+    """Stretches needing a lower speed. The speed itself changes from bend to bend inside a zone."""
+    df = route.segments[needs_slowing(route.segments)]
+    return [{"start": int(z["chainage_start_m"].min()), "end": int(z["chainage_end_m"].max())}
+            for _, z in _joined(df, JOIN_GAP_M)]
 
 
 def drive_path(route):
@@ -54,14 +49,18 @@ def drive_path(route):
 
 
 def simulation_data(route):
+    df = route.segments
+
     def whole(value):
         return None if pd.isna(value) else int(value)
 
     return {
         "path": drive_path(route),
         "segments": [{"start": int(s.chainage_start_m), "end": int(s.chainage_end_m), "status": s.status,
-                      "see": whole(s.available_sd_m), "design": whole(s.design_speed_kmph)}
-                     for s in route.segments.itertuples()],
+                      "see": whole(s.available_sd_m), "design": whole(s.design_speed_kmph),
+                      "slow": bool(slow), "advisory": whole(s.advisory_speed_kmph),
+                      "crest": bool(s.vertical_sd_m < s.horizontal_sd_m)}
+                     for s, slow in zip(df.itertuples(), needs_slowing(df))],
         "noOvertaking": no_overtaking_zones(route),
         "slow": slow_zones(route),
         "shortClear": SHORT_CLEAR_M,
