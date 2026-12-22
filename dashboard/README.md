@@ -52,6 +52,18 @@ not verified. The other pages show the engine's own results at design speed.
 | `no_overtaking` | amber | Can stop in time, but cannot see far enough to overtake |
 | `ssd_deficit` | red | Cannot see far enough to stop at design speed |
 
+## Audit report button
+
+The sidebar shows **Make audit report (PDF)** when `report/make_report.py` exists, and hides it otherwise.
+It needs that folder's packages too: `pip install -r report/requirements.txt`. The button runs
+
+```bash
+python -m report.make_report --route <route_id> --data <results or sample_results> --out <temporary file>
+```
+
+For real results it adds `--basemap`. It leaves out `--validation`, so for the final report with Street View checks use the command in
+[report/README.md](../report/README.md).
+
 ## Filming the driver alert
 
 Tick **Voice alerts**, press **Skip to next slow-down**, then **Play**. Pace 1× is real driving speed.
@@ -62,6 +74,7 @@ Speech uses the browser's own voices, so check the sound on the computer you rec
 - `routes.py`: finds, reads and checks route files
 - `speed_rule.py`: the shared status rule, the sight-distance table and advisory speeds
 - `alerts.py`: groups segments into the zones the driver alert announces
+- `audit_report.py`: runs `report/make_report.py`
 - `ui.py`: route picker, page header, shared formatting
 - `views/`: one file per page
 - `tests/`: `python -m unittest discover dashboard/tests`
