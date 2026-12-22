@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 from matplotlib import patheffects
 from matplotlib.collections import LineCollection
 from matplotlib.lines import Line2D
+from matplotlib.patches import Patch
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
@@ -30,7 +31,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 from engine.classify import advisory_speed, load_table, required_distances, status_for
 from report.route_data import (STATUS_LABEL, ContractError, length_m, load_route, midpoint, runs,
                                street_view_url)
-from report.validation import score_sheet
+from report.validation import SHEET, load_worst_ten, score_sheet
 
 HERE = Path(__file__).resolve().parent
 STATUS_COLOR = {"overtake_ok": "#0ca30c", "no_overtaking": "#f0a000", "ssd_deficit": "#d03b3b"}
@@ -50,7 +51,9 @@ CHEVRON_SPACING_M, MIN_CHEVRONS = 20, 10
 
 # IRC:73-2023 clause 5.4.3: an overtaking zone is at least 3 x OSD long
 ZONE_OSD_MULTIPLE = 3
-SPOT_GAP_M = 300  # keep the top ten at different places
+SPOT_GAP_M = 300  # keep the top ten at different places, same rule as the dashboard
+
+TILE_USER_AGENT = "sight-distance-audit-report/1.0"
 
 BODY = ParagraphStyle("body", fontName="Helvetica", fontSize=9.5, leading=13.5,
                       textColor=INK, spaceAfter=5)
@@ -91,7 +94,7 @@ def dangerous_spots(segments, count=10):
     for i in sorted((i for i, s in enumerate(segments) if is_flagged(s)),
                     key=lambda i: severity(segments[i]), reverse=True):
         worst = segments[i]
-        if any(abs(worst["chainage_start_m"] - s["worst"]["chainage_start_m"]) <= SPOT_GAP_M
+        if any(abs(worst["chainage_start_m"] - s["worst"]["chainage_start_m"]) < SPOT_GAP_M
                for s in spots):
             continue
         near = [s for s in segments[max(0, i - 1):i + 2] if s["status"] == worst["status"]]
@@ -116,15 +119,29 @@ def lengths_at_speed(segments, table, speed):
     return totals
 
 
-def load_clearance_runs(path, route_id, assumed, red_m):
-    """Red km from engine runs with other clearances: [(clearance, km), ...], or [] if out of date."""
-    with open(path, newline="", encoding="utf-8") as f:
-        found = sorted((float(r["clearance_m"]), float(r["red_km"])) for r in csv.DictReader(f)
-                       if r["route_id"] == route_id)
-    if found and abs(dict(found).get(assumed, math.inf) - red_m / 1000) > 0.1:
-        print(f"Warning: {path} does not fit these results, so it is left out. Run it again.")
-        return []
-    return found
+def load_clearance_runs(folder, extra_path, route_id, assumed, red_m):
+    """Red km with other clearances: [(clearance, km), ...], or [] if they do not fit these results.
+
+    The engine writes <route>_clearance.csv. extra_path holds runs made by hand with other values.
+    """
+    found = {}
+    engine_file = Path(folder) / f"{route_id}_clearance.csv"
+    if engine_file.exists():
+        with open(engine_file, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                length = float(row["chainage_end_m"]) - float(row["chainage_start_m"])
+                for key in row:
+                    if key.startswith("status_"):
+                        metres = float(key.removeprefix("status_").removesuffix("m"))
+                        found[metres] = found.get(metres, 0) + length * (row[key] == "ssd_deficit") / 1000
+    with open(extra_path, newline="", encoding="utf-8") as f:
+        extra = {float(r["clearance_m"]): float(r["red_km"]) for r in csv.DictReader(f)
+                 if r["route_id"] == route_id}
+    for name, runs_found in ((engine_file, found), (extra_path, extra)):
+        if runs_found and abs(runs_found.get(assumed, math.inf) - red_m / 1000) > 0.05:
+            print(f"Warning: {name} does not fit these results, so it is left out. Run it again.")
+            runs_found.clear()
+    return sorted((extra | found).items())
 
 
 def load_rates(path):
@@ -203,7 +220,9 @@ def add_basemap(ax):
     try:
         import contextily
         provider = contextily.providers.OpenStreetMap.Mapnik
-        contextily.add_basemap(ax, crs="EPSG:4326", source=provider, attribution_size=5)
+        # OpenStreetMap refuses contextily's own name and sends "Access blocked" tiles instead
+        contextily.add_basemap(ax, crs="EPSG:4326", source=provider, attribution_size=5,
+                               headers={"user-agent": TILE_USER_AGENT})
         return "Base map: OpenStreetMap contributors (ODbL)"
     except Exception as error:  # no internet, no contextily, tile server down
         print(f"Warning: no base map ({type(error).__name__}: {error}). Using a plain background.")
@@ -302,13 +321,12 @@ def draw_profile(segments):
         ax.bar([s["chainage_start_m"] / 1000 for s in group],
                [min(s["available_sd_m"], top) for s in group],
                width=[(s["chainage_end_m"] - s["chainage_start_m"]) / 1000 for s in group],
-               align="edge", color=STATUS_COLOR[status], label=STATUS_LABEL[status])
+               align="edge", color=STATUS_COLOR[status])
     edges = [s["chainage_start_m"] / 1000 for s in segments]
     edges.append(segments[-1]["chainage_end_m"] / 1000)
-    for key, name, style in (("required_osd_m", "needed to overtake", "--"),
-                             ("required_ssd_m", "needed to stop", "-")):
+    for key, style in (("required_osd_m", "--"), ("required_ssd_m", "-")):
         values = [s[key] for s in segments]
-        ax.step(edges, values + values[-1:], where="post", color=INK, lw=1.2, ls=style, label=name)
+        ax.step(edges, values + values[-1:], where="post", color=INK, lw=1.2, ls=style)
     ax.set_xlim(edges[0], edges[-1])
     ax.set_ylim(0, top)
     ax.set_xlabel("Distance along route (km)", fontsize=8, color=MUTED)
@@ -317,7 +335,11 @@ def draw_profile(segments):
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(RULE)
-    fig.legend(loc="outside upper center", ncols=5, fontsize=7.5, frameon=False)
+    # own handles: a colour with no segments would get the wrong swatch
+    handles = [Patch(color=STATUS_COLOR[s], label=STATUS_LABEL[s]) for s in STATUS_LABEL]
+    handles += [Line2D([], [], color=INK, lw=1.2, ls=ls, label=name)
+                for name, ls in (("needed to overtake", "--"), ("needed to stop", "-"))]
+    fig.legend(handles=handles, loc="outside upper center", ncols=5, fontsize=7.5, frameon=False)
     return to_image(fig, WIDTH)
 
 
@@ -367,27 +389,38 @@ def cause(seg):
     return f"Bend, radius {seg['curve_radius_m']:.0f} m"
 
 
-def spots_table(spots, rates):
+SEEN = {"blocked": "Street View: view blocked", "partly open": "Street View: partly open",
+        "unclear": "Street View: could not tell", "open": "Street View: OPEN"}
+
+
+def false_alarm(spot, looks):
+    return looks.get(spot["worst"]["seg_id"], {}).get("view") == "open"
+
+
+def spots_table(spots, rates, looks):
     rows, extra = [], []
     for number, spot in enumerate(spots, 1):
         group, worst = spot["segments"], spot["worst"]
         lat, lon = midpoint(worst)
         rule = "to stop" if worst["status"] == "ssd_deficit" else "to overtake"
         needed = worst["available_sd_m"] + shortfall(worst)
+        look, alarm = looks.get(worst["seg_id"]), false_alarm(spot, looks)
         url = escape(street_view_url(worst), {'"': "&quot;"})
         rows.append([
             para(number, CELL),
             para(f"{group[0]['chainage_start_m'] / 1000:.1f} to "
                  f"{group[-1]['chainage_end_m'] / 1000:.1f}", CELL),
-            Paragraph(f'<link href="{url}" color="#1f5fbf">{lat:.5f}, {lon:.5f}</link>', CELL),
+            Paragraph(f'<link href="{url}" color="#1f5fbf">{lat:.5f}, {lon:.5f}</link>'
+                      + (f"<br/>{SEEN[look['view']]}" if look else ""), CELL),
             para(cause(worst), CELL),
             para(f"Sees {worst['available_sd_m']:.0f} m, needs {needed:.0f} m {rule}", CELL),
             para(f"{shortfall(worst):.0f} m", CELL),
-            para(worst["recommendation"], CELL),
-            para(rupees(cost(group, rates)), CELL),
+            para("Likely false alarm: the view is open in Street View. Measure it on site before any "
+                 "work." if alarm else worst["recommendation"], CELL),
+            para("Not counted" if alarm else rupees(cost(group, rates)), CELL),
         ])
         extra.append(("LINEBEFORE", (0, number), (0, number), 4, STATUS_COLOR[worst["status"]]))
-    widths = [w * mm for w in (8, 18, 19, 21, 25, 17, 47, 19)]
+    widths = [w * mm for w in (8, 17, 25, 20, 25, 17, 43, 19)]
     return table(["#", "Chainage (km)", "Worst point", "View blocked by", "Sight distance",
                   "Shortfall", "Recommended fix", "Rough cost"], rows, widths, extra)
 
@@ -468,18 +501,53 @@ def validation_text(summary, sheet):
         parts = "; ".join(f"{STATUS_LABEL.get(s, s)} {yes} of {total}"
                           for s, (yes, total) in sheet["by_status"].items())
         notes = f"By prediction: {parts}. " if parts else ""
-        notes += f"{sheet['unclear']} more could not be judged from imagery and are not counted."
+        if sheet["unclear"]:
+            notes += f"{sheet['unclear']} more could not be judged and are not counted. "
+        if sheet["blank"]:
+            notes += f"{sheet['blank']} of the {sheet['rows']} chosen segments are still to be checked. "
+        notes += "Checked by: " + "; ".join(
+            f"{name}, {n} segments" for name, n in sheet["by_checker"].items()) + "."
     else:
         block = summary["validation"]
         checked, matches, notes = block["segments_checked"], block["matches"], block["notes"]
     if not checked:
         return "No segments have been checked yet, so accuracy on the ground is not known."
-    return (f"{matches} of {checked} segments checked in street-level imagery matched the "
-            f"prediction ({100 * matches / checked:.0f}%). {notes}")
+    # a percentage of a half-done sheet would look more certain than it is
+    share = "" if sheet and sheet["blank"] else f" ({100 * matches / checked:.0f}%)"
+    text = (f"{matches} of {checked} segments checked in street-level imagery matched the "
+            f"prediction{share}. {notes}")
+    if sheet:
+        text += (" Distances were estimated from the images and can be off by about a quarter. Amber "
+                 "covers a wide range of distances, so an amber match is weak evidence.")
+        if any("AI" in name for name in sheet["by_checker"]):
+            text += " The AI checker had seen the predictions, so a person should repeat some of these."
+    return text
+
+
+def worst_ten_text(spots, looks):
+    """The quick look by eye at the worst spots. Says how it was done, and is not a match %."""
+    seen = [(s, looks[s["worst"]["seg_id"]]["view"]) for s in spots if s["worst"]["seg_id"] in looks]
+    if not seen:
+        return None
+
+    def places(view):
+        found = sorted(s["worst"]["chainage_start_m"] for s, v in seen if v == view)
+        return ", ".join(f"km {m / 1000:.1f}" for m in found)
+
+    count = f"all {len(spots)}" if len(seen) == len(spots) else f"{len(seen)} of the {len(spots)}"
+    text = (f"The team also looked at {count} worst spots in Street View. This "
+            "was judged by eye from blurry, undated images and not measured, so it is not part of the "
+            f"match figure. All are real bends. The view is clearly blocked at "
+            f"{sum(v == 'blocked' for _, v in seen)}")
+    for view, words in (("partly open", "partly open at"), ("unclear", "could not be judged at"),
+                        ("open", "open, so a false alarm, at")):
+        if places(view):
+            text += f"; {words} {places(view)}"
+    return text + "."
 
 
 def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, basemap=False,
-          sheet=None):
+          sheet=None, clearance_runs=(), looks=None):
     flagged = [s for s in segments if is_flagged(s)]
     red_runs = runs(segments, lambda s: s["status"] == "ssd_deficit")
     spots = dangerous_spots(segments)
@@ -496,9 +564,9 @@ def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, bas
     zones = overtaking_zones(segments)
     design = summary["assumptions"]["design_speed_kmph"]
     clearance = summary["assumptions"]["lateral_clearance_m"]
-    clearance_runs = load_clearance_runs(HERE / "clearance_runs.csv", summary["route_id"],
-                                         clearance, red)
-    ten_cost = sum(cost(s["segments"], rates) for s in spots)
+    looks = looks or {}
+    to_treat = [s for s in spots if not false_alarm(s, looks)]
+    ten_cost = sum(cost(s["segments"], rates) for s in to_treat)
     zone_text = (f"Only {len(zones)} stretch(es) are long enough to overtake in safely."
                  if zones else "No stretch is long enough to overtake in safely.")
     story = [
@@ -529,8 +597,9 @@ def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, bas
             para("What to do first", H2),
             *bullets([
                 f"Visit the {len(spots)} spots on the next page and measure the real sight distance.",
-                f"Where the site visit agrees, treat them. Rough cost: {rupees(ten_cost)} for all "
-                f"{len(spots)}, excluding GST.",
+                f"Where the site visit agrees, treat them. Rough cost: {rupees(ten_cost)} for "
+                + (f"all {len(spots)}" if len(to_treat) == len(spots)
+                   else f"{len(to_treat)}, leaving out the likely false alarm") + ", excluding GST.",
                 "Then work through the other red stretches in the appendix, and the amber ones last.",
             ])]
     story.append(PageBreak())
@@ -544,7 +613,7 @@ def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, bas
              "overtaking is unsafe (amber bar). Within each group, the largest share of missing "
              "sight distance ranks highest. Each spot is at most about 300 m long. The coordinates "
              "open Google Street View.", BODY),
-        spots_table(spots, rates) if spots else para("No dangerous spots were found."),
+        spots_table(spots, rates, looks) if spots else para("No dangerous spots were found."),
         KeepTogether([
             para("Sight distance along the route", H2), draw_profile(segments),
             para("Bars are cut off at the top of the chart where the view is longer.", SMALL)
@@ -574,11 +643,11 @@ def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, bas
             "long (IRC:73-2023, clause 5.4.3). Shorter green gaps are not counted as zones."]),
         para("How sure are we?", H2),
         para(validation_text(summary, sheet)),
+        *([para(ten_text)] if (ten_text := worst_ten_text(spots, looks)) else []),
         para(clearance_text(clearance_runs, clearance)),
         para("Tight bends can also come from a road line drawn with few points, so check the shape of "
              "each spot in Street View before a visit. The confidence column in the appendix rates "
              "the terrain height only, not the bends."),
-        PageBreak(),
         para("Assumptions", H2),
         *bullets(assumption_text(k, v) for k, v in summary["assumptions"].items()),
         para("Limitations", H2),
@@ -596,6 +665,10 @@ def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, bas
                     para(r["source"], CELL)] for r in rate_rows],
                   [w * mm for w in (20, 26, 24, 26, 78)]),
             Spacer(1, 4),
+            para(f"That is about {rupees(cost(segments, rates) / (total / 1000))} per km. The cost per km "
+                 f"depends mostly on the number of bends: this route needs about "
+                 f"{q['chevron'] / (total / 1000):.0f} chevrons per km. A stretch with one treated bend "
+                 "per km costs less."),
             para(f"Assumes one line {LINE_WIDTH_M * 1000:.0f} mm wide, a stud every "
                  f"{STUD_SPACING_M} m, No Overtaking signs in both directions at most "
                  f"{SIGN_REPEAT_M} m apart, 2 advisory speed signs per red stretch, and a chevron "
@@ -643,20 +716,29 @@ def main():
     parser.add_argument("--data", type=Path, default=Path("results"), help="folder with the files")
     parser.add_argument("--out", type=Path, help="PDF path (default report/output/<route>_audit.pdf)")
     parser.add_argument("--costs", type=Path, default=HERE / "unit_costs.csv")
-    parser.add_argument("--validation", type=Path, help="filled validation.csv to use in the report")
+    parser.add_argument("--validation", type=Path, help="another filled sheet (default report/validation.csv)")
     parser.add_argument("--basemap", action="store_true", help="map tiles behind the route (online)")
     args = parser.parse_args()
 
     summary, segments = load_route(args.data, args.route)
     rates, rate_rows = load_rates(args.costs)
-    sheet = None
+    sample = args.data.resolve().name == "sample_results"
+    ids = {s["seg_id"] for s in segments}
+    sheet, looks = None, {}
+    if not sample:  # the sample road reuses the NH744 name, so real checks must stay out of it
+        looks = load_worst_ten()
+        own = score_sheet(SHEET)
+        sheet = own if set(own["seg_ids"]) <= ids else None
     if args.validation:
         sheet = score_sheet(args.validation)
-        if not set(sheet["seg_ids"]) <= {s["seg_id"] for s in segments}:
+        if not set(sheet["seg_ids"]) <= ids:
             sys.exit(f"Error: {args.validation} has segments that are not in {args.route}")
-    sample = args.data.resolve().name == "sample_results"
+    red = length_m([s for s in segments if s["status"] == "ssd_deficit"])
+    clearance_runs = load_clearance_runs(args.data, HERE / "clearance_runs.csv", args.route,
+                                         summary["assumptions"]["lateral_clearance_m"], red)
     out = args.out or HERE / "output" / f"{args.route}_audit.pdf"
-    build(summary, segments, out, rate_rows, rates, load_table(), sample, args.basemap, sheet)
+    build(summary, segments, out, rate_rows, rates, load_table(), sample, args.basemap, sheet,
+          clearance_runs, looks)
     print(f"Wrote {out}")
 
 

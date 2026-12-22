@@ -6,9 +6,10 @@ PDF audit report and Street View validation. Owner: Lakshmi Nandana.
 |---|---|
 | `make_report.py` | Turns one route's results into a PDF for PWD/NHAI |
 | `validation.py` | Makes the checking sheet, then works out the match % |
-| `validation.csv` | The sheet to fill in (made from the real NH744 results, not filled in yet) |
+| `validation.csv` | The 35 chosen NH744 segments. `assigned_to` says whose half each one is in, `checked_by` who did it |
+| `worst_ten_check.csv` | The team's quick look at the ten worst NH744 spots, by eye. Not part of the match % |
 | `unit_costs.csv` | Rates behind the rough costs. Edit these when you have PWD rates |
-| `clearance_runs.csv` | Red length from engine runs with 3, 5 and 8 m of clear view. Left out of the PDF if it no longer fits the results |
+| `clearance_runs.csv` | Red length from an extra engine run with 3 m of clear view. The 8 m figure comes from `results/<route>_clearance.csv`. Either is left out of the PDF if it no longer fits the results |
 | `route_data.py` | Shared loading and segment helpers |
 
 ## Run it
@@ -26,9 +27,12 @@ SAMPLE DATA banner on every page.
 With real results (`--basemap` adds map tiles and needs internet):
 
 ```
-python -m report.validation make --route NH744 --data results
-python -m report.make_report --route NH744 --data results --basemap --validation report/validation.csv
+python -m report.validation refresh --route NH744 --data results
+python -m report.make_report --route NH744 --data results --basemap
 ```
+
+`refresh` puts the newest predictions into the sheet after an engine run and keeps every answer. The PDF
+picks up `validation.csv` and `worst_ten_check.csv` by itself.
 
 The files are checked with `engine/validate_contract.py`, and the script stops if they break
 [CONTRACT.md](../CONTRACT.md). It then compares them with `engine/irc_table.json`. If the table was
@@ -39,7 +43,8 @@ Limitations.
 
 Allow about 3 minutes per segment. Use a laptop.
 
-1. **Make the sheet.** Run the `validation.py make` command above. It picks 25 flagged and 10
+1. **Make the sheet.** Already done for NH744. For a new route run
+   `python -m report.validation make --route <route> --data results --sheet <file>`. It picks 25 flagged and 10
    "overtake_ok" segments at random, spread along the route. If there are too few "overtake_ok" ones, it
    adds the amber segments with the longest view and says so in `notes`. Do not swap in easier ones.
 2. **Open it** in Google Sheets (File > Import) and hide `predicted_status` and `available_sd_m`,
@@ -56,8 +61,8 @@ Allow about 3 minutes per segment. Use a laptop.
    (map view), right-click the start point > Measure distance, then click along the road to the
    landmark. Write the metres in `visible_forward_m`.
 7. **Open `street_view_backward`** and repeat for `visible_backward_m`.
-8. **Fill in what you saw**, `yes` or `no`: `curve_or_crest_visible`, `double_yellow_line`,
-   `warning_sign`.
+8. **Fill in what you saw**, `yes` or `no`: `curve_or_crest_visible`, `continuous_centre_line`,
+   `warning_sign`. Write your name in `checked_by`.
 9. **Fill in `match`** using the smaller of your two distances:
 
    | Prediction | Write `yes` if the smaller distance is |
@@ -84,14 +89,27 @@ correct prediction, and also a finding worth showing: a dangerous place that is 
 - The Street View camera sits higher than a driver's eyes, so it sees further over hilltops.
 - Images can be years old. Lines and signs may have changed since.
 
-- NH744 has only one "overtake_ok" segment at 50 km/h. The sheet can test whether red bends really are
+- NH744 has no "overtake_ok" segments at 50 km/h. The sheet can test whether red bends really are
   blind and whether amber ones are better. It cannot show how often a green is right.
+
+### How the AI-checked rows were done
+
+Rows with `Claude (AI)` in `checked_by` were read from Google Street View pictures. The distance is where the
+road disappears, worked out from the compass direction of camera positions further along the road, and from
+the size of vehicles where the view was long. Expect errors of about a quarter. Claude had already seen the
+predictions, so a person should repeat a few. Distances for long amber views are the roughest.
+
+### The ten worst spots
+
+`worst_ten_check.csv` holds what the team saw by eye in blurry, undated images: 7 clearly blocked, 1 partly
+open (km 19.7), 1 unclear (km 18.1) and 1 open (km 17.7, a false alarm). Nothing was measured. A spot marked
+`open` is shown as a likely false alarm in the PDF and left out of the ten-spot cost.
 
 ## Clearance runs
 
-`clearance_runs.csv` is made by hand. For each value, change `lateral_clearance_m` in a scratch copy of
-`engine/config.yaml`, run `python -m engine.run NH744 --out <scratch folder>`, and add up the length of
-the `ssd_deficit` segments. Do this again whenever the results change.
+The engine compares 5 m with 8 m on every run. The 3 m rows in `clearance_runs.csv` are made by hand: set
+`compare_clearance_m: 3` in a scratch copy of the repository, run `python -m engine.run NH744 --out <scratch
+folder>`, and add up the red length in the `status_3m` column. Do this again whenever the results change.
 
 ## Cost basis
 
@@ -99,6 +117,11 @@ Rates come from the Chhattisgarh PWD Schedule of Rates 2026 and a Cochin Port bi
 [docs/evidence.md](../docs/evidence.md), section 5. No Kerala PWD rates were found. Quantities (line width,
 stud, sign and chevron spacing) are constants at the top of `make_report.py`, with the IRC clause where
 there is one.
+
+**Why the PDF shows about Rs 2.8 lakh per km and docs/evidence.md Rs 1.5 to 1.8 lakh.** The rates are the same.
+The document prices 1 km with one treated bend (10 chevrons) and no road studs. NH744 has far more bends: the
+PDF counts 920 chevrons on 32.9 km, about 28 per km. It also adds a stud every 6 m, about Rs 0.3 lakh per km.
+Use the document's figure only for a road with about one bend per km.
 
 ## Credits
 
