@@ -177,7 +177,7 @@ function draw() {
   $("see").textContent = here.see === null ? "–" : `${here.see} m`;
   $("where").textContent = `Km ${Math.floor(at / 1000)}+${String(Math.floor(at % 1000)).padStart(3, "0")}`;
   $("seek").value = at;
-  $("next").disabled = !slow.some((z) => z.start - WARN_AHEAD_M > at + 1);
+  $("next").disabled = nextSkip() === undefined;
   // Inside a slow section, speak again only when the speed has to drop further.
   if (playing && (alert.key !== lastKey || alert.limit < lastLimit)) speak(alert.say);
   if (playing) { lastKey = alert.key; lastLimit = alert.limit; }
@@ -201,16 +201,15 @@ function setPlaying(on) {
   if (on) { lastFrame = performance.now(); requestAnimationFrame(frame); }
   else if (canSpeak) speechSynthesis.cancel();
 }
+// Land a little before the warning, so it is seen and heard starting. Only landing points still
+// ahead count, so pressing again while paused moves on to the next slow-down.
+const nextSkip = () => slow.map((z) => z.start - WARN_AHEAD_M - 60).find((m) => m > at + 1);
 function jump(m) { at = m; speed = targetSpeed(m); lastKey = null; draw(); }
 
 $("seek").min = START; $("seek").max = END;
 $("seek").oninput = (e) => jump(Number(e.target.value));
 $("play").onclick = () => setPlaying(!playing);
-// Land a little before the warning, so it is seen and heard starting.
-$("next").onclick = () => {
-  const zone = slow.find((z) => z.start - WARN_AHEAD_M > at + 1);
-  if (zone) jump(Math.max(at, zone.start - WARN_AHEAD_M - 60));
-};
+$("next").onclick = () => { const m = nextSkip(); if (m !== undefined) jump(m); };
 $("voice").onchange = () => {
   if (!canSpeak) return;
   if (!$("voice").checked) return speechSynthesis.cancel();
