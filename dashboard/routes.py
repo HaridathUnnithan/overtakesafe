@@ -1,4 +1,5 @@
 """Find, read and check the route files written by engine/ (no Streamlit in here)."""
+import csv
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -8,6 +9,7 @@ import pandas as pd
 REPO = Path(__file__).resolve().parent.parent
 RESULTS_DIR = REPO / "results"
 SAMPLE_DIR = REPO / "sample_results"
+CHECK_SHEET = REPO / "report" / "validation.csv"
 FIRST_ROUTE = "NH744"       # the route the dashboard opens on, if it is there
 
 SEGMENT_FIELDS = [
@@ -59,6 +61,15 @@ def find_routes():
         if paths:
             return {p.name.removesuffix("_summary.json"): (p, is_sample) for p in paths}
     return {}
+
+
+def check_started(route):
+    """True when report/validation.csv has at least one answer for this route."""
+    if route.is_sample or not CHECK_SHEET.exists():
+        return False
+    with CHECK_SHEET.open(encoding="utf-8-sig", newline="") as f:
+        return any((row.get("seg_id") or "").startswith(f"{route.id}_") and (row.get("match") or "").strip()
+                   for row in csv.DictReader(f))
 
 
 def segments_path(summary_path):
