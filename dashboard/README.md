@@ -43,7 +43,7 @@ real highways. Do not quote them as findings.
 The road profile is an estimate. The contract has no elevation field, so heights are added up from `grade_pct`.
 
 The slider uses the shared rule in [CONTRACT.md](../CONTRACT.md) with the table in `engine/irc_table.json`, interpolating between rows.
-Without that file it uses placeholder values, and the page says so. It also says when the table is marked as
+Without that file it uses a backup copy in `speed_rule.py`, and the page says so. It also says when the table is marked as
 not verified. The other pages show the engine's own results at design speed.
 
 | Status | Colour | Meaning |

@@ -87,7 +87,7 @@ def headline(route, speed):
 
 def table_notes(table):
     if table.problem:
-        st.caption(f"Using placeholder sight distances, because {table.problem}.")
+        st.caption(f"Using the dashboard's backup copy of the IRC table, because {table.problem}.")
     elif not table.verified:
         st.caption(f"Sight distances: {table.source}. The values are not verified yet.")
     else:

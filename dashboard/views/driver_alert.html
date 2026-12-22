@@ -78,6 +78,15 @@ function positionAt(m) {
 }
 const segmentAt = (m) => segments[findLast(segments, (s) => s.start <= m)];
 const inZone = (zones, m, ahead = 0) => zones.find((z) => m >= z.start - ahead && m < z.end);
+// The tightest slow-down in the next WARN_AHEAD_M: the speed and reason to show right now.
+function slowSpot(zone, m) {
+  const from = Math.max(m, zone.start), to = Math.min(zone.end, from + WARN_AHEAD_M);
+  const near = segments.filter((s) => s.slow && s.end > from && s.start <= to);
+  if (!near.length) return { speed: null, crest: false };
+  const rank = (s) => s.advisory ?? Infinity;
+  const worst = near.reduce((a, b) => rank(b) < rank(a) ? b : a);
+  return { speed: worst.advisory, crest: worst.crest };
+}
 const roundUp = (m) => Math.max(50, Math.ceil(m / 50) * 50);
 const longText = (m) => m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${roundUp(m)} m`;
 const sayDistance = (m) => m >= 1000 ? `${(m / 1000).toFixed(1)} kilometres` : `${roundUp(m)} metres`;
@@ -86,15 +95,16 @@ const sayDistance = (m) => m >= 1000 ? `${(m / 1000).toFixed(1)} kilometres` : `
 function alertAt(m) {
   const danger = inZone(slow, m, WARN_AHEAD_M);
   if (danger) {
-    const what = danger.reason === "crest" ? "Sharp crest" : "Sharp bend";
-    const action = danger.speed ? `slow to ${danger.speed} km/h` : "slow down";
+    const { speed: limit, crest } = slowSpot(danger, m);
+    const what = crest ? "Sharp crest" : "Sharp bend";
+    const action = limit ? `slow to ${limit} km/h` : "slow down";
     const here = m >= danger.start;
     return {
-      key: `slow-${danger.start}`, kind: "slow", icon: "!",
+      key: `slow-${danger.start}`, limit: limit ?? Infinity, kind: "slow", icon: "!",
       title: here ? `${what}: ${action}` : `${what} ahead: ${action}`,
-      detail: here ? `For the next ${longText(danger.end - m)}. Do not overtake.`
+      detail: here ? `Slow section for the next ${longText(danger.end - m)}. Do not overtake.`
                    : `In ${longText(danger.start - m)}. Do not start overtaking.`,
-      say: `${what} ahead. ${danger.speed ? `Slow to ${danger.speed} kilometres per hour.` : "Slow down."}`,
+      say: `${what} ahead. ${limit ? `Slow to ${limit} kilometres per hour.` : "Slow down."}`,
     };
   }
   const zone = inZone(noOvertaking, m);
@@ -146,13 +156,14 @@ function speak(text) {
 }
 
 // --- driving ----------------------------------------------------------------
-let at = START, playing = false, lastFrame = 0, lastKey = null;
+let at = START, playing = false, lastFrame = 0, lastKey = null, lastLimit = 0;
 let speed = (segmentAt(START).design || 50) / 3.6;
 
 function targetSpeed(m) {
   const design = (segmentAt(m).design || 50) / 3.6;
   const zone = inZone(slow, m, WARN_AHEAD_M);
-  return zone && zone.speed ? Math.min(design, zone.speed / 3.6) : design;
+  const limit = zone && slowSpot(zone, m).speed;
+  return limit ? Math.min(design, limit / 3.6) : design;
 }
 function draw() {
   const alert = alertAt(at), here = segmentAt(at), point = positionAt(at);
@@ -167,7 +178,9 @@ function draw() {
   $("where").textContent = `Km ${Math.floor(at / 1000)}+${String(Math.floor(at % 1000)).padStart(3, "0")}`;
   $("seek").value = at;
   $("next").disabled = !slow.some((z) => z.start - WARN_AHEAD_M > at + 1);
-  if (playing && alert.key !== lastKey) { lastKey = alert.key; speak(alert.say); }
+  // Inside a slow section, speak again only when the speed has to drop further.
+  if (playing && (alert.key !== lastKey || alert.limit < lastLimit)) speak(alert.say);
+  if (playing) { lastKey = alert.key; lastLimit = alert.limit; }
 }
 function frame(now) {
   if (!playing) return;
@@ -202,7 +215,7 @@ $("voice").onchange = () => {
   if (!canSpeak) return;
   if (!$("voice").checked) return speechSynthesis.cancel();
   const alert = alertAt(at);
-  lastKey = alert.key;                    // so pressing Play does not say it twice
+  lastKey = alert.key; lastLimit = alert.limit; // so pressing Play does not say it twice
   speak(alert.say || "Voice alerts on.");
 };
 if (!slow.length) $("next").title = "This route has no slow-down spots";
