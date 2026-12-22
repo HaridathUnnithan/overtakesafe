@@ -532,7 +532,7 @@ def validation_text(summary, sheet):
         if blind:
             text += (f" {blind} of the {sheet['rows']} were checked without opening the prediction for that spot, "
                      f"though the checker knew the route totals and the earlier results: "
-                     f"{sheet["blind"][0]} of {sheet["blind"][1]} matched. They are "
+                     f"{sheet['blind'][0]} of {sheet['blind'][1]} matched. They are "
                      f"at km {', '.join(f'{km:.1f}' for km in sheet['blind_km'])}.")
         if sheet["rows"] - sheet["blank"] > blind:
             text += (f" For the other {sheet['rows'] - sheet['blank'] - blind}, the checker had already "
