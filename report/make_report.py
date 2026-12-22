@@ -31,7 +31,7 @@ from reportlab.platypus import (Image, KeepTogether, PageBreak, Paragraph, Simpl
 from engine.classify import advisory_speed, load_table, required_distances, status_for
 from report.route_data import (STATUS_LABEL, ContractError, length_m, load_route, midpoint, runs,
                                street_view_url)
-from report.validation import SHEET, load_worst_ten, score_sheet
+from report.validation import SHEET, TOLERANCE, load_worst_ten, score_sheet
 
 HERE = Path(__file__).resolve().parent
 STATUS_COLOR = {"overtake_ok": "#0ca30c", "no_overtaking": "#f0a000", "ssd_deficit": "#d03b3b"}
@@ -516,19 +516,23 @@ def validation_text(summary, sheet):
     if not checked:
         return ("This route is not validated. No segments have been checked against street-level imagery "
                 "or on site, so accuracy on the ground is not known.")
-    # a percentage of a half-done sheet would look more certain than it is
-    share = "" if sheet and sheet["blank"] else f" ({100 * matches / checked:.0f}%)"
     text = (f"{matches} of {checked} segments checked in street-level imagery matched the "
-            f"prediction{share}. {notes}")
+            f"prediction. This is a count for a chosen sample, not an accuracy figure. {notes}")
     if sheet:
         text += (" Distances were estimated from the images and can be off by about a quarter. Amber "
                  "covers a wide range of distances, so an amber match is weak evidence.")
         if any("AI" in name for name in sheet["by_checker"]):
             text += " An AI did these checks, not a person, so a person should repeat some of them."
+        if sheet["strict"] != sheet["by_status"]:
+            text += (f" Distances up to {TOLERANCE:.0%} past a limit still count as a match. Without that "
+                     "allowance the counts are " + "; ".join(
+                         f"{STATUS_LABEL.get(s, s)} {yes} of {total}"
+                         for s, (yes, total) in sheet["strict"].items()) + ".")
         blind = len(sheet["blind_km"])
         if blind:
-            text += (f" {blind} of the {sheet['rows']} were checked blind, without seeing the prediction: "
-                     f"{sheet['blind'][0]} of the {sheet['blind'][1]} that could be judged matched. They are "
+            text += (f" {blind} of the {sheet['rows']} were checked without opening the prediction for that spot, "
+                     f"though the checker knew the route totals and the earlier results: "
+                     f"{sheet["blind"][0]} of {sheet["blind"][1]} matched. They are "
                      f"at km {', '.join(f'{km:.1f}' for km in sheet['blind_km'])}.")
         if sheet["rows"] - sheet["blank"] > blind:
             text += (f" For the other {sheet['rows'] - sheet['blank'] - blind}, the checker had already "

@@ -107,13 +107,13 @@ def load_worst_ten(path=WORST_TEN):
     return {r["seg_id"]: r for r in read_sheet(path)}
 
 
-def expected_match(row):
+def expected_match(row, tolerance=TOLERANCE):
     """Apply the README rule to the measured distances. None if not measured."""
     seen = [float(row[c]) for c in ("visible_forward_m", "visible_backward_m") if row[c].strip()]
     if not seen:
         return None
     seen, ssd, osd = min(seen), float(row["required_ssd_m"]), float(row["required_osd_m"])
-    low, high = 1 - TOLERANCE, 1 + TOLERANCE
+    low, high = 1 - tolerance, 1 + tolerance
     ok = {"ssd_deficit": seen < ssd * high,
           "no_overtaking": ssd * low <= seen < osd * high,
           "overtake_ok": seen >= osd * low}[row["predicted_status"]]
@@ -124,7 +124,7 @@ def score_sheet(path=SHEET):
     """Return counts for the report. Rows with match 'unclear' or blank are not counted."""
     rows = read_sheet(path)
     result = {"rows": len(rows), "blank": 0, "unclear": 0, "checked": 0, "matches": 0,
-              "by_status": {}, "by_checker": {}, "blind": [0, 0], "blind_km": [], "warnings": [], "seg_ids": [r["seg_id"] for r in rows]}
+              "by_status": {}, "by_checker": {}, "blind": [0, 0], "blind_km": [], "strict": {}, "warnings": [], "seg_ids": [r["seg_id"] for r in rows]}
     for row in rows:
         match = row["match"].strip().lower()
         blind = match != "" and row.get("saw_prediction") == "no"
@@ -145,6 +145,9 @@ def score_sheet(path=SHEET):
             result["blind"][1] += 1
         checker = row.get("checked_by") or "not named"
         result["by_checker"][checker] = result["by_checker"].get(checker, 0) + 1
+        exact = result["strict"].setdefault(row["predicted_status"], [0, 0])
+        exact[0] += match == "yes" and expected_match(row, 0) != "no"
+        exact[1] += 1
         expected = expected_match(row)
         if expected and expected != match:
             result["warnings"].append(
@@ -196,6 +199,8 @@ def main():
               f"= {100 * result['matches'] / result['checked']:.0f}%")
     for status, (yes, total) in result["by_status"].items():
         print(f"  {status}: {yes}/{total}")
+    for status, (yes, total) in result["strict"].items():
+        print(f"  {status} without the {TOLERANCE:.0%} tolerance: {yes}/{total}")
     if result["blind_km"]:
         print("  checked without seeing the prediction: {}/{}".format(*result["blind"]))
     for warning in result["warnings"]:
