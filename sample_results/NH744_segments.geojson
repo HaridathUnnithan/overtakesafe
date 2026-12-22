@@ -1,0 +1,1385 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.07,
+            8.96
+          ],
+          [
+            77.070016,
+            8.960088
+          ],
+          [
+            77.070032,
+            8.960177
+          ],
+          [
+            77.070047,
+            8.960265
+          ],
+          [
+            77.070063,
+            8.960354
+          ],
+          [
+            77.070079,
+            8.960442
+          ],
+          [
+            77.070095,
+            8.960531
+          ],
+          [
+            77.070111,
+            8.960619
+          ],
+          [
+            77.070126,
+            8.960708
+          ],
+          [
+            77.070142,
+            8.960796
+          ],
+          [
+            77.070158,
+            8.960885
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0123",
+        "chainage_start_m": 12300,
+        "chainage_end_m": 12400,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 900,
+        "horizontal_sd_m": 1000,
+        "available_sd_m": 900,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 9999,
+        "grade_pct": 1.2,
+        "status": "overtake_ok",
+        "advisory_speed_kmph": null,
+        "recommendation": "No action needed",
+        "confidence": "high"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.070158,
+            8.960885
+          ],
+          [
+            77.070174,
+            8.960973
+          ],
+          [
+            77.07019,
+            8.961062
+          ],
+          [
+            77.070205,
+            8.96115
+          ],
+          [
+            77.070221,
+            8.961239
+          ],
+          [
+            77.070237,
+            8.961327
+          ],
+          [
+            77.070253,
+            8.961415
+          ],
+          [
+            77.070268,
+            8.961504
+          ],
+          [
+            77.070284,
+            8.961592
+          ],
+          [
+            77.0703,
+            8.961681
+          ],
+          [
+            77.070316,
+            8.961769
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0124",
+        "chainage_start_m": 12400,
+        "chainage_end_m": 12500,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 820,
+        "horizontal_sd_m": 1000,
+        "available_sd_m": 820,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 9999,
+        "grade_pct": 1.5,
+        "status": "overtake_ok",
+        "advisory_speed_kmph": null,
+        "recommendation": "No action needed",
+        "confidence": "high"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.070316,
+            8.961769
+          ],
+          [
+            77.070332,
+            8.961858
+          ],
+          [
+            77.070347,
+            8.961946
+          ],
+          [
+            77.070363,
+            8.962035
+          ],
+          [
+            77.070379,
+            8.962123
+          ],
+          [
+            77.070395,
+            8.962212
+          ],
+          [
+            77.070411,
+            8.9623
+          ],
+          [
+            77.070426,
+            8.962389
+          ],
+          [
+            77.070442,
+            8.962477
+          ],
+          [
+            77.070458,
+            8.962566
+          ],
+          [
+            77.070474,
+            8.962654
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0125",
+        "chainage_start_m": 12500,
+        "chainage_end_m": 12600,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 640,
+        "horizontal_sd_m": 1000,
+        "available_sd_m": 640,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 9999,
+        "grade_pct": 2.0,
+        "status": "overtake_ok",
+        "advisory_speed_kmph": null,
+        "recommendation": "No action needed",
+        "confidence": "high"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.070474,
+            8.962654
+          ],
+          [
+            77.070489,
+            8.962743
+          ],
+          [
+            77.070503,
+            8.962831
+          ],
+          [
+            77.070517,
+            8.96292
+          ],
+          [
+            77.070529,
+            8.963009
+          ],
+          [
+            77.07054,
+            8.963098
+          ],
+          [
+            77.070551,
+            8.963188
+          ],
+          [
+            77.07056,
+            8.963277
+          ],
+          [
+            77.070568,
+            8.963366
+          ],
+          [
+            77.070575,
+            8.963456
+          ],
+          [
+            77.070582,
+            8.963545
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0126",
+        "chainage_start_m": 12600,
+        "chainage_end_m": 12700,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 520,
+        "horizontal_sd_m": 190,
+        "available_sd_m": 190,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 900,
+        "grade_pct": 2.8,
+        "status": "no_overtaking",
+        "advisory_speed_kmph": null,
+        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "confidence": "high"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.070582,
+            8.963545
+          ],
+          [
+            77.070586,
+            8.963635
+          ],
+          [
+            77.070589,
+            8.963725
+          ],
+          [
+            77.070589,
+            8.963815
+          ],
+          [
+            77.070587,
+            8.963905
+          ],
+          [
+            77.070583,
+            8.963994
+          ],
+          [
+            77.070577,
+            8.964084
+          ],
+          [
+            77.070569,
+            8.964173
+          ],
+          [
+            77.070559,
+            8.964263
+          ],
+          [
+            77.070546,
+            8.964352
+          ],
+          [
+            77.070531,
+            8.96444
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0127",
+        "chainage_start_m": 12700,
+        "chainage_end_m": 12800,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 410,
+        "horizontal_sd_m": 130,
+        "available_sd_m": 130,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 420,
+        "grade_pct": 3.5,
+        "status": "no_overtaking",
+        "advisory_speed_kmph": null,
+        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.070531,
+            8.96444
+          ],
+          [
+            77.070518,
+            8.964529
+          ],
+          [
+            77.07051,
+            8.964619
+          ],
+          [
+            77.070506,
+            8.964708
+          ],
+          [
+            77.070508,
+            8.964798
+          ],
+          [
+            77.070515,
+            8.964888
+          ],
+          [
+            77.070527,
+            8.964977
+          ],
+          [
+            77.070544,
+            8.965065
+          ],
+          [
+            77.070566,
+            8.965152
+          ],
+          [
+            77.070592,
+            8.965238
+          ],
+          [
+            77.070624,
+            8.965323
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0128",
+        "chainage_start_m": 12800,
+        "chainage_end_m": 12900,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 350,
+        "horizontal_sd_m": 85,
+        "available_sd_m": 85,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 180,
+        "grade_pct": 4.5,
+        "status": "ssd_deficit",
+        "advisory_speed_kmph": 60,
+        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (60 km/h) + Chevrons",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.070624,
+            8.965323
+          ],
+          [
+            77.070662,
+            8.965404
+          ],
+          [
+            77.070709,
+            8.965481
+          ],
+          [
+            77.070765,
+            8.965552
+          ],
+          [
+            77.070828,
+            8.965616
+          ],
+          [
+            77.070898,
+            8.965673
+          ],
+          [
+            77.070975,
+            8.965722
+          ],
+          [
+            77.071056,
+            8.965763
+          ],
+          [
+            77.071141,
+            8.965794
+          ],
+          [
+            77.071229,
+            8.965816
+          ],
+          [
+            77.071319,
+            8.965828
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0129",
+        "chainage_start_m": 12900,
+        "chainage_end_m": 13000,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 300,
+        "horizontal_sd_m": 60,
+        "available_sd_m": 60,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 90,
+        "grade_pct": 5.2,
+        "status": "ssd_deficit",
+        "advisory_speed_kmph": 50,
+        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (50 km/h) + Chevrons",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.071319,
+            8.965828
+          ],
+          [
+            77.07141,
+            8.965837
+          ],
+          [
+            77.0715,
+            8.96585
+          ],
+          [
+            77.071589,
+            8.965866
+          ],
+          [
+            77.071678,
+            8.965886
+          ],
+          [
+            77.071766,
+            8.96591
+          ],
+          [
+            77.071852,
+            8.965937
+          ],
+          [
+            77.071938,
+            8.965968
+          ],
+          [
+            77.072022,
+            8.966002
+          ],
+          [
+            77.072104,
+            8.96604
+          ],
+          [
+            77.072185,
+            8.966081
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0130",
+        "chainage_start_m": 13000,
+        "chainage_end_m": 13100,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 320,
+        "horizontal_sd_m": 98,
+        "available_sd_m": 98,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 240,
+        "grade_pct": 4.8,
+        "status": "ssd_deficit",
+        "advisory_speed_kmph": 65,
+        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (65 km/h) + Chevrons",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.072185,
+            8.966081
+          ],
+          [
+            77.072265,
+            8.966124
+          ],
+          [
+            77.072344,
+            8.966169
+          ],
+          [
+            77.072422,
+            8.966215
+          ],
+          [
+            77.072499,
+            8.966262
+          ],
+          [
+            77.072576,
+            8.966311
+          ],
+          [
+            77.072652,
+            8.96636
+          ],
+          [
+            77.072726,
+            8.966411
+          ],
+          [
+            77.0728,
+            8.966464
+          ],
+          [
+            77.072874,
+            8.966517
+          ],
+          [
+            77.072946,
+            8.966572
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0131",
+        "chainage_start_m": 13100,
+        "chainage_end_m": 13200,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 380,
+        "horizontal_sd_m": 155,
+        "available_sd_m": 155,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 600,
+        "grade_pct": 4.0,
+        "status": "no_overtaking",
+        "advisory_speed_kmph": null,
+        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.072946,
+            8.966572
+          ],
+          [
+            77.073017,
+            8.966627
+          ],
+          [
+            77.073089,
+            8.966682
+          ],
+          [
+            77.073161,
+            8.966737
+          ],
+          [
+            77.073233,
+            8.966793
+          ],
+          [
+            77.073304,
+            8.966848
+          ],
+          [
+            77.073376,
+            8.966903
+          ],
+          [
+            77.073448,
+            8.966958
+          ],
+          [
+            77.07352,
+            8.967013
+          ],
+          [
+            77.073591,
+            8.967069
+          ],
+          [
+            77.073663,
+            8.967124
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0132",
+        "chainage_start_m": 13200,
+        "chainage_end_m": 13300,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 260,
+        "horizontal_sd_m": 1000,
+        "available_sd_m": 260,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 9999,
+        "grade_pct": 3.6,
+        "status": "no_overtaking",
+        "advisory_speed_kmph": null,
+        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.073663,
+            8.967124
+          ],
+          [
+            77.073735,
+            8.967179
+          ],
+          [
+            77.073806,
+            8.967234
+          ],
+          [
+            77.073878,
+            8.96729
+          ],
+          [
+            77.07395,
+            8.967345
+          ],
+          [
+            77.074022,
+            8.9674
+          ],
+          [
+            77.074093,
+            8.967455
+          ],
+          [
+            77.074165,
+            8.967511
+          ],
+          [
+            77.074237,
+            8.967566
+          ],
+          [
+            77.074309,
+            8.967621
+          ],
+          [
+            77.07438,
+            8.967676
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0133",
+        "chainage_start_m": 13300,
+        "chainage_end_m": 13400,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 95,
+        "horizontal_sd_m": 1000,
+        "available_sd_m": 95,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 9999,
+        "grade_pct": 2.4,
+        "status": "ssd_deficit",
+        "advisory_speed_kmph": 65,
+        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (65 km/h)",
+        "confidence": "low"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.07438,
+            8.967676
+          ],
+          [
+            77.074452,
+            8.967731
+          ],
+          [
+            77.074524,
+            8.967787
+          ],
+          [
+            77.074595,
+            8.967842
+          ],
+          [
+            77.074667,
+            8.967897
+          ],
+          [
+            77.074739,
+            8.967952
+          ],
+          [
+            77.074811,
+            8.968008
+          ],
+          [
+            77.074882,
+            8.968063
+          ],
+          [
+            77.074954,
+            8.968118
+          ],
+          [
+            77.075026,
+            8.968173
+          ],
+          [
+            77.075097,
+            8.968228
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0134",
+        "chainage_start_m": 13400,
+        "chainage_end_m": 13500,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 210,
+        "horizontal_sd_m": 1000,
+        "available_sd_m": 210,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 9999,
+        "grade_pct": -1.8,
+        "status": "no_overtaking",
+        "advisory_speed_kmph": null,
+        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "confidence": "low"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.075097,
+            8.968228
+          ],
+          [
+            77.07517,
+            8.968283
+          ],
+          [
+            77.075243,
+            8.968337
+          ],
+          [
+            77.075316,
+            8.96839
+          ],
+          [
+            77.075391,
+            8.968441
+          ],
+          [
+            77.075466,
+            8.968492
+          ],
+          [
+            77.075542,
+            8.968541
+          ],
+          [
+            77.075618,
+            8.96859
+          ],
+          [
+            77.075696,
+            8.968637
+          ],
+          [
+            77.075774,
+            8.968683
+          ],
+          [
+            77.075852,
+            8.968728
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0135",
+        "chainage_start_m": 13500,
+        "chainage_end_m": 13600,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 450,
+        "horizontal_sd_m": 167,
+        "available_sd_m": 167,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 700,
+        "grade_pct": -3.0,
+        "status": "no_overtaking",
+        "advisory_speed_kmph": null,
+        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.075852,
+            8.968728
+          ],
+          [
+            77.075931,
+            8.968773
+          ],
+          [
+            77.07601,
+            8.968818
+          ],
+          [
+            77.076089,
+            8.968862
+          ],
+          [
+            77.076168,
+            8.968907
+          ],
+          [
+            77.076247,
+            8.968951
+          ],
+          [
+            77.076326,
+            8.968996
+          ],
+          [
+            77.076405,
+            8.96904
+          ],
+          [
+            77.076484,
+            8.969085
+          ],
+          [
+            77.076563,
+            8.96913
+          ],
+          [
+            77.076642,
+            8.969174
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0136",
+        "chainage_start_m": 13600,
+        "chainage_end_m": 13700,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 610,
+        "horizontal_sd_m": 1000,
+        "available_sd_m": 610,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 9999,
+        "grade_pct": -2.2,
+        "status": "overtake_ok",
+        "advisory_speed_kmph": null,
+        "recommendation": "No action needed",
+        "confidence": "high"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.076642,
+            8.969174
+          ],
+          [
+            77.076721,
+            8.969219
+          ],
+          [
+            77.0768,
+            8.969263
+          ],
+          [
+            77.076879,
+            8.969308
+          ],
+          [
+            77.076958,
+            8.969352
+          ],
+          [
+            77.077036,
+            8.969397
+          ],
+          [
+            77.077115,
+            8.969442
+          ],
+          [
+            77.077194,
+            8.969486
+          ],
+          [
+            77.077273,
+            8.969531
+          ],
+          [
+            77.077352,
+            8.969575
+          ],
+          [
+            77.077431,
+            8.96962
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0137",
+        "chainage_start_m": 13700,
+        "chainage_end_m": 13800,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 760,
+        "horizontal_sd_m": 1000,
+        "available_sd_m": 760,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 9999,
+        "grade_pct": -1.6,
+        "status": "overtake_ok",
+        "advisory_speed_kmph": null,
+        "recommendation": "No action needed",
+        "confidence": "high"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.077431,
+            8.96962
+          ],
+          [
+            77.07751,
+            8.969666
+          ],
+          [
+            77.077587,
+            8.969713
+          ],
+          [
+            77.077663,
+            8.969763
+          ],
+          [
+            77.077737,
+            8.969814
+          ],
+          [
+            77.07781,
+            8.969868
+          ],
+          [
+            77.077882,
+            8.969923
+          ],
+          [
+            77.077952,
+            8.96998
+          ],
+          [
+            77.07802,
+            8.970039
+          ],
+          [
+            77.078087,
+            8.9701
+          ],
+          [
+            77.078153,
+            8.970163
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0138",
+        "chainage_start_m": 13800,
+        "chainage_end_m": 13900,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 430,
+        "horizontal_sd_m": 123,
+        "available_sd_m": 123,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 380,
+        "grade_pct": -3.4,
+        "status": "no_overtaking",
+        "advisory_speed_kmph": null,
+        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.078153,
+            8.970163
+          ],
+          [
+            77.078214,
+            8.970229
+          ],
+          [
+            77.07827,
+            8.970299
+          ],
+          [
+            77.07832,
+            8.970375
+          ],
+          [
+            77.078364,
+            8.970454
+          ],
+          [
+            77.0784,
+            8.970536
+          ],
+          [
+            77.07843,
+            8.970621
+          ],
+          [
+            77.078452,
+            8.970708
+          ],
+          [
+            77.078467,
+            8.970796
+          ],
+          [
+            77.078474,
+            8.970886
+          ],
+          [
+            77.078474,
+            8.970976
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0139",
+        "chainage_start_m": 13900,
+        "chainage_end_m": 14000,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 280,
+        "horizontal_sd_m": 70,
+        "available_sd_m": 70,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 120,
+        "grade_pct": -5.0,
+        "status": "ssd_deficit",
+        "advisory_speed_kmph": 50,
+        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (50 km/h) + Chevrons",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.078474,
+            8.970976
+          ],
+          [
+            77.078477,
+            8.971066
+          ],
+          [
+            77.078496,
+            8.971154
+          ],
+          [
+            77.078529,
+            8.971237
+          ],
+          [
+            77.078575,
+            8.971314
+          ],
+          [
+            77.078634,
+            8.971383
+          ],
+          [
+            77.078704,
+            8.971441
+          ],
+          [
+            77.078782,
+            8.971486
+          ],
+          [
+            77.078867,
+            8.971518
+          ],
+          [
+            77.078956,
+            8.971536
+          ],
+          [
+            77.079047,
+            8.971539
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0140",
+        "chainage_start_m": 14000,
+        "chainage_end_m": 14100,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 240,
+        "horizontal_sd_m": 49,
+        "available_sd_m": 49,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 60,
+        "grade_pct": -5.8,
+        "status": "ssd_deficit",
+        "advisory_speed_kmph": 40,
+        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (40 km/h) + Chevrons",
+        "confidence": "low"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.079047,
+            8.971539
+          ],
+          [
+            77.079138,
+            8.971533
+          ],
+          [
+            77.079229,
+            8.971526
+          ],
+          [
+            77.079319,
+            8.971516
+          ],
+          [
+            77.079409,
+            8.971505
+          ],
+          [
+            77.079499,
+            8.971491
+          ],
+          [
+            77.079589,
+            8.971476
+          ],
+          [
+            77.079678,
+            8.971458
+          ],
+          [
+            77.079767,
+            8.971439
+          ],
+          [
+            77.079855,
+            8.971418
+          ],
+          [
+            77.079943,
+            8.971394
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0141",
+        "chainage_start_m": 14100,
+        "chainage_end_m": 14200,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 390,
+        "horizontal_sd_m": 134,
+        "available_sd_m": 134,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 450,
+        "grade_pct": -3.2,
+        "status": "no_overtaking",
+        "advisory_speed_kmph": null,
+        "recommendation": "Double yellow centre line + No Overtaking sign",
+        "confidence": "medium"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            77.079943,
+            8.971394
+          ],
+          [
+            77.08003,
+            8.97137
+          ],
+          [
+            77.080118,
+            8.971346
+          ],
+          [
+            77.080206,
+            8.971322
+          ],
+          [
+            77.080293,
+            8.971298
+          ],
+          [
+            77.080381,
+            8.971273
+          ],
+          [
+            77.080468,
+            8.971249
+          ],
+          [
+            77.080556,
+            8.971225
+          ],
+          [
+            77.080643,
+            8.971201
+          ],
+          [
+            77.080731,
+            8.971176
+          ],
+          [
+            77.080819,
+            8.971152
+          ]
+        ]
+      },
+      "properties": {
+        "seg_id": "NH744_0142",
+        "chainage_start_m": 14200,
+        "chainage_end_m": 14300,
+        "design_speed_kmph": 80,
+        "vertical_sd_m": 700,
+        "horizontal_sd_m": 1000,
+        "available_sd_m": 700,
+        "required_osd_m": 470,
+        "required_ssd_m": 120,
+        "curve_radius_m": 9999,
+        "grade_pct": -1.0,
+        "status": "overtake_ok",
+        "advisory_speed_kmph": null,
+        "recommendation": "No action needed",
+        "confidence": "high"
+      }
+    }
+  ]
+}

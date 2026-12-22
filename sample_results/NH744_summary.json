@@ -1,0 +1,28 @@
+{
+  "route_id": "NH744",
+  "route_name": "NH 744 Kollam–Aryankavu",
+  "length_km": 2.0,
+  "pct_no_overtaking": 70.0,
+  "n_ssd_deficit_spots": 3,
+  "n_advisory_speed_spots": 3,
+  "assumptions": {
+    "eye_height_m": 1.2,
+    "object_height_m": 1.2,
+    "lateral_clearance_m": 5,
+    "design_speed_kmph": 80
+  },
+  "data_sources": [
+    "OpenStreetMap (ODbL)",
+    "Copernicus DEM GLO-30"
+  ],
+  "validation": {
+    "segments_checked": 0,
+    "matches": 0,
+    "notes": "FAKE SAMPLE DATA, not real results"
+  },
+  "limitations": [
+    "FAKE SAMPLE DATA: invented road shape and values, for development only",
+    "30 m DEM misses small crests",
+    "trees/buildings blocking view not modelled"
+  ]
+}
