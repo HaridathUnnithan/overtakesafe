@@ -106,6 +106,9 @@ class RouteTests(unittest.TestCase):
         self.assertTrue(routes.find_routes()["T"][1])
         write_route(real)
         self.assertFalse(routes.find_routes()["T"][1])
+        for name in ("NH183", "NH744", "NH85"):
+            (real / f"{name}_summary.json").touch()
+        self.assertEqual(list(routes.find_routes()), ["NH744", "NH183", "NH85", "T"])
 
     def test_committed_samples_match_the_contract(self):
         paths = sorted(routes.SAMPLE_DIR.glob("*_summary.json"))

@@ -23,6 +23,8 @@ The app loads every `<route_id>_summary.json` with its `<route_id>_segments.geoj
 - If `results/` has any route, only `results/` is shown.
 - Otherwise it shows `sample_results/`, with a "Sample data" banner on every page.
 
+It opens on NH 744 if that route is there (`FIRST_ROUTE` in `routes.py`). Pick another in the **Route** box.
+
 A new engine run appears after a browser refresh. A file that breaks the team contract is
 skipped with a message saying what is wrong, and the other routes still load.
 
