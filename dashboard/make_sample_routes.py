@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from speed_rule import PLACEHOLDER, parse_table
+from speed_rule import BACKUP, parse_table
 
 OUT = Path(__file__).resolve().parent.parent / "sample_results"
 STEP_M = 10          # spacing of the invented centre line
@@ -22,8 +22,10 @@ SD_CAP_M = 800       # stop looking further than this
 EYE_M = OBJECT_M = 1.2
 CLEARANCE_M = 5
 
-# Always the placeholder table, so the samples come out the same on every computer.
-TABLE = parse_table(PLACEHOLDER)
+# Always the backup table, so the samples come out the same on every computer.
+TABLE = parse_table(BACKUP)
+# Design speed -> sight distance below which a continuous centre line is advised (see CONTRACT.md).
+LINE_LIMIT = {50: 75, 65: 120, 80: 170}
 
 # waypoints: lat, lon, elevation (m), hilliness 0-1
 ROUTES = [
@@ -92,15 +94,16 @@ def build_centreline(route):
     return grid, x, y, z, hill, lambda px, py: [round(px / mx + lon0, 6), round(py / my + lat0, 6)]
 
 
-def recommend(status, advisory, radius, crest_limited):
-    if status == "overtake_ok" and advisory is None:
-        return "No change needed"
-    fixes = [] if status == "overtake_ok" else ["Double yellow centre line + No Overtaking sign"]
-    if advisory:
-        fixes.append(f"Advisory speed sign {advisory} km/h")
-        if radius < 150 and not crest_limited:
-            fixes.append("Chevrons on bend")
-    return " + ".join(fixes)
+def recommend(status, available, limit, advisory, curve_limited):
+    """Same wording as engine/classify.py."""
+    if status == "overtake_ok":
+        return "No action needed"
+    advice = "No Overtaking sign"
+    if available < limit:
+        advice = "Continuous no-overtaking centre line + " + advice
+    if status == "ssd_deficit":
+        advice += f" + Advisory speed sign ({advisory} km/h)" + (" + Chevrons" if curve_limited else "")
+    return advice
 
 
 def count_spots(flags):
@@ -142,7 +145,7 @@ def build(route):
                 "curve_radius_m": min(r, 9999),   # 9999 = straight
                 "grade_pct": round(float(slope[part].mean()) * 100, 1),
                 "status": status, "advisory_speed_kmph": advisory,
-                "recommendation": recommend(status, advisory, r, v < h),
+                "recommendation": recommend(status, available, LINE_LIMIT[design], advisory, h <= v),
                 "confidence": "high" if steep < 0.3 else "medium" if steep < 0.8 else "low",
             }})
 

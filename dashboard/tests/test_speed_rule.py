@@ -10,7 +10,7 @@ import routes  # noqa: E402
 import speed_rule  # noqa: E402
 from test_routes import write_route  # noqa: E402
 
-TABLE = speed_rule.parse_table(speed_rule.PLACEHOLDER)
+TABLE = speed_rule.parse_table(speed_rule.BACKUP)
 
 
 class SpeedRuleTests(unittest.TestCase):
@@ -20,16 +20,16 @@ class SpeedRuleTests(unittest.TestCase):
         self.dir = Path(tmp.name)
 
     def test_interpolates_between_rows(self):
-        self.assertEqual((TABLE.ssd_at(80), TABLE.osd_at(80)), (120, 470))
-        self.assertEqual((TABLE.ssd_at(70), TABLE.osd_at(70)), (100, 385))
+        self.assertEqual((TABLE.ssd_at(80), TABLE.osd_at(80)), (130, 470))
+        self.assertEqual((TABLE.ssd_at(70), TABLE.osd_at(70)), (105, 385))
 
     def test_advisory_is_highest_speed_that_can_stop(self):
-        self.assertEqual([float(TABLE.advisory(m)) for m in (0, 30, 45, 79.9, 80, 100, 500)],
+        self.assertEqual([float(TABLE.advisory(m)) for m in (0, 30, 45, 79.9, 80, 105, 500)],
                          [5, 25, 40, 55, 60, 70, 100])
 
     def test_status_at_boundaries_and_other_speeds(self):
         route = routes.load_route(write_route(self.dir))
-        route.segments["available_sd_m"] = [119, 120, 469, 470]
+        route.segments["available_sd_m"] = [129, 130, 469, 470]
         at80 = speed_rule.at_speed(route, 80, TABLE).segments
         self.assertEqual(at80["status"].tolist(), ["ssd_deficit", "no_overtaking", "no_overtaking", "overtake_ok"])
         self.assertEqual(at80["advisory_text"].tolist()[:2], ["75 km/h", "80 km/h (not needed)"])
@@ -39,7 +39,7 @@ class SpeedRuleTests(unittest.TestCase):
 
     def test_table_file_is_used_and_bad_or_missing_files_fall_back(self):
         path = self.dir / "irc_table.json"
-        self.assertIn("not there", speed_rule.load_table(path).problem)
+        self.assertIn("missing", speed_rule.load_table(path).problem)
         rows = [{"speed_kmph": 100, "ssd_m": 200, "osd_m": 700}, {"speed_kmph": 40, "ssd_m": 50, "osd_m": 170}]
         path.write_text(json.dumps({"rows": rows, "source": "IRC:66", "values_verified": True}))
         table = speed_rule.load_table(path)

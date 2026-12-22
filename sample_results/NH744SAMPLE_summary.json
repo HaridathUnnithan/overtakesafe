@@ -3,8 +3,8 @@
   "route_name": "NH 744 Kollam–Aryankavu (sample)",
   "length_km": 64.5,
   "pct_no_overtaking": 81.1,
-  "n_ssd_deficit_spots": 28,
-  "n_advisory_speed_spots": 28,
+  "n_ssd_deficit_spots": 25,
+  "n_advisory_speed_spots": 25,
   "assumptions": {
     "eye_height_m": 1.2,
     "object_height_m": 1.2,
