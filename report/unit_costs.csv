@@ -1,0 +1,5 @@
+item,unit,rate_rs,source
+marking,sq m,832.46,"Thermoplastic road marking, 2.5 mm, Cochin Port BOQ, published Nov 2025"
+stud,each,229.66,"Road stud 100 x 20 mm, Cochin Port BOQ, published Nov 2025"
+sign,each,7996.58,"Retro-reflective sign, 900 mm, Cochin Port BOQ, published Nov 2025. Advisory speed signs assumed to cost the same"
+chevron,each,7996.58,"ASSUMPTION: no published chevron rate found, so the 900 mm sign rate is used. Replace with the PWD rate"
