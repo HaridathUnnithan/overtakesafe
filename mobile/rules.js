@@ -111,6 +111,24 @@ export function pointAt(segments, chainage) {
   return { lat: a.lat + t * (b.lat - a.lat), lon: a.lon + t * (b.lon - a.lon) };
 }
 
+// The next red segment in the direction of travel and the metres to it, or null
+// if a green stretch comes first. Direction 0: the nearer of the two sides.
+export function nextRed(table, segments, index, chainage, speed, direction) {
+  if (direction === 0) {
+    const both = [1, -1].map((d) => nextRed(table, segments, index, chainage, speed, d)).filter(Boolean);
+    return both.sort((a, b) => a.metres - b.metres)[0] ?? null;
+  }
+  for (let i = index + direction; segments[i]; i += direction) {
+    const status = statusAt(table, segments[i].available_sd_m, speed);
+    if (status === "overtake_ok") return null;
+    if (status === "ssd_deficit") {
+      const edge = direction > 0 ? segments[i].chainage_start_m : segments[i].chainage_end_m;
+      return { segment: segments[i], metres: Math.abs(edge - chainage) };
+    }
+  }
+  return null;
+}
+
 // Metres until the next overtake_ok stretch in the direction of travel
 // (1 = rising chainage, -1 = falling, 0 = not known yet: the longer of the two).
 export function noOvertakingFor(table, segments, index, chainage, speed, direction) {

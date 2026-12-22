@@ -48,7 +48,9 @@ Choose the root folder, not `/docs`, because the page reads `engine/` and `resul
 - **Colour:** the shared rule in [CONTRACT.md](../CONTRACT.md), using the highest speed of the last 2 seconds.
 - **Speed:** the phone's own GPS speed, or distance over time if the phone gives none. Until it is known, the
   route's design speed is assumed.
-- **"No overtaking for next ___ m":** distance to the next green stretch, through any red in between.
+- **"No overtaking for next ___ m":** distance to the next green stretch, through any red in between. Beyond 2 km
+  the banner and voice say "No overtaking here" instead.
+- **"Blind curve in ___ m":** a line on the amber banner when a red stretch starts within 1 km.
 - **"Slow to ___":** highest speed whose stopping distance fits, in steps of 5 km/h. Same answer as
   `engine/classify.py`, also below 40 km/h.
 - **Above the table's last row** the last slope continues. **Below its first overtaking distance** that distance
