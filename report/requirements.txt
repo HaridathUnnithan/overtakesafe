@@ -1,0 +1,4 @@
+-r ../engine/requirements.txt
+matplotlib
+reportlab
+contextily  # only for --basemap
