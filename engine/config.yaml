@@ -1,0 +1,13 @@
+# Sight-distance settings.
+# STATUS: UNVERIFIED. The tables were read from a scan of IRC 66-1976 (Tables 1 and 2) and are
+# waiting for Lakshmi Nandakumar to confirm them against the current standard.
+
+design_speed_kmph: 80
+eye_height_m: 1.2
+object_height_m: 1.2       # For overtaking. IRC 66-1976 uses 0.15 m for stopping sight distance.
+lateral_clearance_m: 5
+segment_length_m: 100
+
+# speed (km/h): required distance (m)
+required_ssd_m: {20: 20, 25: 25, 30: 30, 40: 45, 50: 60, 60: 80, 65: 90, 80: 120, 100: 180}
+required_osd_m: {40: 165, 50: 235, 60: 300, 65: 340, 80: 470, 100: 640}
