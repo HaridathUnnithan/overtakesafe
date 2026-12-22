@@ -1,2 +1,6 @@
 PyYAML>=6.0
 jsonschema>=4.20
+numpy>=2.0
+pyproj>=3.6
+pyarrow>=17
+rasterio>=1.4
