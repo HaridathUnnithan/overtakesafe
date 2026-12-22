@@ -61,7 +61,7 @@ const DATA = __DATA__;
 const WARN_AHEAD_M = 200;      // announce a slow-down this far before it starts
 const BRAKE = 2.5, PICK_UP = 1; // m/s², gentle driving
 const $ = (id) => document.getElementById(id);
-const { path, segments, noOvertaking, slow, colors } = DATA;
+const { path, segments, noOvertaking, slow, shortClear, colors } = DATA;
 const START = path[0][2], END = path[path.length - 1][2];
 for (const [name, color] of Object.entries(colors)) document.documentElement.style.setProperty(`--${name}`, color);
 
@@ -92,8 +92,8 @@ function alertAt(m) {
     return {
       key: `slow-${danger.start}`, kind: "slow", icon: "!",
       title: here ? `${what}: ${action}` : `${what} ahead: ${action}`,
-      detail: here ? `Short view ahead. Clear in ${longText(danger.end - m)}. No overtaking.`
-                   : `In ${longText(danger.start - m)}. No overtaking.`,
+      detail: here ? `For the next ${longText(danger.end - m)}. Do not overtake.`
+                   : `In ${longText(danger.start - m)}. Do not start overtaking.`,
       say: `${what} ahead. ${danger.speed ? `Slow to ${danger.speed} kilometres per hour.` : "Slow down."}`,
     };
   }
@@ -104,6 +104,10 @@ function alertAt(m) {
     say: `No overtaking for the next ${sayDistance(zone.end - m)}.`,
   };
   const next = noOvertaking.find((z) => z.start > m);
+  if (next && next.start - m <= shortClear) return {
+    key: "clear", kind: "clear", icon: "!", title: `Clear view for ${longText(next.start - m)} only`,
+    detail: "Too short to start overtaking.", say: "",
+  };
   return {
     key: "clear", kind: "clear", icon: "✓", title: "Enough view to overtake",
     detail: "Only if the road is clear." + (next ? ` No-overtaking zone in ${longText(next.start - m)}.` : ""), say: "",

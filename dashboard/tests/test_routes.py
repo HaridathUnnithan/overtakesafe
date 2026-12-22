@@ -64,14 +64,17 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(profile["height_m"].round(6).tolist(), [-5, 0, 2, -1])
         self.assertIsNone(routes.estimated_profile(route, "T_3", 500, 500))
 
-    def test_alert_zones_bridge_short_gaps_only(self):
+    def test_alert_zones(self):
         ok, no, red = "overtake_ok", "no_overtaking", "ssd_deficit"
-        route = routes.load_route(write_route(self.dir, statuses=[no, ok, red, red, ok, ok, ok, no]))
-        route.segments["advisory_speed_kmph"] = [None, None, 50, 40, None, None, None, None]
-        route.segments["vertical_sd_m"] = [350, 350, 90, 60, 350, 350, 350, 350]
-        route.segments["available_sd_m"] = [210, 210, 90, 60, 210, 210, 210, 210]
-        self.assertEqual(alerts.no_overtaking_zones(route), [{"start": 0, "end": 400}, {"start": 700, "end": 800}])
-        self.assertEqual(alerts.slow_zones(route), [{"start": 200, "end": 400, "reason": "crest", "speed": 40}])
+        route = routes.load_route(write_route(self.dir, statuses=[no, ok, red, no, red, ok, ok, no]))
+        route.segments["advisory_speed_kmph"] = [None, None, 50, None, 40, None, None, None]
+        route.segments["vertical_sd_m"] = [350, 350, 90, 350, 60, 350, 350, 350]
+        route.segments["available_sd_m"] = [210, 210, 90, 210, 60, 210, 210, 210]
+        # No-overtaking zones stop at every green stretch, however short.
+        self.assertEqual(alerts.no_overtaking_zones(route), [
+            {"start": 0, "end": 100}, {"start": 200, "end": 500}, {"start": 700, "end": 800}])
+        # Slow-downs 100 m apart become one.
+        self.assertEqual(alerts.slow_zones(route), [{"start": 200, "end": 500, "reason": "crest", "speed": 40}])
         path = alerts.drive_path(route)
         self.assertEqual((path[0][2], path[-1][2]), (0, 800))
 
