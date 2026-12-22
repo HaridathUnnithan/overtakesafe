@@ -74,7 +74,10 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(alerts.no_overtaking_zones(route), [
             {"start": 0, "end": 100}, {"start": 200, "end": 500}, {"start": 700, "end": 800}])
         # Slow-downs 100 m apart become one.
-        self.assertEqual(alerts.slow_zones(route), [{"start": 200, "end": 500, "reason": "crest", "speed": 40}])
+        self.assertEqual(alerts.slow_zones(route), [{"start": 200, "end": 500}])
+        # Each segment keeps its own speed and reason inside the zone.
+        told = [(s["slow"], s["advisory"], s["crest"]) for s in alerts.simulation_data(route)["segments"]]
+        self.assertEqual(told[2:5], [(True, 50, True), (False, None, False), (True, 40, True)])
         path = alerts.drive_path(route)
         self.assertEqual((path[0][2], path[-1][2]), (0, 800))
 
