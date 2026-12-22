@@ -6,7 +6,7 @@ sight distances required by Indian road standards (IRC), and suggests the cheape
 
 Built for the IIT Madras CoERS Road Safety Hackathon 2027, Theme 01: Safer Speeds on Rural Roads and Highways.
 
-> **Status:** the engine is not built yet. Everything in `sample_results/` is fake data for developing against.
+> **Status:** the engine is partly built and has no results yet. Everything in `sample_results/` is fake data for developing against.
 
 ## Who owns what
 
@@ -44,6 +44,6 @@ python -m engine.validate_contract sample_results NH744
 
 ## Data credits
 
-- Road data: © OpenStreetMap contributors, available under the Open Database License (ODbL).
+- Road data: © OpenStreetMap contributors, available under the Open Database License (ODbL), via the Overture Maps Foundation.
 - Terrain data: Copernicus DEM GLO-30. Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and
   © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
