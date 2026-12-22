@@ -1,10 +1,13 @@
 // node --test mobile/test/rules.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import * as R from "../rules.js";
 
-const T = R.checkTable(R.PLACEHOLDER_TABLE);
+// Fixed numbers for the arithmetic below. The shared file is used in the last test.
+const ROWS = [[40, 45, 165], [50, 60, 235], [60, 80, 300], [80, 120, 470], [100, 180, 640]]
+  .map(([speed_kmph, ssd_m, osd_m]) => ({ speed_kmph, ssd_m, osd_m }));
+const T = R.checkTable({ rows: ROWS });
 const flat = (sds) => R.loadSegments({ features: sds.map((sd, i) => ({
   geometry: { coordinates: [[77 + i * 0.001, 9], [77 + (i + 1) * 0.001, 9]] },
   properties: { seg_id: `T_${i}`, chainage_start_m: i * 100, chainage_end_m: (i + 1) * 100, available_sd_m: sd },
@@ -45,7 +48,7 @@ test("obeying the advisory speed always clears the red", () => {
 });
 
 test("low-speed rows without an overtaking distance work", () => {
-  const t = R.checkTable({ rows: [{ speed_kmph: 20, ssd_m: 20 }, { speed_kmph: 30, ssd_m: 30, osd_m: null }, ...R.PLACEHOLDER_TABLE.rows] });
+  const t = R.checkTable({ rows: [{ speed_kmph: 20, ssd_m: 20 }, { speed_kmph: 30, ssd_m: 30, osd_m: null }, ...ROWS] });
   assert.equal(R.advisorySpeed(t, 30), 30);
   assert.equal(R.ssd(t, 25), 25);
   assert.equal(R.osd(t, 25), 165);
@@ -85,16 +88,17 @@ test("pointAt and locate agree", () => {
   }
 });
 
-// The engine and this page must agree on every sample segment.
+// The engine and this page must agree on every segment of every route.
 const root = new URL("../../", import.meta.url);
-const tableFile = new URL("engine/irc_table.json", root);
-const table = existsSync(tableFile) ? R.checkTable(JSON.parse(readFileSync(tableFile))) : T;
-for (const route of ["NH744", "DEMO744"]) {
-  const file = new URL(`sample_results/${route}_segments.geojson`, root);
-  test(`${route} sample: same status as the file at its design speed`, { skip: !existsSync(file) }, () => {
-    for (const s of R.loadSegments(JSON.parse(readFileSync(file)))) {
-      assert.equal(R.statusAt(table, s.available_sd_m, s.design_speed_kmph), s.status, s.seg_id);
-      if (s.status === "ssd_deficit") assert.equal(R.advisorySpeed(table, s.available_sd_m), s.advisory_speed_kmph, s.seg_id);
-    }
-  });
+const readJson = (path) => JSON.parse(readFileSync(new URL(path, root)));
+const table = R.checkTable(readJson("engine/irc_table.json"));
+for (const folder of ["results", "sample_results"]) {
+  for (const name of readdirSync(new URL(folder, root)).filter((n) => n.endsWith("_segments.geojson"))) {
+    test(`${folder}/${name}: same status and advisory speed as the file`, () => {
+      for (const s of R.loadSegments(readJson(`${folder}/${name}`))) {
+        assert.equal(R.statusAt(table, s.available_sd_m, s.design_speed_kmph), s.status, s.seg_id);
+        if (s.status === "ssd_deficit") assert.equal(R.advisorySpeed(table, s.available_sd_m), s.advisory_speed_kmph, s.seg_id);
+      }
+    });
+  }
 }

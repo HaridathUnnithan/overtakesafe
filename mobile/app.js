@@ -12,6 +12,7 @@ const MAX_ACCURACY_M = 50; // a worse fix could be on another bend
 const OFF_ROUTE_M = 40;
 const LOST_AFTER_MS = 10000; // no fix for this long while moving: stop showing a colour
 const SPEED_HOLD_MS = 2000; // judge by the highest speed in this window, so the colour does not flicker
+const VOICE_LIMIT_DROP = 10; // km/h
 const VOICE_HOLD_MS = 1000; // a new state must last this long before it is spoken
 
 const $ = (id) => document.getElementById(id);
@@ -52,8 +53,9 @@ async function load() {
     getJson(`../${folder}/${route}_summary.json`),
     getJson("../engine/irc_table.json"),
   ]);
+  if (!shared) throw new Error("engine/irc_table.json is missing");
   segments = R.loadSegments(geojson);
-  table = R.checkTable(shared ?? R.PLACEHOLDER_TABLE);
+  table = R.checkTable(shared);
 
   $("route").textContent = summary?.route_name ?? route;
   if (folder === "sample_results") {
@@ -209,9 +211,10 @@ function speak(text) {
   speechSynthesis.speak(u);
 }
 
-// Speaks on entering amber or red, and again inside red if the speed to slow to drops.
+// Speaks on entering amber or red, and again inside red when the next bend is much tighter.
 function considerVoice(state, limit, text) {
-  const isNew = state !== spoken.state || (limit !== null && limit < spoken.limit);
+  if (state === spoken.state && limit > spoken.limit) spoken.limit = limit; // an easier bend: compare the next one with this
+  const isNew = state !== spoken.state || (limit !== null && limit <= spoken.limit - VOICE_LIMIT_DROP);
   if (!isNew) { pending = null; return; }
   if (!pending || pending.state !== state) pending = { state, since: performance.now() };
   if (performance.now() - pending.since < VOICE_HOLD_MS) return;
@@ -363,6 +366,8 @@ function wireUp() {
     track.speeds = [];
     simFix(Number($("simSpeed").value));
   };
+  $("simSpeed").value = segments[0].design_speed_kmph;
+  $("simSpeedOut").textContent = `${$("simSpeed").value} km/h`;
   $("simPos").min = simStart();
   $("simPos").max = simEnd();
   $("simPos").oninput = () => {

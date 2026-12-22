@@ -26,7 +26,7 @@ A **FAKE SAMPLE DATA** badge shows whenever the data came from `sample_results/`
 
 1. Open `http://localhost:8000/mobile/?speed=80` in Chrome and press F12.
 2. Press Ctrl+Shift+P, type `sensors`, and choose **Show Sensors**.
-3. Under Location choose **Other...** and enter `8.96567` and `77.0709` (red at 80 km/h in the sample), or any
+3. Under Location choose **Other...** and enter `9.00925` and `76.97354` (red at 80 km/h on NH 744), or any
    point on the route.
    If there is an Accuracy box, enter `10`. Above 50 m the page says "Weak GPS signal".
 4. Press **Use GPS** and allow location.
@@ -55,8 +55,8 @@ Choose the root folder, not `/docs`, because the page reads `engine/` and `resul
   still applies. Rows without `osd_m` are accepted.
 - **Grey banner, no advice:** more than 40 m from the route, position worse than 50 m, or no position for 10 seconds
   while moving.
-- **If `engine/irc_table.json` is missing,** the same placeholder values built into `rules.js` are used.
-- **Voice** speaks when amber or red begins, and again if the speed to slow to drops.
+- **Voice** speaks when amber or red begins, and again inside red when the speed to slow to
+  drops by 10 km/h or more.
 
 The banner wording is at the top of `app.js`.
 
@@ -66,7 +66,7 @@ The banner wording is at the top of `app.js`.
 node --test mobile/test/rules.test.mjs
 ```
 
-These also check that every sample segment gets the same status and advisory speed here as in the file.
+These also check that every segment in `results/` and `sample_results/` gets the same status and advisory speed here as in the file.
 
 ## Limits
 
@@ -74,8 +74,9 @@ These also check that every sample segment gets the same status and advisory spe
 - One sight distance is stored per segment, so both directions of travel get the same answer.
 - The page needs internet to open. After that the banner works without signal, but map tiles may not load.
 - Simulated drives and a browser's fake GPS were tested. It has not been tested on a real road.
+- On NH 744 at 50 km/h only one 100 m stretch is green (km 9.57 to 9.67), so expect mostly amber and red.
 
 ## Credits
 
 [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2-Clause, copy in `vendor/leaflet/`). Map and road data
-© OpenStreetMap contributors (ODbL). Terrain: Copernicus DEM GLO-30.
+© OpenStreetMap contributors (ODbL), road line via Overture Maps. Terrain: Copernicus DEM GLO-30.
