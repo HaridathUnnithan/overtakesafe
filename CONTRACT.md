@@ -54,6 +54,9 @@ The agreed format left these points open. This is the reading used in the sample
 - **Recommendation** for amber is always a No Overtaking sign. The continuous no-overtaking centre line is added only
   below its own, shorter limit in IRC:35-2015, Table 4.1: 75 m up to 50 km/h, 120 m up to 65, 170 m up to 80 and
   240 m above. Red segments always get both, plus an advisory speed sign.
+- **`vertical_sd_m`** is the distance at which a 0.15 m object disappears (the stopping check) wherever that is under
+  180 m, and otherwise the distance for a 1.2 m object (the overtaking check). `object_height_m` in the summary is the
+  overtaking one.
 - **Segment length** is 100 m in the sample, but readers should use the chainage fields and not assume it.
 - **Advisory speeds** are rounded down to a multiple of 5 km/h so they fit on a sign.
 - **Below 40 km/h** the table has no rows. For advisory speeds only, the engine draws a straight line from the 40 km/h

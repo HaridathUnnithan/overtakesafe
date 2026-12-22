@@ -36,10 +36,12 @@ def analyse(points, route_id, name, cfg, table, out_dir):
     longest = table["rows"][-1]["osd_m"]
     if cfg["max_sight_m"] <= longest:
         raise ValueError(f"max_sight_m in config.yaml must be more than {longest} m, the largest OSD in irc_table.json")
-    seen = trim_unknown_ends(add_sight(points, cfg))
+    seen = trim_unknown_ends(add_sight(points, cfg, table["rows"][-1]["ssd_m"]))
     limitations = [f"Bends assume a clear view up to {cfg['lateral_clearance_m']} m from the centreline everywhere, "
                    "not measured on site",
-                   f"Crests use an object height of {cfg['object_height_m']} m, for stopping as well as overtaking"]
+                   f"Crests are checked with a {cfg['stopping_object_height_m']} m object for stopping and a "
+                   f"{cfg['object_height_m']} m one for overtaking. Where the low object limits the view, its shorter "
+                   "distance is used for both"]
     if "note" in cfg.get("route", {}):
         limitations.insert(0, cfg["route"]["note"])
     if cfg["directions"] == "forward":
