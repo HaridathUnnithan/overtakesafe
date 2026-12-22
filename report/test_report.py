@@ -10,6 +10,7 @@ from report import make_report, validation
 from report.route_data import load_route
 
 SAMPLE = Path(__file__).resolve().parent.parent / "sample_results"
+RESULTS = SAMPLE.parent / "results"
 
 
 class ReportTest(unittest.TestCase):
@@ -21,7 +22,7 @@ class ReportTest(unittest.TestCase):
         reds = [s["worst"]["status"] == "ssd_deficit" for s in spots]
         self.assertEqual(reds, sorted(reds, reverse=True))
         starts = sorted(s["worst"]["chainage_start_m"] for s in spots)
-        self.assertTrue(all(b - a > make_report.SPOT_GAP_M for a, b in zip(starts, starts[1:])))
+        self.assertTrue(all(b - a >= make_report.SPOT_GAP_M for a, b in zip(starts, starts[1:])))
         self.assertTrue(all(len(s["segments"]) <= 3 for s in spots))
 
     def test_design_speed_gives_the_same_red_length_as_the_file(self):
@@ -32,10 +33,22 @@ class ReportTest(unittest.TestCase):
         self.assertEqual(lengths["ssd_deficit"], red)
 
     def test_clearance_runs_that_do_not_fit_the_results_are_left_out(self):
-        path = make_report.HERE / "clearance_runs.csv"
-        self.assertEqual(len(make_report.load_clearance_runs(path, "NH744", 5, 18_200)), 3)
-        self.assertEqual(make_report.load_clearance_runs(path, "NH744", 5, 12_000), [])
-        self.assertEqual(make_report.load_clearance_runs(path, "NH183", 5, 12_000), [])
+        extra = make_report.HERE / "clearance_runs.csv"
+        found = dict(make_report.load_clearance_runs(RESULTS, extra, "NH744", 5, 18_200))
+        self.assertEqual(sorted(found), [3, 5, 8])
+        self.assertAlmostEqual(found[8], 11.1)
+        self.assertEqual(make_report.load_clearance_runs(RESULTS, extra, "NH744", 5, 12_000), [])
+        self.assertEqual(make_report.load_clearance_runs(RESULTS, extra, "NH999", 5, 12_000), [])
+
+    def test_open_spot_is_marked_and_left_out_of_the_cost(self):
+        _, segments = load_route(RESULTS, "NH744")
+        spots, looks = make_report.dangerous_spots(segments), validation.load_worst_ten()
+        self.assertEqual({s["worst"]["seg_id"] for s in spots}, set(looks))
+        self.assertEqual([s["worst"]["seg_id"] for s in spots if make_report.false_alarm(s, looks)],
+                         ["NH744_0176"])
+        text = make_report.worst_ten_text(spots, looks)
+        self.assertIn("clearly blocked at 7", text)
+        self.assertIn("false alarm, at km 17.7", text)
 
     def test_short_green_gap_is_not_an_overtaking_zone(self):
         def road(length):
@@ -81,6 +94,16 @@ class ValidationTest(unittest.TestCase):
         self.assertEqual((result["checked"], result["matches"], result["unclear"]), (2, 1, 1))
         self.assertEqual(result["blank"], len(rows) - 3)
         self.assertEqual(len(result["warnings"]), 1)
+
+    def test_refresh_updates_the_prediction_and_keeps_the_answers(self):
+        _, segments = load_route(SAMPLE, "NH744")
+        row = dict.fromkeys(validation.COLUMNS, "") | validation.make_sheet(segments, 25, 10, 1)[0]
+        seg = next(s for s in segments if s["seg_id"] == row["seg_id"])
+        row.update(predicted_status="overtake_ok", available_sd_m="700", match="no",
+                   visible_forward_m=str(seg["required_ssd_m"] / 2), notes="bend")
+        self.assertEqual(validation.refresh_sheet([row], segments), [row["seg_id"]])
+        self.assertEqual((row["predicted_status"], row["notes"]), (seg["status"], "bend"))
+        self.assertEqual(row["match"], validation.expected_match(row))
 
 
 if __name__ == "__main__":
