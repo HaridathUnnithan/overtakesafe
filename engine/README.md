@@ -39,7 +39,8 @@ The steps also run one at a time: `python -m engine.fetch_data NH744`, then `pyt
   handles short bends, S-bends and the straight road before a bend. `curve_radius_m` is only reported.
 - **Range.** It looks up to 700 m ahead (`max_sight_m`), so a value of 700 means 700 or more.
 - **Ends of the route.** Points whose clear view runs past the end of the data are left out, not guessed.
-- **Direction.** It looks along the chainage only. Set `directions: both` to use the worse of the two directions.
+- **Direction.** Each point gets the worse of the two directions of travel, because a centre line serves both. Set
+  `directions: forward` to look along the chainage only.
 
 Not modelled: trees, buildings, night-time headlight range, and the driver sitting left of the centreline.
 
@@ -49,19 +50,19 @@ Not modelled: trees, buildings, night-time headlight range, and the driver sitti
 
 | Setting | Red | Amber | Green |
 |---|---|---|---|
-| **As configured** | 50% | 47% | 3% |
-| Clearance 3 m, not 5 | 77% | 21% | 2% |
-| Clearance 8 m, not 5 | 26% | 69% | 5% |
-| Both directions | 55% | 44% | 0.3% |
-| Smoothing 200 m, not 300 | 50% | 47% | 3% |
-| Object height 0.15 m for everything | 50% | 48% | 2% |
+| **As configured** | 55% | 44% | 0.3% |
+| Clearance 3 m, not 5 | 85% | 15% | 0% |
+| Clearance 8 m, not 5 | 33% | 66% | 2% |
+| Forward direction only | 50% | 47% | 3% |
+| Smoothing 200 m, not 300 | 55% | 44% | 0.3% |
+| Object height 0.15 m for everything | 55% | 45% | 0% |
 
-- **Bends decide almost everything.** Crests are the shorter limit in about 1% of segments.
+- **Bends decide almost everything.** Crests are the shorter limit in 1 of 329 segments.
 - **The clearance is the biggest uncertainty.** 5 m is assumed everywhere. Measuring it at a few bends, on site or from
   street photos, would improve the results more than anything else.
 - **Object height.** IRC uses 0.15 m for stopping and 1.2 m for overtaking, and the engine uses 1.2 m for both.
-  At 50 km/h no extra segment turns red with 0.15 m. At 60 km/h 3 of 330 do, and at 80 km/h 4 of 330. With 200 m smoothing,
-  3 do at 50 km/h.
+  With 0.15 m, no extra segment turns red at 50 km/h, 4 of 329 do at 60 km/h and 1 does at 80 km/h, where most are
+  already red.
 
 ## How classify.py works
 

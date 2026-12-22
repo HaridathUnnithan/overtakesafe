@@ -5,7 +5,7 @@ eye_height_m: 1.2
 object_height_m: 1.2       # For overtaking. IRC 66-1976 uses 0.15 m for stopping sight distance.
 lateral_clearance_m: 5
 max_sight_m: 700           # how far ahead to look. Must be longer than the largest OSD in irc_table.json
-directions: forward        # forward = along the chainage only, both = the worse of the two directions
+directions: both           # both = the worse of the two directions, forward = along the chainage only
 segment_length_m: 100
 
 # One block per road. start and end are [lat, lon] and snap to the nearest point on the road.
