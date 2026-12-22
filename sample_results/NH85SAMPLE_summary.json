@@ -1,0 +1,26 @@
+{
+  "route_id": "NH85SAMPLE",
+  "route_name": "NH 85 Adimali–Munnar (sample)",
+  "length_km": 14.7,
+  "pct_no_overtaking": 86.4,
+  "n_ssd_deficit_spots": 0,
+  "n_advisory_speed_spots": 0,
+  "assumptions": {
+    "eye_height_m": 1.2,
+    "object_height_m": 1.2,
+    "lateral_clearance_m": 5,
+    "design_speed_kmph": 50
+  },
+  "data_sources": [
+    "FAKE sample data from dashboard/make_sample_routes.py"
+  ],
+  "validation": {
+    "segments_checked": 0,
+    "matches": 0,
+    "notes": "Sample data, nothing to validate"
+  },
+  "limitations": [
+    "Invented geometry and values, not a real road assessment",
+    "The line does not follow the real highway"
+  ]
+}
