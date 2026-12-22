@@ -32,8 +32,13 @@ The steps also run one at a time: `python -m engine.fetch_data NH744`, then `pyt
 
 ## How sight.py works
 
-- **Crests (`vertical_sd_m`).** A straight line from the driver's eye (1.2 m) to the top of an object (1.2 m) must stay
-  above the road surface.
+- **Crests (`vertical_sd_m`).** A straight line from the driver's eye (1.2 m) to the top of an object must stay above the road
+  surface. IRC sets the object at 0.15 m for stopping and 1.2 m for overtaking, so both are worked out.
+- **One number from two.** The contract has one sight distance per segment, and the dashboard and phone page use it at
+  every speed. Where the 0.15 m object disappears within 180 m, the longest stopping distance in `irc_table.json`, the
+  engine writes that shorter distance. Elsewhere it writes the 1.2 m one. Red and the advisory speed are then right for
+  crests at every speed from 40 to 100 km/h. The cost is that some segments that should be green show as amber, never
+  the other way round. Showing both exactly would need a second field in the contract.
 - **Bends (`horizontal_sd_m`).** The straight line of sight may pass at most `lateral_clearance_m` (5 m) from the
   centreline. On a steady bend this equals the textbook `2 R acos(1 - m / R)`. Working from the road's shape also
   handles short bends, S-bends and the straight road before a bend. `curve_radius_m` is only reported.
@@ -44,25 +49,35 @@ The steps also run one at a time: `python -m engine.fetch_data NH744`, then `pyt
 
 Not modelled: trees, buildings, night-time headlight range, and the driver sitting left of the centreline.
 
+## Two clearances
+
+Every run also repeats the calculation with `compare_clearance_m` (8 m), because the real clear view differs from bend to
+bend. The 5 m run stays the main result, in `results/`. The dashboard does not pick up the 8 m files, because they are in a subfolder.
+
+- `results/clearance_8m/` has the same two files for 8 m. The route name in them says "comparison only".
+- `results/NH744_clearance.csv` lists every segment with both results and a `red_at_both` column.
+
 ## What the NH744 results show
 
 33 km at 50 km/h. Each row changes one setting.
 
 | Setting | Red | Amber | Green |
 |---|---|---|---|
-| **As configured** | 55% | 44% | 0.3% |
+| **As configured** | 55% | 45% | 0% |
 | Clearance 3 m, not 5 | 85% | 15% | 0% |
-| Clearance 8 m, not 5 | 33% | 66% | 2% |
+| Clearance 8 m, not 5 | 34% | 65% | 1% |
 | Forward direction only | 50% | 47% | 3% |
-| Smoothing 200 m, not 300 | 55% | 44% | 0.3% |
-| Object height 0.15 m for everything | 55% | 45% | 0% |
+| Smoothing 200 m, not 300 | 56% | 44% | 0.3% |
+| 1.2 m object for stopping too | 55% | 44% | 0.3% |
 
-- **Bends decide almost everything.** Crests are the shorter limit in 1 of 329 segments.
-- **The clearance is the biggest uncertainty.** 5 m is assumed everywhere. Measuring it at a few bends, on site or from
-  street photos, would improve the results more than anything else.
-- **Object height.** IRC uses 0.15 m for stopping and 1.2 m for overtaking, and the engine uses 1.2 m for both.
-  With 0.15 m, no extra segment turns red at 50 km/h, 4 of 329 do at 60 km/h and none do at 80 km/h, where 96%
-  are already red.
+- **Bends decide almost everything.** Crests are the shorter limit in 10 of 329 segments.
+- **The clearance is the biggest uncertainty.** 5 m is assumed everywhere, which is too strict where the ground beside the
+  road is open. Measuring it at more bends would improve the results more than anything else.
+- **111 of the 182 red segments stay red with 8 m.** They add up to 11.1 km in 33 stretches and are the firmest findings.
+  The other 71 are red only if the view is as narrow as 5 m, so check those on site first.
+- **Object height.** Compared with 1.2 m for everything, the 0.15 m stopping check turns 4 more segments red at 60 km/h and 2
+  more at 100 km/h, and none at 50 or 80 km/h. At 50 km/h it also turns the only green segment (at 9.6 km) amber. A
+  driver there can see an oncoming car 255 m away, enough for the 235 m needed, but a low object only 132 m away.
 
 ## How classify.py works
 
