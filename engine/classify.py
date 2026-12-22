@@ -163,7 +163,7 @@ def make_summary(route_id, route_name, features, cfg, table):
     banned = sum(n for n, p in zip(lengths, props) if p["status"] != "overtake_ok")
     limitations = ["30 m DEM misses small crests", "trees/buildings blocking view not modelled"]
     if not table["values_verified"]:
-        limitations.insert(0, "Required sight distances are placeholders, not yet verified against IRC")
+        limitations.insert(0, f"Required sight distances not yet verified (source: {table['source']})")
     return {
         "route_id": route_id,
         "route_name": route_name,

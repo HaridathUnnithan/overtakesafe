@@ -38,7 +38,7 @@ Check from the top and stop at the first match:
 
 - **Between table rows**, interpolate linearly. At 70 km/h, SSD is halfway between the 60 and 80 rows: 100 m.
 - **Advisory speed** is the highest speed whose SSD fits within `available_sd_m`.
-- **Read the table from the file**, do not copy the numbers. They are placeholders while `values_verified` is `false`.
+- **Read the table from the file**, do not copy the numbers. They are not confirmed while `values_verified` is `false`.
 
 ## `<route_id>_summary.json`
 

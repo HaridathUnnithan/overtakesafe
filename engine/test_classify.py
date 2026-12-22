@@ -102,7 +102,7 @@ class Routes(unittest.TestCase):
         self.assertEqual(ends(30), [30])
 
     def test_unverified_values_are_declared(self):
-        declared = lambda t: any("placeholders" in x for x in self.run_route(road(200), t)[1]["limitations"])
+        declared = lambda t: any("not yet verified" in x for x in self.run_route(road(200), t)[1]["limitations"])
         self.assertTrue(declared(TABLE))
         self.assertFalse(declared(TABLE | {"values_verified": True}))
 

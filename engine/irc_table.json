@@ -6,6 +6,6 @@
     {"speed_kmph": 80, "ssd_m": 120, "osd_m": 470},
     {"speed_kmph": 100, "ssd_m": 180, "osd_m": 640}
   ],
-  "source": "IRC (to be verified)",
+  "source": "IRC:66-1976, Tables 1 and 3; IRC:73-1980, Tables 11 and 13",
   "values_verified": false
 }
