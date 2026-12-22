@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OvertakeSafe Live</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="banner" data-state="idle">
+  <div class="top"><span id="route">OvertakeSafe Live</span><span id="badge" hidden></span></div>
+  <div class="main">
+    <p id="headline" role="status">Loading the route</p>
+    <p id="detail">If this does not change, open the page through a web server (see README.md).</p>
+  </div>
+  <div class="foot">
+    <span><b id="speed">–</b> km/h <small id="speedNote"></small></span>
+    <span id="place"></span>
+  </div>
+</header>
+
+<main>
+  <div id="map"></div>
+  <button id="recentre" hidden>Follow me</button>
+</main>
+
+<footer>
+  <div id="simPanel" hidden>
+    <label>Speed <output id="simSpeedOut">60 km/h</output>
+      <input id="simSpeed" type="range" min="20" max="100" step="5" value="60"></label>
+    <label>Position <output id="simPosOut"></output>
+      <input id="simPos" type="range" min="0" max="100" step="10" value="0"></label>
+    <div class="row">
+      <button id="simPlay">Pause</button>
+      <label class="rate">Replay <select id="simRate"><option value="1">1× real time</option><option value="3">3×</option><option value="10">10×</option></select></label>
+    </div>
+  </div>
+  <div class="row">
+    <button id="gps" class="primary" disabled>Use GPS</button>
+    <button id="sim" disabled>Simulate</button>
+    <button id="voice" aria-pressed="true">Voice on</button>
+  </div>
+  <p id="notes">Driver aid under test. It knows the road shape only, not traffic, trees or buildings. A passenger should hold the phone.</p>
+</footer>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
