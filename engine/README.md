@@ -1,6 +1,6 @@
 # Engine
 
-The sight-distance engine. Owner: Hari.
+The sight-distance engine. Owner: Hari. [ABOUT.md](ABOUT.md) says what Hari did and explains the engine in plain words.
 
 | File | State | Purpose |
 |---|---|---|
