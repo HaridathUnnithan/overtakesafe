@@ -27,6 +27,13 @@ routes:
     ref: 744                          # road number without "NH"
     start: [9.0184, 76.9285]          # east end of Punalur bridge, after the one-way streets in town
     end: [8.9774, 77.1512]            # Aryankavu village
+  NH183:
+    name: "NH 183 Mundakayam–Kumily"
+    design_speed_kmph: 50             # same choice as NH744
+    note: "A 50 km/h design speed for the whole stretch is our assumption. IRC supports it for the ghat sections"
+    ref: 183
+    start: [9.538, 76.886]            # Mundakayam town, before the climb
+    end: [9.6085, 77.1690]            # Kumily town, near the Tamil Nadu border
 
 # Terrain cleaning and geometry, used by profile.py
 point_spacing_m: 10
