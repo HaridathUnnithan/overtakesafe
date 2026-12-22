@@ -2,9 +2,10 @@
 import math
 import tempfile
 import unittest
+from pathlib import Path
 
 from engine.classify import required_distances
-from engine.run import analyse
+from engine.run import analyse, compare_clearance
 from engine.sight import add_sight, trim_unknown_ends
 from engine.test_classify import LINE_LIMITS, TABLE
 
@@ -105,6 +106,23 @@ class WholeEngine(unittest.TestCase):
         self.assertEqual(bend["status"], "ssd_deficit")
         self.assertLessEqual(bend["advisory_speed_kmph"], 35)
         self.assertIn("Chevrons", bend["recommendation"])
+
+    def test_clearance_comparison_keeps_the_segments_and_the_main_files(self):
+        # Two bends: the sharp one stays red with 8 m, the wide one does not.
+        points = road(lambda s: 1 / 30 if 1000 <= s < 1090 else 1 / 220 if 1700 <= s < 2100 else 0)
+        cfg = CFG | {"design_speed_kmph": 60, "lateral_clearance_m": 3, "compare_clearance_m": 8}
+        with tempfile.TemporaryDirectory() as folder:
+            segments, _ = analyse(points, "T1", "Test road", cfg, TABLE, folder)
+            before = {p.name: p.read_bytes() for p in Path(folder).iterdir()}
+            rows = compare_clearance(points, "T1", "Test road", cfg, TABLE, folder, segments)
+            self.assertEqual(before, {name: (Path(folder) / name).read_bytes() for name in before})
+            self.assertTrue((Path(folder) / "clearance_8m" / "T1_segments.geojson").exists())
+        self.assertEqual([r["seg_id"] for r in rows], [f["properties"]["seg_id"] for f in segments["features"]])
+        at = {r["chainage_start_m"]: r for r in rows}
+        self.assertEqual((at[1000]["status_3m"], at[1000]["red_at_both"]), ("ssd_deficit", "yes"))
+        self.assertEqual((at[1800]["status_3m"], at[1800]["red_at_both"]), ("ssd_deficit", "no"))
+        for r in rows:
+            self.assertGreaterEqual(r["available_sd_8m"], r["available_sd_3m"])
 
     def test_looking_too_short_a_distance_is_refused(self):
         with self.assertRaisesRegex(ValueError, "max_sight_m"):

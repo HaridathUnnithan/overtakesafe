@@ -4,7 +4,8 @@ design_speed_kmph: 80
 eye_height_m: 1.2
 object_height_m: 1.2            # for overtaking: the top of an oncoming car
 stopping_object_height_m: 0.15  # for stopping: something small lying on the road
-lateral_clearance_m: 5
+lateral_clearance_m: 5     # assumed clear view to the side of the centreline, the same everywhere. Used for the main results
+compare_clearance_m: 8     # run.py repeats the run with this value and writes it to its own subfolder
 max_sight_m: 700           # how far ahead to look. Must be longer than the largest OSD in irc_table.json
 directions: both           # both = the worse of the two directions, forward = along the chainage only
 segment_length_m: 100
