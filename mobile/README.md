@@ -74,7 +74,7 @@ These also check that every segment in `results/` and `sample_results/` gets the
 - One sight distance is stored per segment, so both directions of travel get the same answer.
 - The page needs internet to open. After that the banner works without signal, but map tiles may not load.
 - Simulated drives and a browser's fake GPS were tested. It has not been tested on a real road.
-- On NH 744 at 50 km/h only one 100 m stretch is green (km 9.57 to 9.67), so expect mostly amber and red.
+- On NH 744 nothing is green at 50 km/h or more. To see green, simulate at 40 km/h near km 13.3.
 
 ## Credits
 

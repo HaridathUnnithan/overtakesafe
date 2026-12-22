@@ -2,7 +2,7 @@ import * as R from "./rules.js";
 
 // Banner and voice text. Change the wording here only.
 const WORDING = {
-  green: { headline: "Safe to overtake", detail: "Road shape only. Check for oncoming traffic yourself." },
+  green: { headline: "Clear view ahead – check traffic", detail: "The road shape gives enough view at this speed. This page cannot see traffic." },
   amber: { headline: (dist) => `No overtaking for next ${dist}` },
   red: { headline: (cause, kmph) => `Blind ${cause} – slow to ${kmph} km/h` },
 };
