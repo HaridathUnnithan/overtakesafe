@@ -2,6 +2,7 @@
 import pandas as pd
 import streamlit as st
 
+from routes import check_started
 from ui import page_header
 
 ASSUMPTIONS = {
@@ -41,6 +42,8 @@ def show(route):
     checked, matches = validation.get("segments_checked") or 0, validation.get("matches") or 0
     if checked:
         st.write(f"{matches} of {checked} checked segments matched ({100 * matches / checked:.0f}%).")
+    elif check_started(route):
+        st.write("Measured check in progress, see the PDF report.")
     else:
         st.write("No segments on this route have been checked yet.")
     if validation.get("notes"):

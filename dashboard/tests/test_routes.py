@@ -110,6 +110,16 @@ class RouteTests(unittest.TestCase):
             (real / f"{name}_summary.json").touch()
         self.assertEqual(list(routes.find_routes()), ["NH744", "NH183", "NH85", "T"])
 
+    def test_check_started_needs_an_answer_for_this_route(self):
+        route = routes.load_route(write_route(self.dir))
+        old = routes.CHECK_SHEET
+        self.addCleanup(lambda: setattr(routes, "CHECK_SHEET", old))
+        routes.CHECK_SHEET = self.dir / "validation.csv"
+        self.assertFalse(routes.check_started(route))
+        for answers, expected in (("T_0,\nT2_0,yes\n", False), ("T_0,\nT_1,no\n", True)):
+            routes.CHECK_SHEET.write_text("seg_id,match\n" + answers, encoding="utf-8")
+            self.assertEqual(routes.check_started(route), expected)
+
     def test_committed_samples_match_the_contract(self):
         paths = sorted(routes.SAMPLE_DIR.glob("*_summary.json"))
         self.assertTrue(paths)
