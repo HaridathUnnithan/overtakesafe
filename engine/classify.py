@@ -157,11 +157,11 @@ def make_segment(route_id, index, points, speed, table):
     }
 
 
-def make_summary(route_id, route_name, features, cfg, table):
+def make_summary(route_id, route_name, features, cfg, table, extra_limitations=()):
     props = [f["properties"] for f in features]
     lengths = [p["chainage_end_m"] - p["chainage_start_m"] for p in props]
     banned = sum(n for n, p in zip(lengths, props) if p["status"] != "overtake_ok")
-    limitations = ["30 m DEM misses small crests", "trees/buildings blocking view not modelled"]
+    limitations = ["30 m DEM misses small crests", "trees/buildings blocking view not modelled", *extra_limitations]
     if not table["values_verified"]:
         limitations.insert(0, "Required sight distances are placeholders, not yet verified against IRC")
     return {
@@ -173,20 +173,21 @@ def make_summary(route_id, route_name, features, cfg, table):
         "n_advisory_speed_spots": count_spots([p["advisory_speed_kmph"] is not None for p in props]),
         "assumptions": {k: cfg[k] for k in
                         ("eye_height_m", "object_height_m", "lateral_clearance_m", "design_speed_kmph")},
-        "data_sources": ["OpenStreetMap (ODbL)", "Copernicus DEM GLO-30"],
+        "data_sources": ["OpenStreetMap (ODbL), via Overture Maps", "Copernicus DEM GLO-30"],
         "validation": {"segments_checked": 0, "matches": 0, "notes": "Not validated yet"},
         "limitations": limitations,
     }
 
 
-def classify_route(points, route_id, route_name, cfg, table=None, out_dir=ROOT / "results"):
+def classify_route(points, route_id, route_name, cfg, table=None, out_dir=ROOT / "results",
+                   extra_limitations=()):
     """Write <route_id>_segments.geojson and <route_id>_summary.json. Returns (segments, summary)."""
     table = table or load_table()
     check_points(points)
     features = [make_segment(route_id, i, part, cfg["design_speed_kmph"], table)
                 for i, part in enumerate(split_points(points, cfg["segment_length_m"]))]
     segments = {"type": "FeatureCollection", "features": features}
-    summary = make_summary(route_id, route_name, features, cfg, table)
+    summary = make_summary(route_id, route_name, features, cfg, table, extra_limitations)
     problems = check(segments, summary)
     if problems:
         raise ValueError("output breaks the contract, nothing written:\n" + "\n".join(problems))
