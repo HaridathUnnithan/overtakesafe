@@ -221,9 +221,9 @@ def add_basemap(ax):
         import contextily
         provider = contextily.providers.OpenStreetMap.Mapnik
         # OpenStreetMap refuses contextily's own name and sends "Access blocked" tiles instead
-        contextily.add_basemap(ax, crs="EPSG:4326", source=provider, attribution_size=5,
+        contextily.add_basemap(ax, crs="EPSG:4326", source=provider, attribution=False,
                                headers={"user-agent": TILE_USER_AGENT})
-        return "Base map: OpenStreetMap contributors (ODbL)"
+        return "Base map: © OpenStreetMap contributors (ODbL)"  # the legend covered it on the map
     except Exception as error:  # no internet, no contextily, tile server down
         print(f"Warning: no base map ({type(error).__name__}: {error}). Using a plain background.")
         return None
@@ -489,6 +489,8 @@ def segment_table(segments):
 
 def assumption_text(key, value):
     """Turn a key such as eye_height_m into 'Eye height: 1.2 m'."""
+    if key == "object_height_m":  # the stopping check uses a lower object, given in the limitations
+        return f"Object height for overtaking: {value} m"
     for ending, unit in (("_kmph", " km/h"), ("_m", " m"), ("_pct", "%")):
         if key.endswith(ending):
             key, value = key[:-len(ending)], f"{value}{unit}"
