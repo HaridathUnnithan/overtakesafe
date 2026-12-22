@@ -4,16 +4,19 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 from engine import classify as c
 
-# Fixed copy, so these tests keep passing when the verified values go into irc_table.json.
+# Fixed copy, so that these tests do not depend on irc_table.json.
 TABLE = {
     "rows": [{"speed_kmph": v, "ssd_m": s, "osd_m": o} for v, s, o in
-             ((40, 45, 165), (50, 60, 235), (60, 80, 300), (80, 120, 470), (100, 180, 640))],
+             ((40, 45, 165), (50, 60, 235), (60, 80, 300), (80, 130, 470), (100, 180, 640))],
     "source": "test", "values_verified": False,
 }
+LINE_LIMITS = [{"max_speed_kmph": v, "sight_m": s} for v, s in ((50, 75), (65, 120), (80, 170), (float("inf"), 240))]
 CFG = {"design_speed_kmph": 80, "segment_length_m": 100,
-       "eye_height_m": 1.2, "object_height_m": 1.2, "lateral_clearance_m": 5}
+       "eye_height_m": 1.2, "object_height_m": 1.2, "lateral_clearance_m": 5, "line_limits": LINE_LIMITS}
 
 
 def road(length, step=10, **changes):
@@ -30,21 +33,21 @@ def road(length, step=10, **changes):
 class Rules(unittest.TestCase):
     def test_table_rows_and_interpolation(self):
         self.assertEqual(c.required_distances(TABLE, 40), (45, 165))
-        self.assertEqual(c.required_distances(TABLE, 80), (120, 470))
+        self.assertEqual(c.required_distances(TABLE, 80), (130, 470))
         self.assertEqual(c.required_distances(TABLE, 100), (180, 640))
-        self.assertEqual(c.required_distances(TABLE, 70), (100, 385))
+        self.assertEqual(c.required_distances(TABLE, 70), (105, 385))
         self.assertEqual(c.required_distances(TABLE, 45), (52.5, 200))
         for speed in (39, 101):
             with self.assertRaises(ValueError):
                 c.required_distances(TABLE, speed)
 
     def test_status_boundaries(self):
-        for available, expected in ((119, "ssd_deficit"), (120, "no_overtaking"),
+        for available, expected in ((129, "ssd_deficit"), (130, "no_overtaking"),
                                     (469, "no_overtaking"), (470, "overtake_ok")):
-            self.assertEqual(c.status_for(available, 120, 470), expected)
+            self.assertEqual(c.status_for(available, 130, 470), expected)
 
     def test_advisory_speed(self):
-        for available, expected in ((500, 100), (180, 100), (179, 95), (120, 80), (119, 75), (80, 60),
+        for available, expected in ((500, 100), (180, 100), (179, 95), (130, 80), (129, 75), (80, 60),
                                     (79, 55), (45, 40), (44, 35), (30, 25), (0, 5)):
             self.assertEqual(c.advisory_speed(TABLE, available), expected, available)
 
@@ -90,6 +93,20 @@ class Routes(unittest.TestCase):
         self.assertEqual([p["status"] for p in props], ["overtake_ok", "ssd_deficit", "overtake_ok"])
         self.assertNotIn("Chevrons", props[1]["recommendation"])
 
+    def test_line_is_advised_only_below_its_own_limit(self):
+        for speed, limit in ((50, 75), (51, 120), (65, 120), (66, 170), (80, 170), (81, 240)):
+            self.assertEqual(c.line_limit(CFG, speed), limit)
+        sign_only, both = (self.run_route(road(100, horizontal_sd_m=lambda s: sd))[0][0] for sd in (170, 169))
+        self.assertEqual({p["status"] for p in (sign_only, both)}, {"no_overtaking"})
+        self.assertEqual(sign_only["recommendation"], "No Overtaking sign")
+        self.assertEqual(both["recommendation"], "Continuous no-overtaking centre line + No Overtaking sign")
+
+    def test_every_red_segment_gets_the_line(self):
+        # In both shipped files, so that a change to either one is caught.
+        cfg = yaml.safe_load((c.ROOT / "engine" / "config.yaml").read_text(encoding="utf-8"))
+        for speed in range(40, 101):
+            self.assertLessEqual(c.required_distances(c.load_table(), speed)[0], c.line_limit(cfg, speed), speed)
+
     def test_design_speed_changes_the_result(self):
         points = road(300, vertical_sd_m=lambda s: 350)
         self.assertEqual(self.run_route(points)[0][0]["status"], "no_overtaking")
@@ -102,7 +119,7 @@ class Routes(unittest.TestCase):
         self.assertEqual(ends(30), [30])
 
     def test_unverified_values_are_declared(self):
-        declared = lambda t: any("placeholders" in x for x in self.run_route(road(200), t)[1]["limitations"])
+        declared = lambda t: any("not yet verified" in x for x in self.run_route(road(200), t)[1]["limitations"])
         self.assertTrue(declared(TABLE))
         self.assertFalse(declared(TABLE | {"values_verified": True}))
 
