@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-from engine.classify import advisory_speed, load_table, required_distances, tidy
+from engine.classify import advisory_speed, line_limit, load_table, recommend, required_distances, status_for, tidy
 from engine.validate_contract import count_spots
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,17 +74,9 @@ def main():
         coords, lon, lat, heading = segment_line(lon, lat, heading, radius, turn)
         horizontal = horizontal_sd(radius)
         available = min(vertical, horizontal)
-        advisory = None
-        if available >= osd:
-            status, advice = "overtake_ok", "No action needed"
-        else:
-            status, advice = "no_overtaking", "Double yellow centre line + No Overtaking sign"
-        if available < ssd:
-            status = "ssd_deficit"
-            advisory = advisory_speed(TABLE, available)
-            advice += f" + Advisory speed sign ({advisory} km/h)"
-            if horizontal <= vertical:
-                advice += " + Chevrons"
+        status = status_for(available, ssd, osd)
+        advisory = advisory_speed(TABLE, available) if status == "ssd_deficit" else None
+        advice = recommend(status, available, line_limit(CFG, speed), advisory, horizontal <= vertical)
         index = FIRST_INDEX + i
         features.append({
             "type": "Feature",
