@@ -1,0 +1,32 @@
+{
+  "route_id": "NH744",
+  "route_name": "NH 744 Punalur–Aryankavu",
+  "length_km": 32.97,
+  "pct_no_overtaking": 96.7,
+  "n_ssd_deficit_spots": 42,
+  "n_advisory_speed_spots": 42,
+  "assumptions": {
+    "eye_height_m": 1.2,
+    "object_height_m": 1.2,
+    "lateral_clearance_m": 5,
+    "design_speed_kmph": 50
+  },
+  "data_sources": [
+    "OpenStreetMap (ODbL), via Overture Maps",
+    "Copernicus DEM GLO-30"
+  ],
+  "validation": {
+    "segments_checked": 0,
+    "matches": 0,
+    "notes": "Not validated yet"
+  },
+  "limitations": [
+    "Required sight distances are placeholders, not yet verified against IRC",
+    "30 m DEM misses small crests",
+    "trees/buildings blocking view not modelled",
+    "Bends assume a clear view up to 5 m from the centreline everywhere, not measured on site",
+    "Crests use an object height of 1.2 m, for stopping as well as overtaking",
+    "Checked in one direction of travel only, from the start of the route to its end",
+    "250 m at the ends of the route left out: the view there goes past the end of the data"
+  ]
+}
