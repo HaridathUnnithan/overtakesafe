@@ -1,6 +1,7 @@
 """Make the Street View validation sheet, then score it once it is filled in.
 
     python -m report.validation make  --route NH744 --data results
+    python -m report.validation refresh --route NH744 --data results
     python -m report.validation score
 """
 import argparse
@@ -12,13 +13,16 @@ from pathlib import Path
 from report.route_data import ContractError, load_route, midpoint, street_view_url
 
 SHEET = Path(__file__).resolve().parent / "validation.csv"
+WORST_TEN = Path(__file__).resolve().parent / "worst_ten_check.csv"
+PREDICTION = ["predicted_status", "available_sd_m", "required_ssd_m", "required_osd_m"]
 COLUMNS = [
     "seg_id", "chainage_km", "lat", "lon", "predicted_status",
     "available_sd_m", "required_ssd_m", "required_osd_m",
     "street_view_forward", "street_view_backward",
     # everything below is filled in by the person checking
     "source", "imagery_date", "visible_forward_m", "visible_backward_m",
-    "curve_or_crest_visible", "double_yellow_line", "warning_sign", "match", "notes",
+    "curve_or_crest_visible", "continuous_centre_line", "warning_sign", "match", "notes",
+    "assigned_to", "checked_by",
 ]
 TOLERANCE = 0.15  # distances measured from imagery are rough
 
@@ -76,6 +80,33 @@ def write_sheet(rows, path):
         writer.writerows(rows)
 
 
+def read_sheet(path):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        return list(csv.DictReader(f))
+
+
+def refresh_sheet(rows, segments):
+    """Put the current predictions next to the answers. Returns the seg_ids that changed.
+
+    The answers describe the road, so they stay. Only a match that no longer fits is worked out again.
+    """
+    now, changed = {s["seg_id"]: s for s in segments}, []
+    for row in rows:
+        seg = now[row["seg_id"]]
+        new = dict(zip(PREDICTION, (seg["status"], *(str(seg[k]) for k in PREDICTION[1:]))))
+        if any(row[k] != new[k] for k in PREDICTION):
+            changed.append(row["seg_id"])
+            row.update(new)
+            if row["match"].strip().lower() in ("yes", "no"):
+                row["match"] = expected_match(row) or row["match"]
+    return changed
+
+
+def load_worst_ten(path=WORST_TEN):
+    """Quick look at the worst spots by eye, {seg_id: row}. Kept apart from the match %."""
+    return {r["seg_id"]: r for r in read_sheet(path)}
+
+
 def expected_match(row):
     """Apply the README rule to the measured distances. None if not measured."""
     seen = [float(row[c]) for c in ("visible_forward_m", "visible_backward_m") if row[c].strip()]
@@ -91,10 +122,9 @@ def expected_match(row):
 
 def score_sheet(path=SHEET):
     """Return counts for the report. Rows with match 'unclear' or blank are not counted."""
-    with open(path, newline="", encoding="utf-8-sig") as f:
-        rows = list(csv.DictReader(f))
+    rows = read_sheet(path)
     result = {"rows": len(rows), "blank": 0, "unclear": 0, "checked": 0, "matches": 0,
-              "by_status": {}, "warnings": [], "seg_ids": [r["seg_id"] for r in rows]}
+              "by_status": {}, "by_checker": {}, "warnings": [], "seg_ids": [r["seg_id"] for r in rows]}
     for row in rows:
         match = row["match"].strip().lower()
         if match in ("", "unclear"):
@@ -107,6 +137,8 @@ def score_sheet(path=SHEET):
         tally = result["by_status"].setdefault(row["predicted_status"], [0, 0])
         tally[0] += match == "yes"
         tally[1] += 1
+        checker = row.get("checked_by") or "not named"
+        result["by_checker"][checker] = result["by_checker"].get(checker, 0) + 1
         expected = expected_match(row)
         if expected and expected != match:
             result["warnings"].append(
@@ -125,11 +157,20 @@ def main():
     make.add_argument("--ok", type=int, default=10)
     make.add_argument("--seed", type=int, default=1)
     make.add_argument("--force", action="store_true", help="replace a sheet that has answers in it")
+    refresh = sub.add_parser("refresh", help="update the predictions, keep the answers")
+    refresh.add_argument("--route", required=True)
+    refresh.add_argument("--data", type=Path, default=Path("results"))
     score = sub.add_parser("score", help="count matches in the filled sheet")
-    for p in (make, score):
+    for p in (make, refresh, score):
         p.add_argument("--sheet", type=Path, default=SHEET)
     args = parser.parse_args()
 
+    if args.command == "refresh":
+        rows = read_sheet(args.sheet)
+        changed = refresh_sheet(rows, load_route(args.data, args.route)[1])
+        write_sheet(rows, args.sheet)
+        print(f"{len(changed)} prediction(s) changed: {', '.join(changed) or 'none'}")
+        return
     if args.command == "make":
         if args.sheet.exists() and not args.force:
             old = score_sheet(args.sheet)
