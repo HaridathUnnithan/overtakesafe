@@ -69,6 +69,15 @@ test("no-overtaking distance spans amber and red, both ways", () => {
   assert.equal(R.noOvertakingFor(T, flat([800, 200]), 1, 150, 80, 1).toRouteEnd, true);
 });
 
+test("next red: found through amber, both ways, but not beyond a green", () => {
+  const s = flat([90, 200, 200, 90, 800, 90]);
+  assert.deepEqual([R.nextRed(T, s, 1, 130, 80, 1)].map((r) => [r.metres, r.segment.seg_id])[0], [170, "T_3"]);
+  assert.equal(R.nextRed(T, s, 1, 130, 80, -1).metres, 30);
+  assert.equal(R.nextRed(T, s, 1, 130, 80, 0).metres, 30);
+  assert.equal(R.nextRed(T, s, 3, 350, 80, 1), null);
+  assert.equal(R.nextRed(T, flat([200, 200]), 0, 50, 80, 1), null);
+});
+
 test("on a hairpin, stays on the leg the vehicle is on", () => {
   const leg = (id, start, lat, west) => ({
     geometry: { coordinates: west ? [[77.001, lat], [77, lat]] : [[77, lat], [77.001, lat]] },

@@ -10,7 +10,7 @@ The sight-distance engine. Owner: Hari.
 | `make_sample.py` | ready | Regenerates the fake files in `sample_results/` |
 | `fetch_data.py` | ready | Downloads the road line and terrain tiles |
 | `profile.py` | ready | Builds the 10 m profile: height, grade, curve radius |
-| `routes/` | NH744 | Saved road lines, so everyone runs on the same road |
+| `routes/` | NH744, NH183 | Saved road lines, so everyone runs on the same road |
 | `test_profile.py` | ready | Tests for both, on made-up roads. Needs no downloads |
 | `classify.py` | ready | Status, advisory speed and advice per segment. Writes the contract files |
 | `test_classify.py` | ready | Tests for the rules and the written files, on made-up roads |
@@ -20,7 +20,7 @@ The sight-distance engine. Owner: Hari.
 
 ```
 pip install -r engine/requirements.txt
-python -m engine.run NH744                          # all steps, writes results/
+python -m engine.run NH744                          # all steps, writes results/. Same for NH183
 python -m engine.validate_contract results NH744
 python -m unittest engine.test_classify engine.test_profile engine.test_sight
 ```
@@ -78,6 +78,22 @@ bend. The 5 m run stays the main result, in `results/`. The dashboard does not p
 - **Object height.** Compared with 1.2 m for everything, the 0.15 m stopping check turns 4 more segments red at 60 km/h and 2
   more at 100 km/h, and none at 50 or 80 km/h. At 50 km/h it also turns the only green segment (at 9.6 km) amber. A
   driver there can see an oncoming car 255 m away, enough for the 235 m needed, but a low object only 132 m away.
+
+## What the NH183 results show
+
+Mundakayam to Kumily, 55.6 km at 50 km/h, with the same settings as NH744. Adding it took one block in `config.yaml` and
+no code changes.
+
+| Setting | Red | Amber | Green |
+|---|---|---|---|
+| **As configured** | 74% | 26% | 0% |
+| Clearance 8 m, not 5 | 49% | 51% | 0% |
+
+- **275 of the 413 red segments stay red with 8 m**, 27.5 km in 59 stretches. The other 138 need a site check first.
+- **It is more winding than NH744.** 29% of points are under 100 m radius, against 21%. The tightest bend measures 16 m.
+- **Bends decide almost everything here too.** Crests are the shorter limit in 3 of 556 segments.
+- **Heights are less certain.** 117 of 556 segments have low confidence, because the raw and cleaned terrain differ more.
+- **Not validated.** No spot on this road has been compared with Street View or a site visit yet.
 
 ## How classify.py works
 
