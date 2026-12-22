@@ -522,7 +522,15 @@ def validation_text(summary, sheet):
         text += (" Distances were estimated from the images and can be off by about a quarter. Amber "
                  "covers a wide range of distances, so an amber match is weak evidence.")
         if any("AI" in name for name in sheet["by_checker"]):
-            text += " The AI checker had seen the predictions, so a person should repeat some of these."
+            text += " An AI did these checks, not a person, so a person should repeat some of them."
+        blind = len(sheet["blind_km"])
+        if blind:
+            text += (f" {blind} of the {sheet['rows']} were checked blind, without seeing the prediction: "
+                     f"{sheet['blind'][0]} of the {sheet['blind'][1]} that could be judged matched. They are "
+                     f"at km {', '.join(f'{km:.1f}' for km in sheet['blind_km'])}.")
+        if sheet["rows"] - sheet["blank"] > blind:
+            text += (f" For the other {sheet['rows'] - sheet['blank'] - blind}, the checker had already "
+                     "seen the prediction, which can bias the reading.")
     return text
 
 

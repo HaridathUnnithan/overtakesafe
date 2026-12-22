@@ -22,7 +22,7 @@ COLUMNS = [
     # everything below is filled in by the person checking
     "source", "imagery_date", "visible_forward_m", "visible_backward_m",
     "curve_or_crest_visible", "continuous_centre_line", "warning_sign", "match", "notes",
-    "assigned_to", "checked_by",
+    "checked_by", "saw_prediction",
 ]
 TOLERANCE = 0.15  # distances measured from imagery are rough
 
@@ -124,9 +124,12 @@ def score_sheet(path=SHEET):
     """Return counts for the report. Rows with match 'unclear' or blank are not counted."""
     rows = read_sheet(path)
     result = {"rows": len(rows), "blank": 0, "unclear": 0, "checked": 0, "matches": 0,
-              "by_status": {}, "by_checker": {}, "warnings": [], "seg_ids": [r["seg_id"] for r in rows]}
+              "by_status": {}, "by_checker": {}, "blind": [0, 0], "blind_km": [], "warnings": [], "seg_ids": [r["seg_id"] for r in rows]}
     for row in rows:
         match = row["match"].strip().lower()
+        blind = match != "" and row.get("saw_prediction") == "no"
+        if blind:
+            result["blind_km"].append(float(row["chainage_km"]))
         if match in ("", "unclear"):
             result["unclear" if match else "blank"] += 1
             continue
@@ -137,6 +140,9 @@ def score_sheet(path=SHEET):
         tally = result["by_status"].setdefault(row["predicted_status"], [0, 0])
         tally[0] += match == "yes"
         tally[1] += 1
+        if blind:
+            result["blind"][0] += match == "yes"
+            result["blind"][1] += 1
         checker = row.get("checked_by") or "not named"
         result["by_checker"][checker] = result["by_checker"].get(checker, 0) + 1
         expected = expected_match(row)
@@ -190,6 +196,8 @@ def main():
               f"= {100 * result['matches'] / result['checked']:.0f}%")
     for status, (yes, total) in result["by_status"].items():
         print(f"  {status}: {yes}/{total}")
+    if result["blind_km"]:
+        print("  checked without seeing the prediction: {}/{}".format(*result["blind"]))
     for warning in result["warnings"]:
         print("CHECK", warning)
 

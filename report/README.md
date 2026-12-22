@@ -6,7 +6,7 @@ PDF audit report and Street View validation. Owner: Lakshmi Nandana.
 |---|---|
 | `make_report.py` | Turns one route's results into a PDF for PWD/NHAI |
 | `validation.py` | Makes the checking sheet, then works out the match % |
-| `validation.csv` | The 35 chosen NH744 segments. `assigned_to` says whose half each one is in, `checked_by` who did it |
+| `validation.csv` | The 35 chosen NH744 segments. `checked_by` says who did each one, `saw_prediction` whether they already knew our answer |
 | `worst_ten_check.csv` | The team's quick look at the ten worst NH744 spots, by eye. Not part of the match % |
 | `unit_costs.csv` | Rates behind the rough costs. Edit these when you have PWD rates |
 | `clearance_runs.csv` | Red length from an extra engine run with 3 m of clear view. The 8 m figure comes from `results/<route>_clearance.csv`. Either is left out of the PDF if it no longer fits the results |
@@ -70,7 +70,8 @@ Allow about 3 minutes per segment. Use a laptop.
    landmark. Write the metres in `visible_forward_m`.
 7. **Open `street_view_backward`** and repeat for `visible_backward_m`.
 8. **Fill in what you saw**, `yes` or `no`: `curve_or_crest_visible`, `continuous_centre_line`,
-   `warning_sign`. Write your name in `checked_by`.
+   `warning_sign`. Write your name in `checked_by`,
+   and `yes` or `no` in `saw_prediction`.
 9. **Fill in `match`** using the smaller of your two distances:
 
    | Prediction | Write `yes` if the smaller distance is |
