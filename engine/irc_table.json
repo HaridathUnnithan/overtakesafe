@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {"speed_kmph": 40, "ssd_m": 45, "osd_m": 165},
+    {"speed_kmph": 50, "ssd_m": 60, "osd_m": 235},
+    {"speed_kmph": 60, "ssd_m": 80, "osd_m": 300},
+    {"speed_kmph": 80, "ssd_m": 120, "osd_m": 470},
+    {"speed_kmph": 100, "ssd_m": 180, "osd_m": 640}
+  ],
+  "source": "IRC (to be verified)",
+  "values_verified": false
+}

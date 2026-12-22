@@ -1169,8 +1169,8 @@
         "curve_radius_m": 120,
         "grade_pct": -5.0,
         "status": "ssd_deficit",
-        "advisory_speed_kmph": 50,
-        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (50 km/h) + Chevrons",
+        "advisory_speed_kmph": 55,
+        "recommendation": "Double yellow centre line + No Overtaking sign + Advisory speed sign (55 km/h) + Chevrons",
         "confidence": "medium"
       }
     },

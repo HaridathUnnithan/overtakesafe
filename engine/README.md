@@ -4,7 +4,8 @@ The sight-distance engine. Owner: Hari.
 
 | File | State | Purpose |
 |---|---|---|
-| `config.yaml` | ready, IRC values unverified | Speeds, heights, clearance, IRC tables |
+| `config.yaml` | ready | Design speed, heights, clearance |
+| `irc_table.json` | ready, values unverified | Required SSD and OSD by speed. The only place these values live |
 | `validate_contract.py` | ready | Checks a pair of output files against the contract |
 | `make_sample.py` | ready | Regenerates the fake files in `sample_results/` |
 | `fetch_data.py`, `profile.py` | planned | Download road and terrain, build the 10 m profile |
