@@ -8,15 +8,15 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header id="banner" data-state="idle">
-  <div class="top"><span id="route">OvertakeSafe Live</span><span id="badge" hidden></span></div>
-  <div class="main">
+<header>
+  <div class="top">
+    <b>OvertakeSafe</b>
+    <nav id="roads" aria-label="Road"></nav>
+  </div>
+  <div id="banner" data-state="idle">
+    <div class="line"><span id="route">Live phone mode</span><span id="badge" hidden></span></div>
     <p id="headline" role="status">Loading the route</p>
     <p id="detail">If this does not change, open the page through a web server (see README.md).</p>
-  </div>
-  <div class="foot">
-    <span><b id="speed">–</b> km/h <small id="speedNote"></small></span>
-    <span id="place"></span>
   </div>
 </header>
 
@@ -26,6 +26,11 @@
 </main>
 
 <footer>
+  <div id="panel">
+    <div><span>Speed</span><b><i id="speed">–</i> km/h</b><small id="speedNote"></small></div>
+    <div><span>You can see</span><b id="view">–</b></div>
+    <div><span>Position</span><b id="place">–</b></div>
+  </div>
   <div id="simPanel" hidden>
     <label>Speed <output id="simSpeedOut">60 km/h</output>
       <input id="simSpeed" type="range" min="20" max="100" step="5" value="60"></label>
@@ -41,7 +46,7 @@
     <button id="sim" disabled>Simulate</button>
     <button id="voice" aria-pressed="true">Voice on</button>
   </div>
-  <p id="notes">Driver aid under test. It knows the road shape only, not traffic, trees or buildings. A passenger should hold the phone.</p>
+  <p id="notes"><b>Prototype, not for real driving.</b> It knows the road shape only, not traffic, trees or buildings. A passenger should hold the phone.</p>
 </footer>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script type="module" src="app.js"></script>

@@ -60,8 +60,9 @@ def show(route):
     focus = st.session_state.get("map_focus")
     if focus not in set(route.segments["seg_id"]):
         focus = None
-    if focus and st.button("Show the whole road", icon=":material/zoom_out_map:"):
-        focus = st.session_state["map_focus"] = None
+    if focus:
+        st.button("Show the whole road", icon=":material/zoom_out_map:",
+                  on_click=st.session_state.pop, args=("map_focus", None))
     clicked = st_folium(build_map(route, focus), feature_group_to_add=segment_layer(route, shown, speed),
                         height=620, use_container_width=True,
                         returned_objects=["last_active_drawing"], key=f"map-{route.id}-{focus}")
