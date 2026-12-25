@@ -41,7 +41,9 @@ def show(route):
     speed, design = speed_slider(route, table)
     engine_status = route.segments["status"]
     route = at_speed(route, speed, table)
-    st.subheader(headline(route, speed))
+    title, detail = headline(route, speed)
+    st.subheader(title)
+    st.markdown(detail)
     table_notes(table)
     if speed == design and (differ := int((engine_status != route.segments["status"]).sum())):
         st.warning(f"{differ} segments have a different status in the engine's file than the shared rule gives at "
@@ -55,12 +57,17 @@ def show(route):
     if not shown:
         st.info("Pick at least one status to see it on the map.")
     # The segments go in a separate layer, so a new speed recolours them without resetting the zoom.
-    clicked = st_folium(build_map(route), feature_group_to_add=segment_layer(route, shown, speed),
+    focus = st.session_state.get("map_focus")
+    if focus not in set(route.segments["seg_id"]):
+        focus = None
+    if focus and st.button("Show the whole road", icon=":material/zoom_out_map:"):
+        focus = st.session_state["map_focus"] = None
+    clicked = st_folium(build_map(route, focus), feature_group_to_add=segment_layer(route, shown, speed),
                         height=620, use_container_width=True,
-                        returned_objects=["last_active_drawing"], key=f"map-{route.id}")
+                        returned_objects=["last_active_drawing"], key=f"map-{route.id}-{focus}")
     st.caption("Click a segment for its numbers. Its road profile appears below the map. "
                "Map data © OpenStreetMap contributors (ODbL). Terrain map style © OpenTopoMap (CC-BY-SA).")
-    seg_id = ((clicked.get("last_active_drawing") or {}).get("properties") or {}).get("seg_id")
+    seg_id = ((clicked.get("last_active_drawing") or {}).get("properties") or {}).get("seg_id") or focus
     if seg_id in set(route.segments["seg_id"]):
         show_segment(route, seg_id, speed)
 
@@ -76,13 +83,14 @@ def speed_slider(route, table):
 
 
 def headline(route, speed):
-    # Red length is shown too: at higher speeds red spots grow and merge, so their count can fall.
+    """Leads with the red length: at higher speeds red spots grow and merge, so their count can fall."""
     totals = status_breakdown(route)
     red = int((status_runs(route)["status"] == "ssd_deficit").sum())
-    spots = f"{red} red spot{'' if red == 1 else 's'}"
-    if red:
-        spots += f" ({totals.at['ssd_deficit', 'km']:.1f} km)"
-    return f"At {speed} km/h: {100 - totals.at['overtake_ok', 'pct']:.1f}% unsafe to overtake, {spots}"
+    title = f"At {speed} km/h, {totals.at['ssd_deficit', 'km']:.1f} km of {totals['km'].sum():.1f} km is red"
+    where = f", in {red} spot{'' if red == 1 else 's'}" if red else ""
+    return title, (f"On red road a driver cannot see far enough to stop{where}. "
+                   f"There is too little view to overtake on {100 - totals.at['overtake_ok', 'pct']:.1f}% of the road "
+                   "(amber and red together).")
 
 
 def table_notes(table):
@@ -94,12 +102,12 @@ def table_notes(table):
         st.caption(f"Sight distances: {table.source}.")
 
 
-def build_map(route):
+def build_map(route, focus=None):
     points = [point for line in route.segments["coordinates"] for point in line]
     lons, lats = [p[0] for p in points], [p[1] for p in points]
     bounds = [[min(lats), min(lons)], [max(lats), max(lons)]]
 
-    m = folium.Map(tiles=None, control_scale=True, zoom_control=True)
+    m = folium.Map(tiles=None, control_scale=True, zoom_control=True, zoom_snap=0.5)
     # Neither base map needs an API key. Slightly faded so the status colours stand out.
     folium.TileLayer("OpenStreetMap", name="Street map", opacity=0.65).add_to(m)
     folium.TileLayer("OpenTopoMap", name="Terrain map", opacity=0.65, show=False).add_to(m)
@@ -109,8 +117,14 @@ def build_map(route):
                     interactive=False).add_to(m)
     for point, label, side in ((points[0], "Start", "left"), (points[-1], "End", "right")):
         folium.CircleMarker(
-            [point[1], point[0]], radius=6, color="#191919", weight=2, fill=True, fill_color="#ffffff",
+            [point[1], point[0]], radius=6, color="#142b45", weight=2, fill=True, fill_color="#ffffff",
             fill_opacity=1, tooltip=folium.Tooltip(label, permanent=True, direction=side)).add_to(m)
+    if focus:
+        seg = route.segments[route.segments["seg_id"] == focus].iloc[0]
+        bounds = [[min(p[1] for p in seg.coordinates) - 0.004, min(p[0] for p in seg.coordinates) - 0.004],
+                  [max(p[1] for p in seg.coordinates) + 0.004, max(p[0] for p in seg.coordinates) + 0.004]]
+        folium.PolyLine([[p[1], p[0]] for p in seg.coordinates], color="#142b45", weight=20, opacity=0.9,
+                        interactive=False).add_to(m)
     folium.LayerControl(collapsed=True).add_to(m)
     KeepPageStill().add_to(m)
     m.fit_bounds(bounds, padding=(20, 20))
@@ -159,7 +173,7 @@ def popup_html(seg, speed):
     body = "".join(f'<tr><td style="color:#666;padding:2px 14px 2px 0">{label}</td>'
                    f'<td style="text-align:right;white-space:nowrap">{value}</td></tr>' for label, value in rows)
     return (
-        '<div style="font:13px/1.4 sans-serif;color:#191919;width:290px">'
+        '<div style="font:13px/1.4 sans-serif;color:#142b45;width:290px">'
         f'<div style="border-left:6px solid {s["color"]};padding-left:8px;margin-bottom:8px">'
         f'<b style="font-size:15px">{s["icon"]} {s["label"]}</b><br>'
         f'<span style="color:#666">Km {chainage(seg.chainage_start_m)} to {chainage(seg.chainage_end_m)}'

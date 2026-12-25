@@ -1,43 +1,91 @@
-"""Overview: headline numbers, status breakdown, and where the problems sit."""
+"""Overview: the road on a map, how much of it is red, the worst spots and what would help."""
 import plotly.graph_objects as go
 import streamlit as st
+from streamlit_folium import st_folium
 
-from routes import STATUS, pct_meaning, status_breakdown, status_runs
-from ui import chainage, page_header
+from routes import STATUS, false_alarms, fix_lengths, status_breakdown, status_runs, worst_spots
+from ui import chainage, full_limits, go_to, page_header, show_on_map, swatch
+from views.route_map import build_map, segment_layer
 
-INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
+INK, MUTED, GRID = "#142b45", "#64748b", "#e2e8f0"
 NO_TOOLBAR = {"displayModeBar": False}
 
 
 def show(route):
     page_header(route, "Where is overtaking unsafe?")
-    st.markdown("OvertakeSafe works out how far a driver can see along the road and compares it with the distance "
-                "the Indian Roads Congress (IRC) says is needed to stop and to overtake.")
-    headline_cards(route)
-    if not route.is_sample and status_breakdown(route).at["overtake_ok", "km"] == 0:
-        st.caption("Why nothing is green: on hill roads the full view needed to overtake is rarely possible "
-                   "(IRC:52-2019). The red stretches are the ones to look at first.")
-    st.subheader("How much of the route is in each status")
-    st.plotly_chart(breakdown_chart(route), config=NO_TOOLBAR)
-    st.subheader("Where along the route")
-    st.plotly_chart(strip_chart(route), config=NO_TOOLBAR)
-    with st.expander("Show these numbers as a table"):
+    st.markdown("OvertakeSafe finds stretches of road where a driver cannot see far enough to stop or to overtake.")
+    road, summary = st.columns([2, 1])
+    with road:
+        design = int(route.segments["design_speed_kmph"].mode().iloc[0])
+        st_folium(build_map(route), feature_group_to_add=segment_layer(route, list(STATUS), design), height=430,
+                  use_container_width=True, returned_objects=[], key=f"overview-map-{route.id}")
+        st.markdown(" &emsp; ".join(swatch(s) for s in STATUS), unsafe_allow_html=True)
+    with summary:
+        summary_cards(route, design)
+    share(route)
+    top_spots(route)
+    fixes(route)
+    with st.expander("See where each colour sits along the road, and the numbers as a table"):
+        st.plotly_chart(strip_chart(route), config=NO_TOOLBAR)
         tables(route)
+    full_limits(route)
 
 
-def headline_cards(route):
-    s = route.summary
-    cards = st.container(horizontal=True)       # wraps to two rows when the window is narrow
-    cards.metric("Length", f"{s['length_km']:.1f} km", border=True)
-    meaning = pct_meaning(route)
-    cards.metric(
-        "No-overtaking share", f"{s['pct_no_overtaking']:.1f}%", border=True,
-        help="Share of the route where the visible distance is shorter than the overtaking sight distance."
-             + (f" Counts {meaning}." if meaning else ""))
-    cards.metric("Cannot-stop-in-time spots", s["n_ssd_deficit_spots"], border=True,
-               help="Places where a driver at design speed cannot see far enough to stop (SSD deficit).")
-    cards.metric("Advisory-speed spots", s["n_advisory_speed_spots"], border=True,
-                    help="Places that need a lower posted advisory speed.")
+def summary_cards(route, design):
+    s, parts = route.summary, status_breakdown(route)
+    with st.container(horizontal=True):
+        st.metric("Road checked", f"{s['length_km']:.1f} km", border=True)
+        st.metric("Red spots", s["n_ssd_deficit_spots"], border=True,
+                  help="Separate places where the view is too short to stop. Each one needs an advisory speed.")
+    with st.container(key="red-length"):
+        st.metric("Cannot stop in time (red)", f"{parts.at['ssd_deficit', 'km']:.1f} km", border=True,
+                  help=f"At {design} km/h a driver here cannot see far enough to stop for something on the road.")
+    st.metric("No overtaking (amber)", f"{parts.at['no_overtaking', 'km']:.1f} km", border=True,
+              help="A driver can stop in time here, but cannot see far enough to overtake.")
+
+
+def share(route):
+    parts = status_breakdown(route)
+    with st.container(border=True, key="card-share"):
+        st.subheader("How much of the road is red?")
+        st.plotly_chart(share_chart(parts), config=NO_TOOLBAR)
+        if not route.is_sample and parts.at["overtake_ok", "km"] == 0:
+            st.caption("Nothing is green because hill roads rarely give the full view needed to overtake (IRC:52-2019). "
+                       "Look at the red stretches first.")
+
+
+def top_spots(route):
+    spots, wrong = worst_spots(route, count=3), false_alarms(route)
+    if spots.empty:
+        return
+    with st.container(border=True, key="card-worst"):
+        st.subheader("Shortest views on this road")
+        for i, spot in enumerate(spots.itertuples(), start=1):
+            with st.container(horizontal=True, vertical_alignment="center", key=f"spot-{i}"):
+                st.markdown(f"**{i}. Km {chainage(spot.chainage_start_m)}**", width=130)
+                st.markdown(f"A driver can see **{spot.available_sd_m:,.0f} m** and needs "
+                            f"**{spot.required_ssd_m:,.0f} m** to stop.", width=400)
+                if spot.seg_id in wrong:
+                    st.badge("Likely false alarm", color="orange")
+                if st.button("Show on map", key=f"to-map-{i}", type="tertiary", icon=":material/map:"):
+                    show_on_map(spot.seg_id)
+        if st.button("See the worst 10", type="primary", icon=":material/arrow_forward:"):
+            go_to("worst")
+
+
+def fixes(route):
+    km = fix_lengths(route)
+    cards = [
+        (":material/do_not_disturb_on:", "No Overtaking signs", km["sign"], "Where drivers cannot see far enough to overtake."),
+        (":material/road:", "Continuous centre line", km["line"], "Where the view is shorter still, to keep drivers in their lane."),
+        (":material/speed:", "Advisory speed and chevrons", km["speed"],
+         "Where drivers cannot stop in time. Chevrons go on the bends."),
+    ]
+    st.subheader("Low-cost fixes to consider")
+    for column, (icon, title, length, why) in zip(st.columns(3), cards):
+        with column.container(border=True, key=f"card-{title.split()[0].lower()}", height="stretch"):
+            st.markdown(f"{icon} **{title}**")
+            st.markdown(f"Suggested along **{length:.1f} km**. {why}")
 
 
 def _layout(fig, height, **xaxis):
@@ -49,16 +97,18 @@ def _layout(fig, height, **xaxis):
     return fig
 
 
-def breakdown_chart(route):
-    data = status_breakdown(route)
-    fig = go.Figure(go.Bar(
-        x=data["km"], y=[f"{s['icon']} {s['label']}  " for s in STATUS.values()], orientation="h",
-        marker=dict(color=[s["color"] for s in STATUS.values()], cornerradius=4), width=0.4,
-        text=[f"{km:.1f} km · {pct:.0f}%" for km, pct in zip(data["km"], data["pct"])],
-        textposition="outside", textfont_color=INK, cliponaxis=False, hoverinfo="skip"))
-    # The room on the right keeps the labels on a phone screen.
-    _layout(fig, 190, showgrid=False, showticklabels=False, range=[0, data["km"].max() * 1.7])
-    fig.update_yaxes(autorange="reversed")
+def share_chart(parts):
+    """One bar for the whole road, split by status."""
+    fig = go.Figure()
+    for status, s in STATUS.items():
+        km, pct = parts.at[status, "km"], parts.at[status, "pct"]
+        if km:
+            fig.add_bar(x=[km], y=[""], orientation="h", width=0.8, name=s["label"], hoverinfo="skip",
+                        marker=dict(color=s["color"], line=dict(color="white", width=2)),
+                        text=[f"{km:.1f} km · {pct:.0f}%"], textposition="inside", insidetextanchor="middle",
+                        textangle=0, textfont=dict(size=16, color="white" if status == "ssd_deficit" else INK))
+    _layout(fig, 64, showgrid=False, showticklabels=False, range=[0, parts["km"].sum()])
+    fig.update_layout(barmode="stack")
     return fig
 
 
