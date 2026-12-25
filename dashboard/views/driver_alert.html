@@ -5,57 +5,69 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { margin: 0; display: flex; flex-direction: column; font: 15px/1.4 "Source Sans 3", "Source Sans Pro", "Segoe UI", sans-serif; color: #191919; }
-  #stage { position: relative; flex: 1; min-height: 0; border-radius: 8px; overflow: hidden; background: #ddd; }
-  #map { position: absolute; inset: 0; }
-  #banner {
-    position: absolute; z-index: 1000; top: 12px; left: 64px; right: 64px; padding: 14px 20px;
-    border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.3); display: flex; align-items: center; gap: 18px;
-    background: #fff; border-left: 12px solid #888;
+  body {
+    margin: 0; display: flex; flex-direction: column; color: #142b45;
+    font: 15px/1.4 Inter, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
   }
-  #banner.clear { border-color: var(--overtake_ok); }
-  #banner.no-overtaking { background: var(--no_overtaking); border-color: #191919; }
-  #banner.slow { background: #b42324; color: #fff; border-color: #fff; }
-  #icon { font-size: 40px; line-height: 1; font-weight: 700; min-width: 44px; text-align: center; }
+  #display { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #0f172a; }
+  #banner { display: flex; align-items: center; gap: 18px; min-height: 104px; padding: 14px 22px; background: #334155; color: #fff; }
+  #banner.clear { background: #166534; }
+  #banner.no-overtaking { background: var(--no_overtaking); color: #142b45; }
+  #banner.slow { background: #b91c1c; }
+  #icon { width: 52px; height: 52px; flex: none; }
+  #words { flex: 1; min-width: 0; }
   #title { font-size: 28px; font-weight: 700; line-height: 1.15; }
-  #detail { font-size: 17px; }
-  #hud { position: absolute; z-index: 1000; bottom: 24px; left: 12px; display: flex; gap: 8px; }
-  .tile { background: #fff; border-radius: 8px; padding: 8px 14px; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
-  .tile span { display: block; color: #666; font-size: 13px; }
-  .tile b { font-size: 24px; font-variant-numeric: tabular-nums; }
-  #controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 2px; }
-  button, select {
-    font: inherit; padding: 7px 14px; border-radius: 8px; border: 1px solid #ccc; background: #fff; cursor: pointer;
+  #detail { margin-top: 3px; font-size: 17px; }
+  #limit {
+    flex: none; width: 74px; height: 74px; border-radius: 50%; border: 7px solid #dc2626; background: #fff; color: #142b45;
+    display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 700; box-shadow: 0 0 0 3px #fff;
   }
-  button:hover { border-color: #257de0; }
-  button:disabled { color: #999; cursor: default; border-color: #ccc; }
-  #play { background: #2370cd; border-color: #2370cd; color: #fff; min-width: 90px; font-weight: 600; }
-  #seek { flex: 1; min-width: 160px; }
-  .car { font-size: 0; }
-  .car div { width: 24px; height: 24px; border-radius: 50%; background: #2370cd; border: 4px solid #fff;
-             box-shadow: 0 0 0 2px #191919; }
+  #limit[hidden] { display: none; }
+  #map { flex: 1; min-height: 0; background: #ddd; }
+  #panel { display: flex; color: #fff; }
+  #panel div { flex: 1; padding: 10px 18px 12px; border-left: 1px solid #334155; }
+  #panel div:first-child { border-left: 0; }
+  #panel span { display: block; color: #cbd5e1; font-size: 13px; }
+  #panel b { font-size: 24px; font-weight: 600; white-space: nowrap; }
+  #controls, #jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 2px 0; }
+  #jumps { gap: 8px; padding-top: 10px; font-size: 14px; }
+  button, select {
+    font: inherit; padding: 7px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: inherit; cursor: pointer;
+  }
+  button:hover { border-color: #2563eb; }
+  button:disabled { color: #94a3b8; cursor: default; border-color: #e2e8f0; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
+  #jumps button { padding: 4px 11px; border-radius: 99px; }
+  #play { background: #2563eb; border-color: #2563eb; color: #fff; min-width: 100px; font-weight: 600; }
+  #seek { flex: 1; min-width: 140px; accent-color: #2563eb; }
+  .car { filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
   @media (max-width: 600px) {
-    #banner { top: 8px; left: 8px; right: 8px; padding: 10px 12px; gap: 8px; border-left-width: 8px; }
-    #icon { font-size: 28px; min-width: 24px; }
+    #banner { min-height: 92px; padding: 10px 12px; gap: 10px; }
+    #icon { width: 34px; height: 34px; }
     #title { font-size: 20px; }
-    #detail { font-size: 15px; }
-    #hud { left: 8px; gap: 6px; }
-    .tile { padding: 6px 9px; }
-    .tile span { font-size: 12px; }
-    .tile b { font-size: 17px; white-space: nowrap; }
+    #detail { font-size: 14px; }
+    #limit { width: 54px; height: 54px; font-size: 20px; border-width: 5px; }
+    #panel div { padding: 8px 9px; }
+    #panel span { font-size: 11px; }
+    #panel b { font-size: 16px; }
+    #controls { padding-top: 10px; }
   }
 </style>
 </head>
 <body>
-<div id="stage">
+<div id="display">
+  <div id="banner"><svg id="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+    stroke-linejoin="round" aria-hidden="true"></svg><div id="words"><div id="title"></div><div id="detail"></div></div>
+    <div id="limit" aria-label="Advisory speed in km/h" hidden></div></div>
   <div id="map"></div>
-  <div id="banner"><div id="icon"></div><div><div id="title"></div><div id="detail"></div></div></div>
-  <div id="hud">
-    <div class="tile"><span>Speed</span><b id="speed"></b></div>
-    <div class="tile"><span>Driver can see</span><b id="see"></b></div>
-    <div class="tile"><span>Position</span><b id="where"></b></div>
+  <div id="panel">
+    <div><span>Speed</span><b id="speed"></b></div>
+    <div><span>Driver can see</span><b id="see"></b></div>
+    <div><span>Next red stretch</span><b id="nextRed"></b></div>
+    <div><span>Position</span><b id="where"></b></div>
   </div>
 </div>
 <div id="controls">
@@ -66,13 +78,14 @@
     <option value="10">10×</option></select></label>
   <label><input id="voice" type="checkbox"> Voice alerts</label>
 </div>
+<div id="jumps"><span>Jump to a short view:</span></div>
 <div id="spoken" role="status" style="position:absolute;left:-9999px"></div>
 <script>
 const DATA = __DATA__;
-const WARN_AHEAD_M = 200;      // announce a slow-down this far before it starts
+const WARN_AHEAD_M = 200;       // the car starts slowing this far before a red stretch
 const BRAKE = 2.5, PICK_UP = 1; // m/s², gentle driving
 const $ = (id) => document.getElementById(id);
-const { path, segments, noOvertaking, slow, shortClear, colors } = DATA;
+const { path, segments, noOvertaking, red, slow, jumps, countdown, shortClear, colors } = DATA;
 const START = path[0][2], END = path[path.length - 1][2];
 for (const [name, color] of Object.entries(colors)) document.documentElement.style.setProperty(`--${name}`, color);
 
@@ -88,52 +101,58 @@ function positionAt(m) {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 }
 const segmentAt = (m) => segments[findLast(segments, (s) => s.start <= m)];
-const inZone = (zones, m, ahead = 0) => zones.find((z) => m >= z.start - ahead && m < z.end);
-// The tightest slow-down in the next WARN_AHEAD_M: the speed and reason to show right now.
-function slowSpot(zone, m) {
-  const from = Math.max(m, zone.start), to = Math.min(zone.end, from + WARN_AHEAD_M);
-  const near = segments.filter((s) => s.slow && s.end > from && s.start <= to);
-  if (!near.length) return { speed: null, crest: false };
+const inZone = (zones, m) => zones.find((z) => m >= z.start && m < z.end);
+// The tightest red spot in the WARN_AHEAD_M after m: the speed and reason to show. Null if there is none.
+function slowSpot(m) {
+  const near = segments.filter((s) => s.slow && s.end > m && s.start <= m + WARN_AHEAD_M);
+  if (!near.length) return null;
   const rank = (s) => s.advisory ?? Infinity;
   const worst = near.reduce((a, b) => rank(b) < rank(a) ? b : a);
   return { speed: worst.advisory, crest: worst.crest };
 }
+const nextRed = (m) => red.find((z) => z.start > m);
+const countTo = (m) => `${Math.max(10, Math.ceil(m / 10) * 10)} m`;
 const roundUp = (m) => Math.max(50, Math.ceil(m / 50) * 50);
 const longText = (m) => m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${roundUp(m)} m`;
 const sayDistance = (m) => m >= 1000 ? `${(m / 1000).toFixed(1)} kilometres` : `${roundUp(m)} metres`;
 
 // --- which alert applies ----------------------------------------------------
 function alertAt(m) {
-  const danger = inZone(slow, m, WARN_AHEAD_M);
-  if (danger) {
-    const { speed: limit, crest } = slowSpot(danger, m);
+  const now = inZone(red, m), ahead = nextRed(m);
+  if (now || (ahead && ahead.start - m <= countdown)) {
+    const { speed: limit, crest } = slowSpot(now ? m : ahead.start);
     const what = crest ? "Sharp crest" : "Sharp bend";
-    const action = limit ? `slow to ${limit} km/h` : "slow down";
-    const here = m >= danger.start;
+    const action = limit ? `Slow to ${limit} km/h` : "Slow down";
     return {
-      key: `slow-${danger.start}`, limit: limit ?? Infinity, kind: "slow", icon: "!",
-      title: here ? `${what}: ${action}` : `${what} ahead: ${action}`,
-      detail: here ? `Slow section for the next ${longText(danger.end - m)}. Do not overtake.`
-                   : `In ${longText(danger.start - m)}. Do not start overtaking.`,
-      say: `${what} ahead. ${limit ? `Slow to ${limit} kilometres per hour.` : "Slow down."}`,
+      key: `red-${(now ?? ahead).start}`, limit: limit ?? Infinity, kind: "slow", icon: crest ? "crest" : "bend", sign: limit,
+      title: now ? `${what}: ${action.toLowerCase()}` : `${what} in ${countTo(ahead.start - m)}`,
+      detail: now ? `Do not overtake. Red road for the next ${longText(now.end - m)}.` : `${action}. Do not start overtaking.`,
+      say: `${what}${now ? "" : " ahead"}. ${limit ? `Slow to ${limit} kilometres per hour.` : "Slow down."}`,
     };
   }
   const zone = inZone(noOvertaking, m);
   if (zone) return {
-    key: `no-${zone.start}`, kind: "no-overtaking", icon: "✕",
-    title: `No overtaking next ${longText(zone.end - m)}`, detail: "You cannot see far enough ahead to overtake.",
+    key: `no-${zone.start}`, kind: "no-overtaking", icon: "no",
+    title: `No overtaking for ${longText(zone.end - m)}`, detail: "You cannot see far enough ahead to overtake.",
     say: `No overtaking for the next ${sayDistance(zone.end - m)}.`,
   };
   const next = noOvertaking.find((z) => z.start > m);
   if (next && next.start - m <= shortClear) return {
-    key: "clear", kind: "clear", icon: "!", title: `Clear view for ${longText(next.start - m)} only`,
+    key: "clear", kind: "clear", icon: "eye", title: `Clear view for ${longText(next.start - m)} only`,
     detail: "Too short to start overtaking.", say: "",
   };
   return {
-    key: "clear", kind: "clear", icon: "✓", title: "Enough view to overtake",
+    key: "clear", kind: "clear", icon: "eye", title: "Enough view to overtake",
     detail: "Only if the road is clear." + (next ? ` No-overtaking zone in ${longText(next.start - m)}.` : ""), say: "",
   };
 }
+
+const ICONS = {
+  bend: '<path d="M7 21v-7a5 5 0 0 1 5-5h7"/><path d="m15 5 4 4-4 4"/>',
+  crest: '<path d="M2 18c5 0 6-10 10-10s5 10 10 10"/>',
+  no: '<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+};
 
 // --- map --------------------------------------------------------------------
 const map = L.map("map", { zoomControl: false }).setView(positionAt(START), 16);
@@ -142,6 +161,8 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19, opacity: 0.75, attribution: "© OpenStreetMap contributors",
 }).addTo(map);
 const canvas = L.canvas({ padding: 0.5 });
+const between = (from, to) => [positionAt(from), ...path.filter((p) => p[2] > from && p[2] < to).map((p) => [p[0], p[1]]), positionAt(to)];
+const glow = L.polyline([], { renderer: canvas, color: "#142b45", weight: 24, interactive: false }).addTo(map); // the red stretch the banner is about
 L.polyline(path.map((p) => [p[0], p[1]]), { renderer: canvas, color: "#fff", weight: 16, interactive: false }).addTo(map);
 let cursor = 0;
 for (const s of segments) {
@@ -151,8 +172,17 @@ for (const s of segments) {
   L.polyline(line, { renderer: canvas, color: colors[s.status], weight: 9, interactive: false }).addTo(map);
 }
 const car = L.marker(positionAt(START), {
-  icon: L.divIcon({ className: "car", html: "<div></div>", iconSize: [24, 24] }), interactive: false, keyboard: false,
+  icon: L.divIcon({
+    className: "car", iconSize: [40, 40],
+    html: '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="18" fill="#fff"/>' +
+      '<path d="M20 6 31 31 20 25.5 9 31z" fill="#2563eb" stroke="#142b45" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  }), interactive: false, keyboard: false,
 }).addTo(map);
+function heading(m) {                      // degrees clockwise from north, from the road just ahead
+  const a = positionAt(Math.max(START, Math.min(m, END - 15))), b = positionAt(Math.min(END, m + 15));
+  return Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI;
+}
+let glowing = null;
 
 // --- voice ------------------------------------------------------------------
 const canSpeak = "speechSynthesis" in window;
@@ -172,8 +202,7 @@ let speed = (segmentAt(START).design || 50) / 3.6;
 
 function targetSpeed(m) {
   const design = (segmentAt(m).design || 50) / 3.6;
-  const zone = inZone(slow, m, WARN_AHEAD_M);
-  const limit = zone && slowSpot(zone, m).speed;
+  const limit = slowSpot(m)?.speed;
   return limit ? Math.min(design, limit / 3.6) : design;
 }
 function draw() {
@@ -181,7 +210,14 @@ function draw() {
   car.setLatLng(point);
   map.setView(point, map.getZoom(), { animate: false });
   $("banner").className = alert.kind;
-  $("icon").textContent = alert.icon;
+  if ($("icon").dataset.name !== alert.icon) { $("icon").innerHTML = ICONS[alert.icon]; $("icon").dataset.name = alert.icon; }
+  $("limit").hidden = !alert.sign;
+  $("limit").textContent = alert.sign ?? "";
+  car.getElement().firstElementChild.style.transform = `rotate(${heading(at)}deg)`;
+  const about = alert.kind === "slow" ? inZone(red, at) ?? nextRed(at) : null;
+  if (about !== glowing) { glowing = about; glow.setLatLngs(about ? between(about.start, about.end) : []); }
+  const ahead = nextRed(at);
+  $("nextRed").textContent = inZone(red, at) ? "Here" : ahead ? (ahead.start - at >= 1000 ? longText(ahead.start - at) : countTo(ahead.start - at)) : "None";
   $("title").textContent = alert.title;
   $("detail").textContent = alert.detail;
   $("speed").textContent = `${Math.round(speed * 3.6)} km/h`;
@@ -212,15 +248,24 @@ function setPlaying(on) {
   if (on) { lastFrame = performance.now(); requestAnimationFrame(frame); }
   else if (canSpeak) speechSynthesis.cancel();
 }
-// Land a little before the warning, so it is seen and heard starting. Only landing points still
+// Land just before the countdown starts, but not inside the slow-down before it. Only landing points still
 // ahead count, so pressing again while paused moves on to the next slow-down.
-const nextSkip = () => slow.map((z) => z.start - WARN_AHEAD_M - 60).find((m) => m > at + 1);
+const landing = (start) => Math.max(START, start - countdown - 40, ...red.filter((z) => z.end <= start).slice(-1).map((z) => z.end + 1));
+const nextSkip = () => slow.map((z) => landing(z.start)).find((m) => m > at + 1);
 function jump(m) { at = m; speed = targetSpeed(m); lastKey = null; draw(); }
 
 $("seek").min = START; $("seek").max = END;
 $("seek").oninput = (e) => jump(Number(e.target.value));
 $("play").onclick = () => setPlaying(!playing);
 $("next").onclick = () => { const m = nextSkip(); if (m !== undefined) jump(m); };
+for (const spot of jumps) {
+  const button = document.createElement("button");
+  button.textContent = `Km ${(spot.start / 1000).toFixed(1)} · ${spot.see} m`;
+  button.title = `A driver can see ${spot.see} m here`;
+  button.onclick = () => jump(Math.max(START, spot.start - 150));
+  $("jumps").append(button);
+}
+$("jumps").hidden = !jumps.length;
 $("voice").onchange = () => {
   if (!canSpeak) return;
   if (!$("voice").checked) return speechSynthesis.cancel();

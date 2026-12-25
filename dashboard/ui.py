@@ -10,6 +10,33 @@ from routes import (RESULTS_DIR, SAMPLE_DIR, STATUS, RouteError, load_route, seg
 from speed_rule import TABLE_PATH
 
 
+# Only colours, spacing and one line of text. Everything still works if the host changes and this stops applying.
+STYLE = """<style>
+[data-testid="stMetric"], [class*="st-key-card"] {
+  background: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .04); font-variant-numeric: tabular-nums;
+}
+[data-testid="stMainBlockContainer"] { padding-top: 3.5rem; max-width: 1280px; }
+[data-testid="stSidebarNav"]::before {
+  content: "See the road before you overtake"; display: block; padding: 0 0 .75rem .5rem;
+  font-size: .8rem; color: #64748b;
+}
+.st-key-red-length [data-testid="stMetricValue"] { color: #dc2626; }
+</style>"""
+
+
+def use_style():
+    st.html(STYLE)
+
+
+def go_to(page):
+    st.switch_page(st.session_state["pages"][page])
+
+
+def show_on_map(seg_id):
+    st.session_state["map_focus"] = seg_id
+    go_to("map")
+
+
 def _mtime(path):
     return path.stat().st_mtime_ns if path.exists() else 0
 
@@ -72,16 +99,25 @@ def report_button(route):
 
 def page_header(route, title):
     st.title(title)
-    st.markdown(f"**{route.name}**")
+    with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+        st.markdown(f"**{route.name}**", width="content")
+        if not route.is_sample:
+            st.badge("Screening only, check on site", icon=":material/engineering:", color="blue")
+            if not street_view_looks(route):
+                st.badge("Not validated", icon=":material/report:", color="orange")
     if route.is_sample:
         st.warning("**Sample data.** Invented values for building the dashboard, not a real road assessment. "
                    "The line does not follow the real highway.", icon="🧪")
-    else:
-        unchecked = "" if street_view_looks(route) else "This route has not been validated. "
-        st.caption(f"{unchecked}A first screening worked out from map and terrain data. An engineer must check "
-                   "each stretch on site.")
     for message in route.warnings:
         st.warning(message, icon="⚠️")
+
+
+def full_limits(route):
+    """The badge in words. Goes at the foot of the first page."""
+    unchecked = "" if street_view_looks(route) else "This route has not been validated. "
+    st.caption(f"{unchecked}These are estimates from map and terrain data, not measurements. They show where the view is "
+               "short, not where crashes will happen. An engineer must check every stretch on site before any work.")
+    st.page_link(st.session_state["pages"]["method"], label="How it works and what it can miss")
 
 
 def swatch(status):

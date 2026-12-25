@@ -7,7 +7,7 @@ from plotly.subplots import make_subplots
 from routes import STATUS, estimated_profile, street_view_looks
 from ui import chainage, number, radius, swatch
 
-INK, MUTED, GRID, BLUE, GREY = "#191919", "#666666", "#e6e6e6", "#257de0", "#b4b4b4"
+INK, MUTED, GRID, BLUE, GREY = "#142b45", "#64748b", "#e2e8f0", "#2563eb", "#94a3b8"
 WINDOW_M = 500
 
 
@@ -23,7 +23,7 @@ def show_segment(route, seg_id, speed=None):
     cards.metric("Needed to stop", number(seg.required_ssd_m, "m"), border=True)
     cards.metric("Advisory speed", seg.advisory_text.replace(" (not needed)", ""), border=True)
 
-    st.info(f"**{fix_label(seg, speed)}:** {seg.recommendation}", icon=":material/construction:")
+    st.info(f"**Check on site first.** {fix_label(seg, speed)}: {seg.recommendation}", icon=":material/construction:")
     street_view_note(route, seg_id)
     grade = "not given" if pd.isna(seg.grade_pct) else f"{seg.grade_pct:+.1f}%"
     st.markdown(

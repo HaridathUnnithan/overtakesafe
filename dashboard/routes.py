@@ -27,9 +27,9 @@ SUMMARY_FIELDS = [
 # Least to most severe. Colour, icon and words always travel together, so the
 # meaning never depends on telling amber from green.
 STATUS = {
-    "overtake_ok": dict(label="Overtaking OK", color="#0aac23", icon="✓"),
-    "no_overtaking": dict(label="No overtaking", color="#fbb315", icon="✕"),
-    "ssd_deficit": dict(label="Cannot stop in time", color="#dc3c3d", icon="!"),
+    "overtake_ok": dict(label="Overtaking OK", color="#16a34a", icon="✓"),
+    "no_overtaking": dict(label="No overtaking", color="#f59e0b", icon="✕"),
+    "ssd_deficit": dict(label="Cannot stop in time", color="#dc2626", icon="!"),
 }
 
 
@@ -208,6 +208,19 @@ def worst_spots(route, count=10, min_gap_m=300):
         if len(picked) == count:
             break
     return df.loc[picked].reset_index(drop=True)
+
+
+def false_alarms(route):
+    """seg_ids where Street View shows open ground, so the short view worked out there is likely wrong."""
+    return {seg_id for seg_id, (view, _) in street_view_looks(route).items() if view == "open"}
+
+
+def fix_lengths(route):
+    """Kilometres of road whose suggested fix includes each measure. Read from the engine's own text."""
+    text = route.segments["recommendation"].fillna("").str.lower()
+    return {name: route.segments.loc[text.str.contains(words, regex=False), "length_m"].sum() / 1000
+            for name, words in (("sign", "no overtaking sign"), ("line", "centre line"),
+                                ("speed", "advisory speed"), ("chevron", "chevron"))}
 
 
 def estimated_profile(route, seg_id, before_m, after_m):

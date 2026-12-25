@@ -1,9 +1,24 @@
 [theme]
 base = "light"
-primaryColor = "#257de0"
-textColor = "#191919"
+primaryColor = "#2563eb"
+textColor = "#142b45"
+backgroundColor = "#f5f7fa"
+secondaryBackgroundColor = "#ffffff"
+borderColor = "#e2e8f0"
+# Falls back to the system font when Google Fonts cannot be reached.
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
+headingFontSizes = ["2rem", "1.4rem", "1.15rem"]
+headingFontWeights = [700, 600, 600]
+metricValueFontSize = "1.75rem"
+metricValueFontWeight = 600
+baseRadius = "10px"
+showWidgetBorder = true
+showSidebarBorder = true
+dataframeHeaderBackgroundColor = "#f5f7fa"
+
+[theme.sidebar]
 backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f5f6f7"
+secondaryBackgroundColor = "#eaf1ff"
 
 [browser]
 gatherUsageStats = false

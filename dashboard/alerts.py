@@ -3,6 +3,10 @@ import math
 
 import pandas as pd
 
+from routes import false_alarms, worst_spots
+
+# The countdown to the next red stretch starts this far ahead. Our own choice, not an IRC distance.
+COUNTDOWN_M = 300
 # Two slow-downs this close together are announced as one.
 JOIN_GAP_M = 200
 # With this much clear road left, or less, the driver is told not to start overtaking.
@@ -33,6 +37,13 @@ def slow_zones(route):
             for _, z in _joined(df, JOIN_GAP_M)]
 
 
+def red_stretches(route):
+    """Unbroken red road, exactly as the map shows it. The countdown runs to the start of the next one."""
+    df = route.segments[route.segments["status"] == "ssd_deficit"]
+    return [{"start": int(z["chainage_start_m"].min()), "end": int(z["chainage_end_m"].max())}
+            for _, z in _joined(df, 0)]
+
+
 def drive_path(route):
     """[lat, lon, chainage] along the route, with chainage spread evenly inside each segment."""
     path = []
@@ -46,6 +57,13 @@ def drive_path(route):
         path += [[p[1], p[0], round(seg.chainage_start_m + seg.length_m * d / total, 1)]
                  for p, d in zip(points, along)]
     return path
+
+
+def short_view_jumps(route, count=5):
+    """The spots with the shortest view, for the jump buttons. Likely false alarms are left out."""
+    wrong = false_alarms(route)
+    spots = [s for s in worst_spots(route, count + len(wrong)).itertuples() if s.seg_id not in wrong]
+    return [{"start": int(s.chainage_start_m), "see": int(s.available_sd_m)} for s in spots[:count]]
 
 
 def simulation_data(route):
@@ -62,6 +80,9 @@ def simulation_data(route):
                       "crest": bool(s.vertical_sd_m < s.horizontal_sd_m)}
                      for s, slow in zip(df.itertuples(), needs_slowing(df))],
         "noOvertaking": no_overtaking_zones(route),
+        "red": red_stretches(route),
         "slow": slow_zones(route),
+        "jumps": short_view_jumps(route),
+        "countdown": COUNTDOWN_M,
         "shortClear": SHORT_CLEAR_M,
     }
