@@ -20,7 +20,8 @@ and the whole route recolour. Drag the position slider to jump to a spot, and us
 | `?data=sample_results` | Force a folder. Otherwise `results/` is used, then `sample_results/` |
 | `?speed=80` | GPS mode only: pretend to drive at this speed |
 
-A **FAKE SAMPLE DATA** badge shows whenever the data came from `sample_results/`.
+A **FAKE SAMPLE DATA** badge shows whenever the data came from `sample_results/`. A **NOT VALIDATED** badge shows when
+the route's summary file says so, as it does for NH 183.
 
 ## Test GPS without travelling
 

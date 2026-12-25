@@ -17,11 +17,11 @@ def show_segment(route, seg_id, speed=None):
     st.subheader(f"Km {chainage(seg.chainage_start_m)} to {chainage(seg.chainage_end_m)}")
     st.markdown(swatch(seg.status), unsafe_allow_html=True)
 
-    see, overtake, stop, advisory = st.columns(4)
-    see.metric("Driver can see", number(seg.available_sd_m, "m"), border=True)
-    overtake.metric("Needed to overtake", number(seg.required_osd_m, "m"), border=True)
-    stop.metric("Needed to stop", number(seg.required_ssd_m, "m"), border=True)
-    advisory.metric("Advisory speed", seg.advisory_text.replace(" (not needed)", ""), border=True)
+    cards = st.container(horizontal=True)       # wraps to two rows when the window is narrow
+    cards.metric("Driver can see", number(seg.available_sd_m, "m"), border=True)
+    cards.metric("Needed to overtake", number(seg.required_osd_m, "m"), border=True)
+    cards.metric("Needed to stop", number(seg.required_ssd_m, "m"), border=True)
+    cards.metric("Advisory speed", seg.advisory_text.replace(" (not needed)", ""), border=True)
 
     st.info(f"**{fix_label(seg, speed)}:** {seg.recommendation}", icon=":material/construction:")
     street_view_note(route, seg_id)
