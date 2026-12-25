@@ -10,6 +10,7 @@ IIT Madras CoERS Road Safety Hackathon 2027 · Theme 01: Safer Speeds on Rural R
 | Demo video | **[TO FILL: video link]** |
 | Pitch deck | [docs/deck.pdf](docs/deck.pdf) |
 | Idea document | [docs/idea.pdf](docs/idea.pdf) |
+| Live dashboard | [overtakesafe.streamlit.app](https://overtakesafe.streamlit.app) |
 | Live phone page | [NH 744](https://haridathunnithan.github.io/overtakesafe/mobile/) and [NH 183](https://haridathunnithan.github.io/overtakesafe/mobile/?route=NH183) |
 
 ## 1. Theme and problem
@@ -300,6 +301,7 @@ This is a screening tool. An engineer must check each flagged stretch on site be
 - Demo video: **[TO FILL: video link]**
 - Pitch deck: [docs/deck.pdf](docs/deck.pdf)
 - Idea document: [docs/idea.pdf](docs/idea.pdf)
+- Live dashboard: https://overtakesafe.streamlit.app. If it is asleep, press the button on the page to wake it and wait a minute.
 - Live phone mode: https://haridathunnithan.github.io/overtakesafe/mobile/ for NH 744, or
   [NH 183](https://haridathunnithan.github.io/overtakesafe/mobile/?route=NH183). Press **Simulate** to try it without driving. On
   the road, only a passenger should use it.
