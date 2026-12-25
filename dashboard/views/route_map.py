@@ -103,12 +103,13 @@ def table_notes(table):
         st.caption(f"Sight distances: {table.source}.")
 
 
-def build_map(route, focus=None):
+def build_map(route, focus=None, wheel_zoom=True):
     points = [point for line in route.segments["coordinates"] for point in line]
     lons, lats = [p[0] for p in points], [p[1] for p in points]
     bounds = [[min(lats), min(lons)], [max(lats), max(lons)]]
 
-    m = folium.Map(tiles=None, control_scale=True, zoom_control=True, zoom_snap=0.5)
+    m = folium.Map(tiles=None, control_scale=True, zoom_control=True, zoom_snap=0.5,
+                   scrollWheelZoom=wheel_zoom)
     # Neither base map needs an API key. Slightly faded so the status colours stand out.
     folium.TileLayer("OpenStreetMap", name="Street map", opacity=0.65).add_to(m)
     folium.TileLayer("OpenTopoMap", name="Terrain map", opacity=0.65, show=False).add_to(m)
@@ -128,7 +129,7 @@ def build_map(route, focus=None):
                         interactive=False).add_to(m)
     folium.LayerControl(collapsed=True).add_to(m)
     KeepPageStill().add_to(m)
-    m.fit_bounds(bounds, padding=(20, 20))
+    m.fit_bounds(bounds, padding=(60, 20))   # room for the Start and End labels
     return m
 
 

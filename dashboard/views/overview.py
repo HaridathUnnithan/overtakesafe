@@ -17,7 +17,7 @@ def show(route):
     road, summary = st.columns([2, 1])
     with road:
         design = int(route.segments["design_speed_kmph"].mode().iloc[0])
-        st_folium(build_map(route), feature_group_to_add=segment_layer(route, list(STATUS), design), height=430,
+        st_folium(build_map(route, wheel_zoom=False), feature_group_to_add=segment_layer(route, list(STATUS), design), height=430,
                   use_container_width=True, returned_objects=[], key=f"overview-map-{route.id}")
         st.markdown(" &emsp; ".join(swatch(s) for s in STATUS), unsafe_allow_html=True)
     with summary:
