@@ -80,6 +80,23 @@ def check_progress(route):
     return len(rows), len(answered) - by_ai, by_ai
 
 
+def street_view_summary(route):
+    """One paragraph on the look by eye at the worst spots and who did it, or None."""
+    rows = _sheet_rows(WORST_TEN_SHEET, route)
+    if not rows:
+        return None
+
+    def places(view):
+        found = sorted((row["chainage_km"] for row in rows if row["view"] == view), key=float)
+        return f"{len(found)} (km {', '.join(found)})" if found else "0"
+
+    who = " and ".join(dict.fromkeys(row["checked_by"] for row in rows))
+    return (f"{who} also looked at the {len(rows)} worst spots by eye in Google Street View, on blurry, undated images. "
+            "They are the worst spots, not a random sample, and nothing was measured, so this is not an accuracy figure. "
+            f"All are real bends. View clearly blocked: {places('blocked')}. Partly open: {places('partly open')}. "
+            f"Unclear: {places('unclear')}. Open, so a likely false alarm: {places('open')}.")
+
+
 def street_view_looks(route):
     """{seg_id: (view, what was seen)} from the look by eye at the worst spots. Nothing was measured."""
     return {row["seg_id"]: (row["view"], row["seen"]) for row in _sheet_rows(WORST_TEN_SHEET, route)}

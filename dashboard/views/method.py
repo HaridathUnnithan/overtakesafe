@@ -2,7 +2,7 @@
 import pandas as pd
 import streamlit as st
 
-from routes import check_progress
+from routes import check_progress, street_view_summary
 from ui import page_header
 
 ASSUMPTIONS = {
@@ -55,8 +55,9 @@ def show(route):
                  "The AI checks do not count as validation. See the PDF report.")
     else:
         st.write("No segments on this route have been checked yet.")
-    if validation.get("notes"):
-        st.caption(validation["notes"])
+    # The sheet says who looked. The engine's note for the same check does not.
+    if note := street_view_summary(route) or validation.get("notes"):
+        st.caption(note)
 
     st.subheader("Data for this route")
     bullets(s.get("data_sources"))

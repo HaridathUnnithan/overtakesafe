@@ -551,7 +551,8 @@ def worst_ten_text(spots, looks):
         return ", ".join(f"km {m / 1000:.1f}" for m in found)
 
     count = f"all {len(spots)}" if len(seen) == len(spots) else f"{len(seen)} of the {len(spots)}"
-    text = (f"The team also looked at {count} worst spots in Street View. This "
+    who = " and ".join(dict.fromkeys(looks[s["worst"]["seg_id"]]["checked_by"] for s, _ in seen))
+    text = (f"{who} also looked at {count} worst spots in Street View. This "
             "was judged by eye from blurry, undated images and not measured, so it is not part of the "
             f"match figure. All are real bends. The view is clearly blocked at "
             f"{sum(v == 'blocked' for _, v in seen)}")

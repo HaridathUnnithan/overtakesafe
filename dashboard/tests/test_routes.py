@@ -126,10 +126,15 @@ class RouteTests(unittest.TestCase):
         self.addCleanup(lambda: setattr(routes, "WORST_TEN_SHEET", old))
         routes.WORST_TEN_SHEET = self.dir / "worst_ten_check.csv"
         self.assertEqual(routes.street_view_looks(route), {})
-        routes.WORST_TEN_SHEET.write_text("seg_id,view,seen\nT_1,open,Field\nT2_0,blocked,Tree\n", encoding="utf-8")
+        routes.WORST_TEN_SHEET.write_text(
+            "seg_id,chainage_km,view,seen,checked_by\nT_1,0.1,open,Field,Claude (AI)\nT2_0,0.0,blocked,Tree,Asha\n", encoding="utf-8")
         self.assertEqual(routes.street_view_looks(route), {"T_1": ("open", "Field")})
+        summary = routes.street_view_summary(route)
+        self.assertTrue(summary.startswith("Claude (AI) also looked at the 1 worst spots"))
+        self.assertIn("false alarm: 1 (km 0.1)", summary)
         route.is_sample = True
         self.assertEqual(routes.street_view_looks(route), {})
+        self.assertIsNone(routes.street_view_summary(route))
 
     def test_committed_samples_match_the_contract(self):
         paths = sorted(routes.SAMPLE_DIR.glob("*_summary.json"))

@@ -47,6 +47,7 @@ class ReportTest(unittest.TestCase):
         self.assertEqual([s["worst"]["seg_id"] for s in spots if make_report.false_alarm(s, looks)],
                          ["NH744_0176"])
         text = make_report.worst_ten_text(spots, looks)
+        self.assertTrue(text.startswith("Claude (AI) also looked at all 10"))
         self.assertIn("clearly blocked at 7", text)
         self.assertIn("false alarm, at km 17.7", text)
 
