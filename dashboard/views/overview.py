@@ -4,21 +4,21 @@ import streamlit as st
 from streamlit_folium import st_folium
 
 from routes import STATUS, false_alarms, fix_lengths, status_breakdown, status_runs, worst_spots
-from ui import chainage, full_limits, go_to, page_header, show_on_map, swatch
+from ui import CARD, GRID, INK, MUTED, chainage, full_limits, go_to, page_header, show_on_map, swatch
 from views.route_map import build_map, segment_layer
 
-INK, MUTED, GRID = "#142b45", "#64748b", "#e2e8f0"
+MAP_HEIGHT = 620
 NO_TOOLBAR = {"displayModeBar": False}
 
 
 def show(route):
     page_header(route, "Where is overtaking unsafe?")
     st.markdown("OvertakeSafe finds stretches of road where a driver cannot see far enough to stop or to overtake.")
-    road, summary = st.columns([2, 1])
+    road, summary = st.columns([3, 1])
     with road:
         design = int(route.segments["design_speed_kmph"].mode().iloc[0])
-        st_folium(build_map(route, wheel_zoom=False), feature_group_to_add=segment_layer(route, list(STATUS), design), height=430,
-                  use_container_width=True, returned_objects=[], key=f"overview-map-{route.id}")
+        st_folium(build_map(route, wheel_zoom=False), feature_group_to_add=segment_layer(route, list(STATUS), design),
+                  height=MAP_HEIGHT, use_container_width=True, returned_objects=[], key=f"overview-map-{route.id}")
         st.markdown(" &emsp; ".join(swatch(s) for s in STATUS), unsafe_allow_html=True)
     with summary:
         summary_cards(route, design)
@@ -33,15 +33,15 @@ def show(route):
 
 def summary_cards(route, design):
     s, parts = route.summary, status_breakdown(route)
-    with st.container(horizontal=True):
-        st.metric("Road checked", f"{s['length_km']:.1f} km", border=True)
-        st.metric("Red spots", s["n_ssd_deficit_spots"], border=True,
+    with st.container(height=MAP_HEIGHT, border=False):       # four equal cards, as tall as the map
+        with st.container(key="red-length", height="stretch"):
+            st.metric("Cannot stop in time (red)", f"{parts.at['ssd_deficit', 'km']:.1f} km", border=True, height="stretch",
+                      help=f"At {design} km/h a driver here cannot see far enough to stop for something on the road.")
+        st.metric("Red spots", s["n_ssd_deficit_spots"], border=True, height="stretch",
                   help="Separate places where the view is too short to stop. Each one needs an advisory speed.")
-    with st.container(key="red-length"):
-        st.metric("Cannot stop in time (red)", f"{parts.at['ssd_deficit', 'km']:.1f} km", border=True,
-                  help=f"At {design} km/h a driver here cannot see far enough to stop for something on the road.")
-    st.metric("No overtaking (amber)", f"{parts.at['no_overtaking', 'km']:.1f} km", border=True,
-              help="A driver can stop in time here, but cannot see far enough to overtake.")
+        st.metric("No overtaking (amber)", f"{parts.at['no_overtaking', 'km']:.1f} km", border=True, height="stretch",
+                  help="A driver can stop in time here, but cannot see far enough to overtake.")
+        st.metric("Road checked", f"{s['length_km']:.1f} km", border=True, height="stretch")
 
 
 def share(route):
@@ -91,7 +91,7 @@ def fixes(route):
 def _layout(fig, height, **xaxis):
     fig.update_layout(height=height, margin=dict(l=0, r=0, t=8, b=0), showlegend=False,
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                      font=dict(color=INK, size=14), hoverlabel=dict(bgcolor="white", font_color=INK))
+                      font=dict(color=INK, size=14), hoverlabel=dict(bgcolor=CARD, font_color=INK))
     fig.update_xaxes(tickfont_color=MUTED, title_font_color=MUTED, zeroline=False, fixedrange=True, **xaxis)
     fig.update_yaxes(fixedrange=True, showgrid=False, zeroline=False)
     return fig
@@ -104,9 +104,9 @@ def share_chart(parts):
         km, pct = parts.at[status, "km"], parts.at[status, "pct"]
         if km:
             fig.add_bar(x=[km], y=[""], orientation="h", width=0.8, name=s["label"], hoverinfo="skip",
-                        marker=dict(color=s["color"], line=dict(color="white", width=2)),
+                        marker=dict(color=s["color"], line=dict(color=CARD, width=2)),
                         text=[f"{km:.1f} km · {pct:.0f}%"], textposition="inside", insidetextanchor="middle",
-                        textangle=0, textfont=dict(size=16, color="white" if status == "ssd_deficit" else INK))
+                        textangle=0, textfont=dict(size=16, color="white" if status == "ssd_deficit" else "#142b45"))
     _layout(fig, 64, showgrid=False, showticklabels=False, range=[0, parts["km"].sum()])
     fig.update_layout(barmode="stack")
     return fig

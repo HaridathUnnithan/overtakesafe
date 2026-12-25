@@ -10,17 +10,20 @@ from routes import (RESULTS_DIR, SAMPLE_DIR, STATUS, RouteError, load_route, seg
 from speed_rule import TABLE_PATH
 
 
+INK, MUTED, GRID, CARD = "#f1f5f9", "#a9b8c6", "#2b3a4a", "#16212d"      # the dark theme, for charts and maps
+
 # Only colours, spacing and one line of text. Everything still works if the host changes and this stops applying.
 STYLE = """<style>
 [data-testid="stMetric"], [class*="st-key-card"] {
-  background: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .04); font-variant-numeric: tabular-nums;
+  background: #16212d; font-variant-numeric: tabular-nums;
 }
-[data-testid="stMainBlockContainer"] { padding-top: 3.5rem; max-width: 1760px; }
+[data-testid="stMainBlockContainer"] { padding: 3rem clamp(1rem, 3vw, 3.5rem) 4rem; max-width: none; }
 [data-testid="stSidebarNav"]::before {
   content: "See the road before you overtake"; display: block; padding: 0 0 .75rem .5rem;
-  font-size: .8rem; color: #64748b;
+  font-size: .8rem; color: #a9b8c6;
 }
-.st-key-red-length [data-testid="stMetricValue"] { color: #dc2626; }
+.st-key-red-length [data-testid="stMetricValue"] { color: #ef4b45; }
+@media (max-width: 640px) { h1 { font-size: 2.3rem !important; } }
 </style>"""
 
 

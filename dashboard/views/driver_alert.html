@@ -5,44 +5,46 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+  @import url("https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap");
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  :root { color-scheme: dark; }
+  html, body { height: 100%; background: #0d141c; }
+  .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.35) brightness(.85) contrast(.92); }
   body {
-    margin: 0; display: flex; flex-direction: column; color: #142b45;
-    font: 15px/1.4 Inter, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
+    margin: 0; display: flex; flex-direction: column; color: #f1f5f9;
+    font: 16px/1.4 Overpass, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
   }
-  #display { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #0f172a; }
+  #display { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: #16212d; }
   #banner { display: flex; align-items: center; gap: 18px; min-height: 104px; padding: 14px 22px; background: #334155; color: #fff; }
   #banner.clear { background: #166534; }
   #banner.no-overtaking { background: var(--no_overtaking); color: #142b45; }
   #banner.slow { background: #b91c1c; }
   #icon { width: 52px; height: 52px; flex: none; }
   #words { flex: 1; min-width: 0; }
-  #title { font-size: 28px; font-weight: 700; line-height: 1.15; }
+  #title { font-size: 38px; font-weight: 900; line-height: 1.15; }
   #detail { margin-top: 3px; font-size: 17px; }
   #limit {
     flex: none; width: 74px; height: 74px; border-radius: 50%; border: 7px solid #dc2626; background: #fff; color: #142b45;
     display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 700; box-shadow: 0 0 0 3px #fff;
   }
   #limit[hidden] { display: none; }
-  #map { flex: 1; min-height: 0; background: #ddd; }
+  #map { flex: 1; min-height: 0; background: #0d141c; }
   #panel { display: flex; color: #fff; }
   #panel div { flex: 1; padding: 10px 18px 12px; border-left: 1px solid #334155; }
   #panel div:first-child { border-left: 0; }
   #panel span { display: block; color: #cbd5e1; font-size: 13px; }
-  #panel b { font-size: 24px; font-weight: 600; white-space: nowrap; }
+  #panel b { font-size: 30px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
   #controls, #jumps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 2px 0; }
   #jumps { gap: 8px; padding-top: 10px; font-size: 14px; }
   button, select {
-    font: inherit; padding: 7px 14px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: inherit; cursor: pointer;
+    font: inherit; padding: 7px 14px; border-radius: 10px; border: 1px solid #4a5b6c; background: #16212d; color: inherit; cursor: pointer;
   }
-  button:hover { border-color: #2563eb; }
-  button:disabled { color: #94a3b8; cursor: default; border-color: #e2e8f0; }
+  button:hover { border-color: #60a5fa; }
+  button:disabled { color: #64788c; cursor: default; border-color: #2b3a4a; }
   button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #93c5fd; outline-offset: 1px; }
   #jumps button { padding: 4px 11px; border-radius: 99px; }
   #play { background: #2563eb; border-color: #2563eb; color: #fff; min-width: 100px; font-weight: 600; }
-  #seek { flex: 1; min-width: 140px; accent-color: #2563eb; }
+  #seek { flex: 1; min-width: 140px; accent-color: #60a5fa; }
   .car { filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
   @media (max-width: 600px) {
     #banner { min-height: 92px; padding: 10px 12px; gap: 10px; }
@@ -158,12 +160,12 @@ const ICONS = {
 const map = L.map("map", { zoomControl: false }).setView(positionAt(START), 16);
 L.control.zoom({ position: "bottomright" }).addTo(map);
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  maxZoom: 19, opacity: 0.75, attribution: "© OpenStreetMap contributors",
+  maxZoom: 19, attribution: "© OpenStreetMap contributors",
 }).addTo(map);
 const canvas = L.canvas({ padding: 0.5 });
 const between = (from, to) => [positionAt(from), ...path.filter((p) => p[2] > from && p[2] < to).map((p) => [p[0], p[1]]), positionAt(to)];
-const glow = L.polyline([], { renderer: canvas, color: "#142b45", weight: 24, interactive: false }).addTo(map); // the red stretch the banner is about
-L.polyline(path.map((p) => [p[0], p[1]]), { renderer: canvas, color: "#fff", weight: 16, interactive: false }).addTo(map);
+const glow = L.polyline([], { renderer: canvas, color: "#fff", weight: 24, interactive: false }).addTo(map); // the red stretch the banner is about
+L.polyline(path.map((p) => [p[0], p[1]]), { renderer: canvas, color: "#05090d", weight: 16, interactive: false }).addTo(map);
 let cursor = 0;
 for (const s of segments) {
   const line = [];
