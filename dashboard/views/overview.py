@@ -11,7 +11,12 @@ NO_TOOLBAR = {"displayModeBar": False}
 
 def show(route):
     page_header(route, "Where is overtaking unsafe?")
+    st.markdown("OvertakeSafe works out how far a driver can see along the road and compares it with the distance "
+                "the Indian Roads Congress (IRC) says is needed to stop and to overtake.")
     headline_cards(route)
+    if not route.is_sample and status_breakdown(route).at["overtake_ok", "km"] == 0:
+        st.caption("Why nothing is green: on hill roads the full view needed to overtake is rarely possible "
+                   "(IRC:52-2019). The red stretches are the ones to look at first.")
     st.subheader("How much of the route is in each status")
     st.plotly_chart(breakdown_chart(route), config=NO_TOOLBAR)
     st.subheader("Where along the route")
@@ -51,7 +56,8 @@ def breakdown_chart(route):
         marker=dict(color=[s["color"] for s in STATUS.values()], cornerradius=4), width=0.4,
         text=[f"{km:.1f} km · {pct:.0f}%" for km, pct in zip(data["km"], data["pct"])],
         textposition="outside", textfont_color=INK, cliponaxis=False, hoverinfo="skip"))
-    _layout(fig, 190, showgrid=False, showticklabels=False, range=[0, data["km"].max() * 1.2])
+    # The room on the right keeps the labels on a phone screen.
+    _layout(fig, 190, showgrid=False, showticklabels=False, range=[0, data["km"].max() * 1.7])
     fig.update_yaxes(autorange="reversed")
     return fig
 

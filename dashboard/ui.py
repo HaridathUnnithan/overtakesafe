@@ -5,7 +5,8 @@ import pandas as pd
 import streamlit as st
 
 import audit_report
-from routes import RESULTS_DIR, SAMPLE_DIR, STATUS, RouteError, load_route, segments_path
+from routes import (RESULTS_DIR, SAMPLE_DIR, STATUS, RouteError, load_route, segments_path,
+                    street_view_looks)
 from speed_rule import TABLE_PATH
 
 
@@ -75,6 +76,10 @@ def page_header(route, title):
     if route.is_sample:
         st.warning("**Sample data.** Invented values for building the dashboard, not a real road assessment. "
                    "The line does not follow the real highway.", icon="🧪")
+    else:
+        unchecked = "" if street_view_looks(route) else "This route has not been validated. "
+        st.caption(f"{unchecked}A first screening worked out from map and terrain data. An engineer must check "
+                   "each stretch on site.")
     for message in route.warnings:
         st.warning(message, icon="⚠️")
 

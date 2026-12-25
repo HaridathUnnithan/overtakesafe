@@ -7,3 +7,6 @@ secondaryBackgroundColor = "#f5f6f7"
 
 [browser]
 gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"   # hides the Deploy button and developer menu

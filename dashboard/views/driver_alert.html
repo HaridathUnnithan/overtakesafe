@@ -6,8 +6,9 @@
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.4 "Source Sans 3", "Source Sans Pro", "Segoe UI", sans-serif; color: #191919; }
-  #stage { position: relative; height: 620px; border-radius: 8px; overflow: hidden; background: #ddd; }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; font: 15px/1.4 "Source Sans 3", "Source Sans Pro", "Segoe UI", sans-serif; color: #191919; }
+  #stage { position: relative; flex: 1; min-height: 0; border-radius: 8px; overflow: hidden; background: #ddd; }
   #map { position: absolute; inset: 0; }
   #banner {
     position: absolute; z-index: 1000; top: 12px; left: 64px; right: 64px; padding: 14px 20px;
@@ -35,6 +36,16 @@
   .car { font-size: 0; }
   .car div { width: 24px; height: 24px; border-radius: 50%; background: #2370cd; border: 4px solid #fff;
              box-shadow: 0 0 0 2px #191919; }
+  @media (max-width: 600px) {
+    #banner { top: 8px; left: 8px; right: 8px; padding: 10px 12px; gap: 8px; border-left-width: 8px; }
+    #icon { font-size: 28px; min-width: 24px; }
+    #title { font-size: 20px; }
+    #detail { font-size: 15px; }
+    #hud { left: 8px; gap: 6px; }
+    .tile { padding: 6px 9px; }
+    .tile span { font-size: 12px; }
+    .tile b { font-size: 17px; white-space: nowrap; }
+  }
 </style>
 </head>
 <body>

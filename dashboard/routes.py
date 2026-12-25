@@ -10,6 +10,7 @@ REPO = Path(__file__).resolve().parent.parent
 RESULTS_DIR = REPO / "results"
 SAMPLE_DIR = REPO / "sample_results"
 CHECK_SHEET = REPO / "report" / "validation.csv"
+WORST_TEN_SHEET = REPO / "report" / "worst_ten_check.csv"
 FIRST_ROUTE = "NH744"       # the route the dashboard opens on, if it is there
 
 SEGMENT_FIELDS = [
@@ -63,13 +64,25 @@ def find_routes():
     return {}
 
 
-def check_started(route):
-    """True when report/validation.csv has at least one answer for this route."""
-    if route.is_sample or not CHECK_SHEET.exists():
-        return False
-    with CHECK_SHEET.open(encoding="utf-8-sig", newline="") as f:
-        return any((row.get("seg_id") or "").startswith(f"{route.id}_") and (row.get("match") or "").strip()
-                   for row in csv.DictReader(f))
+def _sheet_rows(path, route):
+    """The rows of a check sheet that belong to this route."""
+    if route.is_sample or not path.exists():
+        return []
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        return [row for row in csv.DictReader(f) if (row.get("seg_id") or "").startswith(f"{route.id}_")]
+
+
+def check_progress(route):
+    """(rows in report/validation.csv, rows a person has answered, rows an AI has answered)."""
+    rows = _sheet_rows(CHECK_SHEET, route)
+    answered = [row for row in rows if (row.get("match") or "").strip()]
+    by_ai = sum("(AI)" in (row.get("checked_by") or "") for row in answered)
+    return len(rows), len(answered) - by_ai, by_ai
+
+
+def street_view_looks(route):
+    """{seg_id: (view, what was seen)} from the look by eye at the worst spots. Nothing was measured."""
+    return {row["seg_id"]: (row["view"], row["seen"]) for row in _sheet_rows(WORST_TEN_SHEET, route)}
 
 
 def segments_path(summary_path):

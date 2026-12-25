@@ -5,3 +5,5 @@ folium>=0.20,<2
 streamlit-folium>=0.25,<1
 # Only for make_sample_routes.py
 numpy>=1.26,<3
+# For the audit report button
+-r ../report/requirements.txt

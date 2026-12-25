@@ -4,7 +4,7 @@ Streamlit app that shows where overtaking is unsafe on a two-lane highway.
 
 ## Run it
 
-From the repo root, with Python 3.10 or newer:
+From the repo root, with Python 3.12 or newer:
 
 ```bash
 python -m venv .venv
@@ -57,7 +57,7 @@ not verified. The other pages show the engine's own results at design speed.
 ## Audit report button
 
 The sidebar shows **Make audit report (PDF)** when `report/make_report.py` exists, and hides it otherwise.
-It needs that folder's packages too: `pip install -r report/requirements.txt`. The button runs
+`dashboard/requirements.txt` installs that folder's packages too. The button runs
 
 ```bash
 python -m report.make_report --route <route_id> --data <results or sample_results> --out <temporary file>
@@ -70,6 +70,13 @@ For real results it adds `--basemap`. It leaves out `--validation`, so for the f
 
 Tick **Voice alerts**, press **Skip to next slow-down**, then **Play**. Pace 1× is real driving speed.
 Speech uses the browser's own voices, so check the sound on the computer you record with.
+
+## Put it online (Streamlit Community Cloud)
+
+Deploy `dashboard/app.py` with Python 3.12 from a repository you own. Collaborators cannot deploy someone else's
+repository, so fork it first. The theme is in `.streamlit/config.toml` at the repo root, because the host only reads it there.
+After a change to `main`, press **Sync fork** on GitHub. The app goes to sleep after 12 hours without visitors, and any
+visitor can wake it with one button.
 
 ## Files
 
