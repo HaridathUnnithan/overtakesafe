@@ -57,8 +57,9 @@ For a steady bend this is the textbook formula `2 R acos(1 - m / R)`, with radiu
 
 ## Limits
 
-- **It has no accuracy figure yet.** The team looked at the 10 worst NH 744 spots by eye in Street View: 7 were clearly blocked, 1
-  partly open, 1 unclear and 1 open, which is a false alarm (km 17.7). NH 183 has not been checked.
+- **It has no accuracy figure yet.** Claude (AI) looked at the 10 worst NH 744 spots by eye in Street View: 7 were clearly blocked, 1
+  partly open, 1 unclear and 1 open, which is a false alarm (km 17.7). No person has checked a spot yet. NH 183 has not been
+  checked at all.
 - **It does not see individual trees, walls, buildings or parked vehicles**, so the real view can be shorter.
 - **It can miss small crests**, because the terrain data has one height per 30 m.
 - **It does not model night, rain or fog.**
