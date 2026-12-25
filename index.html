@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OvertakeSafe: see the road before you overtake</title>
+<meta name="description" content="OvertakeSafe finds stretches of two-lane hill road where a driver cannot see far enough to stop or to overtake. A screening tool, to be checked on site.">
+<meta name="theme-color" content="#0d141c">
+<link rel="icon" href="site/icon.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<link rel="stylesheet" href="mobile/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="site/front.css">
+</head>
+<body>
+<section class="hero">
+  <div id="map" role="img" aria-label="Map of the road, coloured by how far a driver can see"></div>
+  <div class="shade"></div>
+
+  <header>
+    <a class="brand" href="./"><img src="site/icon.svg" alt="" width="34" height="34">OvertakeSafe</a>
+    <div id="roads" role="group" aria-label="Road">
+      <button data-road="NH744" aria-pressed="true">NH 744</button>
+      <button data-road="NH183" aria-pressed="false">NH 183</button>
+    </div>
+    <a class="button" href="https://overtakesafe.streamlit.app">Open the dashboard</a>
+  </header>
+
+  <div class="claim">
+    <h1 aria-live="polite">At <span id="kmph">50</span> km/h, drivers can’t see far enough to stop on <em><span id="redKm">18.2</span> km</em> of this road.</h1>
+    <p><span id="roadName">NH 744 Punalur–Aryankavu</span>, <span id="roadKm">32.9</span> km. Estimated from map and terrain data. Screening only, check on site. <b id="unvalidated" hidden>Not validated.</b></p>
+  </div>
+
+  <div class="console">
+    <label class="speed" for="speed">
+      <span>Drive at</span>
+      <output id="speedOut" for="speed">50 km/h</output>
+      <input id="speed" type="range" min="40" max="80" step="5" value="50">
+      <span class="ends"><i>40</i><i>80</i></span>
+    </label>
+    <div class="road">
+      <ul id="legend"></ul>
+      <canvas id="strip" tabindex="0" role="slider" aria-label="Place on the road" aria-valuemin="0"></canvas>
+      <div class="ends"><i>Start</i><span id="hint">Tap anywhere on the road</span><i id="endKm">End</i></div>
+    </div>
+  </div>
+</section>
+
+<section class="view">
+  <h2>What the driver sees at <span id="spotKm">km 5.6</span></h2>
+  <p class="lead" id="spotText"></p>
+  <div id="scale"></div>
+  <p class="small" id="spotNote"></p>
+</section>
+
+<section class="tools">
+  <a class="tool wide" href="https://overtakesafe.streamlit.app/driver-alert">
+    <img src="site/driver-alert.webp" alt="Driver alert showing a red warning over a map of the road" width="1360" height="860" loading="lazy">
+    <h3>Driver alert</h3>
+    <p>Ride along the road and hear the warning before each sharp bend. A simulation.</p>
+  </a>
+  <a class="tool phone" href="mobile/">
+    <img src="site/phone.webp" alt="Phone page showing a countdown to a sharp bend" width="600" height="1221" loading="lazy">
+    <h3>Phone page</h3>
+    <p>The same warnings on a phone, by GPS or a replayed drive. A prototype, not for real driving.</p>
+  </a>
+  <a class="tool" href="https://overtakesafe.streamlit.app/worst-spots">
+    <img src="site/worst.webp" alt="Table of the ten worst spots with a recommended fix for each" width="1000" height="640" loading="lazy">
+    <h3>Worst 10 spots</h3>
+    <p>Where to send an engineer first, with a low-cost fix to consider at each one.</p>
+  </a>
+  <a class="tool" id="pdf" href="report/pdf/NH744_audit.pdf">
+    <img src="site/report.webp" alt="First page of the audit report" width="1000" height="640" loading="lazy">
+    <h3>Audit report (PDF)</h3>
+    <p>The whole road on paper, for the office that has to act on it.</p>
+  </a>
+</section>
+
+<section class="limits">
+  <h2>What it can’t tell you</h2>
+  <ul>
+    <li><b>It measures view, not crashes.</b> Red means the view is short, not that a crash will happen there.</li>
+    <li><b>It doesn’t see trees or buildings.</b> It works from road shape and 30 m terrain data, which misses small crests.</li>
+    <li><b>It assumes 5 m of clear space beside every bend.</b> At km 17.7 on NH 744 the ground looks open, so that red spot is likely a false alarm.</li>
+    <li><b>The check against the real road isn’t finished.</b> There is no accuracy figure yet, and an engineer must check every stretch on site before any work.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Sight distances: IRC:73-2023, Tables 5.2 and 5.3. Road data and map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps. Map library: Leaflet. Typeface: Overpass (OFL). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+  <p>Built by the team with help from Claude (Anthropic). <a href="https://overtakesafe.streamlit.app/method">Method and credits</a> · <a href="https://github.com/HaridathUnnithan/overtakesafe">Code on GitHub</a></p>
+</footer>
+<script src="mobile/vendor/leaflet/leaflet.js"></script>
+<script type="module" src="site/front.js"></script>
+</body>
+</html>
