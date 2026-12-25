@@ -8,7 +8,7 @@ PDF audit report and Street View validation. Owner: Lakshmi Nandana.
 | `validation.py` | Makes the checking sheet, then works out the match % |
 | `validation.csv` | The 35 chosen NH744 segments. `checked_by` says who did each one, `saw_prediction` whether they already knew our answer |
 | `pdf/` | The finished PDFs for NH744 and NH183 |
-| `worst_ten_check.csv` | The team's quick look at the ten worst NH744 spots, by eye. Not part of the match % |
+| `worst_ten_check.csv` | A quick look by Claude (AI) at the ten worst NH744 spots, by eye. Not part of the match % |
 | `unit_costs.csv` | Rates behind the rough costs. Edit these when you have PWD rates |
 | `clearance_runs.csv` | Red length from an extra engine run with 3 m of clear view. The 8 m figure comes from `results/<route>_clearance.csv`. Either is left out of the PDF if it no longer fits the results |
 | `route_data.py` | Shared loading and segment helpers |

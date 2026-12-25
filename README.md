@@ -194,7 +194,7 @@ Add a block with its number, start and end under `routes` in `engine/config.yaml
 | [OpenStreetMap](https://www.openstreetmap.org/copyright), through [Overture Maps](https://docs.overturemaps.org/guides/transportation/) | Road line | © OpenStreetMap contributors, Open Database License (ODbL) |
 | [Copernicus DEM GLO-30](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) | Terrain heights | Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved |
 | OpenStreetMap and [OpenTopoMap](https://opentopomap.org) tiles | Map backgrounds | © OpenStreetMap contributors (ODbL); OpenTopoMap style CC-BY-SA |
-| Google Street View | Manual checks only, viewed online and not copied here | © Google |
+| Google Street View | Checks by eye only, viewed online and not copied here | © Google |
 | IRC codes | Required distances and marking limits | Indian Roads Congress, cited in [docs/standards.md](docs/standards.md) |
 
 ### Data credits
@@ -214,7 +214,7 @@ Every crash, cost and research source is linked in [docs/evidence.md](docs/evide
 ### AI credit
 
 Built by the team with help from **Claude**, an AI assistant by Anthropic. It helped write the code, and helped research, draft
-and check the documents, including this README. It also did part of the Street View check, as marked in
+and check the documents, including this README. It also did all the Street View checks so far, as marked in
 [report/validation.csv](report/validation.csv). The sight distances themselves come from the engine's geometry and the IRC
 table, not from an AI model. The team is responsible for everything here.
 
@@ -251,20 +251,20 @@ amber stretches are expected there. The more useful finding is where the road is
 
 **We do not have an accuracy figure yet.** The checks so far used Street View, not a site visit.
 
-**NH 744, the 10 worst spots.** The team looked at these by eye in Google Street View, on blurry, undated images. Nothing was
+**NH 744, the 10 worst spots.** Claude, an AI, looked at these by eye in Google Street View, on blurry, undated images. Nothing was
 measured, and the worst 10 are not a random sample. All 10 are real bends.
 
-| What the team saw | Spots | Where (km) |
+| What it saw | Spots | Where (km) |
 |---|---:|---|
 | View clearly blocked | 7 | 1.6, 2.6, 3.3, 3.6, 5.6, 19.1, 21.9 |
 | Partly open | 1 | 19.7 |
 | Unclear | 1 | 18.1 |
 | **Open, so a false alarm** | 1 | 17.7 |
 
-**NH 744, the measured check: unfinished.** 17 of 35 chosen segments are done. All 17 were marked as matching, but Claude, not a
-person, did them, and it had already seen the predictions. Its distances can be off by about a quarter. We therefore do not
-count this as validation. The rows are in [report/validation.csv](report/validation.csv) and the method is in
-[report/README.md](report/README.md).
+**NH 744, the measured check: not done by a person yet.** Claude read all 35 chosen segments in Street View and marked 34 as
+matching. For 17 of them it had already seen the predictions, and its distances can be off by about a quarter. No person has
+checked any of the 35, so we do not count this as validation. The rows are in
+[report/validation.csv](report/validation.csv) and the method is in [report/README.md](report/README.md).
 
 **NH 183: not checked at all.**
 
@@ -310,9 +310,9 @@ Section 4 has the command to run each tool from this repository.
 
 ## 8. Team
 
-| Member | Built |
+| Member | Planned role |
 |---|---|
-| Hari | Repo owner and engine lead: set the engine's design and data contract, and directed its development with Claude, which wrote the code. See [engine/ABOUT.md](engine/ABOUT.md) |
-| Gokul | Dashboard: map, speed slider, worst spots and driver-alert simulation |
-| Lakshmi Nandana | PDF audit report, Street View validation and live phone mode |
-| Lakshmi Nandakumar | IRC standards, crash and cost evidence, idea document, pitch deck and this README |
+| Hari | Engine: sight-distance calculation and data format |
+| Gokul | Dashboard: map, speed slider and driver alert |
+| Lakshmi Nandana | Report: PDF audit report and road checks |
+| Lakshmi Nandakumar | Research: IRC standards, evidence, idea document and deck |

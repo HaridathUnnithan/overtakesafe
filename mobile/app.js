@@ -66,6 +66,9 @@ async function load() {
   if (folder === "sample_results") {
     $("badge").textContent = "FAKE SAMPLE DATA";
     $("badge").hidden = false;
+  } else if (/^not validated/i.test(summary?.validation?.notes ?? "")) {
+    $("badge").textContent = "NOT VALIDATED";
+    $("badge").hidden = false;
   }
   if (table.values_verified !== true) $("notes").append(" IRC distances are not verified yet.");
 }

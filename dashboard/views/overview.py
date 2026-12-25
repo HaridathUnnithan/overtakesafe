@@ -27,16 +27,16 @@ def show(route):
 
 def headline_cards(route):
     s = route.summary
-    length, no_overtaking, ssd, advisory = st.columns(4)
-    length.metric("Length", f"{s['length_km']:.1f} km", border=True)
+    cards = st.container(horizontal=True)       # wraps to two rows when the window is narrow
+    cards.metric("Length", f"{s['length_km']:.1f} km", border=True)
     meaning = pct_meaning(route)
-    no_overtaking.metric(
+    cards.metric(
         "No-overtaking share", f"{s['pct_no_overtaking']:.1f}%", border=True,
         help="Share of the route where the visible distance is shorter than the overtaking sight distance."
              + (f" Counts {meaning}." if meaning else ""))
-    ssd.metric("Cannot-stop-in-time spots", s["n_ssd_deficit_spots"], border=True,
+    cards.metric("Cannot-stop-in-time spots", s["n_ssd_deficit_spots"], border=True,
                help="Places where a driver at design speed cannot see far enough to stop (SSD deficit).")
-    advisory.metric("Advisory-speed spots", s["n_advisory_speed_spots"], border=True,
+    cards.metric("Advisory-speed spots", s["n_advisory_speed_spots"], border=True,
                     help="Places that need a lower posted advisory speed.")
 
 
