@@ -1,7 +1,7 @@
 """The ten spots where drivers are furthest short of the view they need."""
 import streamlit as st
 
-from routes import STATUS, worst_spots
+from routes import STATUS, street_view_looks, worst_spots
 from ui import chainage, page_header
 from views.segment import show_segment
 
@@ -14,6 +14,11 @@ def show(route):
         return
     st.markdown("Ranked by shortfall: the distance needed to overtake minus the distance the driver can see. "
                 "Spots are at least 300 m apart, so one bend is listed once. Select a row for details.")
+    looks = street_view_looks(route)
+    for i, spot in enumerate(spots.itertuples(), start=1):
+        if looks.get(spot.seg_id, ("",))[0] == "open":
+            st.warning(f"Row {i} (Km {chainage(spot.chainage_start_m)}) is a likely false alarm: "
+                       "the view there looks open in Street View.", icon=":material/visibility:")
     table = spots.assign(
         rank=range(1, len(spots) + 1), where=spots["chainage_start_m"].map(chainage),
         label=[f"{STATUS[s]['icon']} {STATUS[s]['label']}" for s in spots["status"]],

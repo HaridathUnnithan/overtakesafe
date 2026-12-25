@@ -110,15 +110,26 @@ class RouteTests(unittest.TestCase):
             (real / f"{name}_summary.json").touch()
         self.assertEqual(list(routes.find_routes()), ["NH744", "NH183", "NH85", "T"])
 
-    def test_check_started_needs_an_answer_for_this_route(self):
+    def test_check_progress_counts_this_route_and_keeps_ai_apart(self):
         route = routes.load_route(write_route(self.dir))
         old = routes.CHECK_SHEET
         self.addCleanup(lambda: setattr(routes, "CHECK_SHEET", old))
         routes.CHECK_SHEET = self.dir / "validation.csv"
-        self.assertFalse(routes.check_started(route))
-        for answers, expected in (("T_0,\nT2_0,yes\n", False), ("T_0,\nT_1,no\n", True)):
-            routes.CHECK_SHEET.write_text("seg_id,match\n" + answers, encoding="utf-8")
-            self.assertEqual(routes.check_started(route), expected)
+        self.assertEqual(routes.check_progress(route), (0, 0, 0))
+        routes.CHECK_SHEET.write_text(
+            "seg_id,match,checked_by\nT_0,,\nT_1,no,Claude (AI)\nT_2,yes,Asha\nT2_0,yes,Asha\n", encoding="utf-8")
+        self.assertEqual(routes.check_progress(route), (3, 1, 1))
+
+    def test_street_view_looks_are_for_this_route_and_never_for_samples(self):
+        route = routes.load_route(write_route(self.dir))
+        old = routes.WORST_TEN_SHEET
+        self.addCleanup(lambda: setattr(routes, "WORST_TEN_SHEET", old))
+        routes.WORST_TEN_SHEET = self.dir / "worst_ten_check.csv"
+        self.assertEqual(routes.street_view_looks(route), {})
+        routes.WORST_TEN_SHEET.write_text("seg_id,view,seen\nT_1,open,Field\nT2_0,blocked,Tree\n", encoding="utf-8")
+        self.assertEqual(routes.street_view_looks(route), {"T_1": ("open", "Field")})
+        route.is_sample = True
+        self.assertEqual(routes.street_view_looks(route), {})
 
     def test_committed_samples_match_the_contract(self):
         paths = sorted(routes.SAMPLE_DIR.glob("*_summary.json"))

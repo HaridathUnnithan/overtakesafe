@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from routes import STATUS, estimated_profile
+from routes import STATUS, estimated_profile, street_view_looks
 from ui import chainage, number, radius, swatch
 
 INK, MUTED, GRID, BLUE, GREY = "#191919", "#666666", "#e6e6e6", "#257de0", "#b4b4b4"
@@ -24,6 +24,7 @@ def show_segment(route, seg_id, speed=None):
     advisory.metric("Advisory speed", seg.advisory_text.replace(" (not needed)", ""), border=True)
 
     st.info(f"**{fix_label(seg, speed)}:** {seg.recommendation}", icon=":material/construction:")
+    street_view_note(route, seg_id)
     grade = "not given" if pd.isna(seg.grade_pct) else f"{seg.grade_pct:+.1f}%"
     st.markdown(
         f"Curve radius: **{radius(seg.curve_radius_m)}** · Grade: **{grade}** · "
@@ -34,6 +35,18 @@ def show_segment(route, seg_id, speed=None):
     st.caption("The height profile is **estimated** by adding up each segment's grade, so it shows shape, not "
                "surveyed elevation. Heights are relative to the start of this segment. "
                "The shaded band is the segment. Bars start there and are drawn towards the end of the route.")
+
+
+def street_view_note(route, seg_id):
+    """What Street View shows at this spot, if anyone looked. A false alarm must be hard to miss."""
+    view, seen = street_view_looks(route).get(seg_id, (None, None))
+    if view == "open":
+        st.warning(f"**Likely false alarm.** In Street View the view here looks open: {seen}. The tool assumes the "
+                   "same narrow clear space beside every bend, so the distance above is too short.",
+                   icon=":material/visibility:")
+    elif view:
+        st.caption(f"In Street View the view here looks {view}: {seen}. Judged by eye, not measured."
+                   if view != "unclear" else f"Street View was not clear here: {seen}.")
 
 
 def fix_label(seg, speed):

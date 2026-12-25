@@ -1,4 +1,6 @@
 """OvertakeSafe dashboard. Run from the repo root: streamlit run dashboard/app.py"""
+from pathlib import Path
+
 import streamlit as st
 
 from routes import find_routes
@@ -6,6 +8,7 @@ from ui import pick_route, report_button
 from views import driver_alert, method, overview, route_map, worst_spots
 
 st.set_page_config(page_title="OvertakeSafe", page_icon="🛣️", layout="wide")
+st.logo(Path(__file__).with_name("logo.svg"), size="large")
 
 available = find_routes()
 if not available:
