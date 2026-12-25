@@ -27,8 +27,8 @@ def show_segment(route, seg_id, speed=None):
     street_view_note(route, seg_id)
     grade = "not given" if pd.isna(seg.grade_pct) else f"{seg.grade_pct:+.1f}%"
     st.markdown(
-        f"Curve radius: **{radius(seg.curve_radius_m)}** · Grade: **{grade}** · "
-        f"Design speed: **{number(seg.design_speed_kmph, 'km/h')}** · Confidence: **{seg.confidence}**")
+        f"Curve radius: **{radius(seg.curve_radius_m)}** &ensp; Grade: **{grade}** &ensp; "
+        f"Design speed: **{number(seg.design_speed_kmph, 'km/h')}** &ensp; Confidence: **{seg.confidence}**")
 
     st.markdown("**Road profile and sight distance around this segment**")
     st.plotly_chart(profile_chart(route, seg), config={"displayModeBar": False}, key=f"profile-{seg_id}")

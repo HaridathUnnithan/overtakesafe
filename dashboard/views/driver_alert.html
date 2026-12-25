@@ -262,7 +262,7 @@ $("play").onclick = () => setPlaying(!playing);
 $("next").onclick = () => { const m = nextSkip(); if (m !== undefined) jump(m); };
 for (const spot of jumps) {
   const button = document.createElement("button");
-  button.textContent = `Km ${(spot.start / 1000).toFixed(1)} · ${spot.see} m`;
+  button.textContent = `Km ${(spot.start / 1000).toFixed(1)}: ${spot.see} m`;
   button.title = `A driver can see ${spot.see} m here`;
   button.onclick = () => jump(Math.max(START, spot.start - 150));
   $("jumps").append(button);

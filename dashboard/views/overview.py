@@ -105,7 +105,7 @@ def share_chart(parts):
         if km:
             fig.add_bar(x=[km], y=[""], orientation="h", width=0.8, name=s["label"], hoverinfo="skip",
                         marker=dict(color=s["color"], line=dict(color=CARD, width=2)),
-                        text=[f"{km:.1f} km · {pct:.0f}%"], textposition="inside", insidetextanchor="middle",
+                        text=[f"{km:.1f} km ({pct:.0f}%)"], textposition="inside", insidetextanchor="middle",
                         textangle=0, textfont=dict(size=16, color="white" if status == "ssd_deficit" else "#142b45"))
     _layout(fig, 64, showgrid=False, showticklabels=False, range=[0, parts["km"].sum()])
     fig.update_layout(barmode="stack")
