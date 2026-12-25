@@ -7,13 +7,16 @@ const WORDING = {
     headline: (dist) => `No overtaking for next ${dist}`,
     long: "No overtaking here",
   },
-  red: { headline: (cause, kmph) => `Blind ${cause} – slow to ${kmph} km/h` },
+  red: { headline: (cause, kmph) => `${cause}: slow to ${kmph} km/h` },
+  redAhead: { headline: (cause, dist) => `${cause} in ${dist}`, detail: (kmph) => `Slow to ${kmph} km/h. Do not start overtaking.` },
 };
-const COLOURS = { overtake_ok: "#1e9e50", no_overtaking: "#ffb300", ssd_deficit: "#d32f2f" };
+const COLOURS = { overtake_ok: "#16a34a", no_overtaking: "#f59e0b", ssd_deficit: "#dc2626" }; // the same as the dashboard;
 
 const MAX_ACCURACY_M = 50; // a worse fix could be on another bend
 const OFF_ROUTE_M = 40;
 const LONG_STRETCH_M = 2000; // beyond this the distance is left out: it means little to a driver
+const ROADS = ["NH744", "NH183"]; // the buttons at the top
+const COUNTDOWN_M = 300; // count down to the next red stretch from here: our own choice, not an IRC distance
 const RED_AHEAD_M = 1000; // amber also mentions the next red stretch when it is this close
 const LOST_AFTER_MS = 10000; // no fix for this long while moving: stop showing a colour
 const SPEED_HOLD_MS = 2000; // judge by the highest speed in this window, so the colour does not flicker
@@ -63,6 +66,7 @@ async function load() {
   table = R.checkTable(shared);
 
   $("route").textContent = summary?.route_name ?? route;
+  if (ROADS.includes(route)) showRoads(route);
   if (folder === "sample_results") {
     $("badge").textContent = "FAKE SAMPLE DATA";
     $("badge").hidden = false;
@@ -71,6 +75,19 @@ async function load() {
     $("badge").hidden = false;
   }
   if (table.values_verified !== true) $("notes").append(" IRC distances are not verified yet.");
+}
+
+// Plain links, so a tap starts the other road afresh. Other settings in the address are kept.
+function showRoads(current) {
+  for (const road of ROADS) {
+    const a = document.createElement("a");
+    const query = new URLSearchParams(params);
+    query.set("route", road);
+    a.href = `?${query}`;
+    a.textContent = road.replace("NH", "NH ");
+    if (road === current) a.setAttribute("aria-current", "page");
+    $("roads").append(a);
+  }
 }
 
 // ---------- map ----------
@@ -84,7 +101,14 @@ function drawMap() {
   const latlngs = (s) => s.line.map((p) => [p.lat, p.lon]);
   L.polyline(segments.map(latlngs), { color: "#1d2326", weight: 11, interactive: false }).addTo(map);
   lines = segments.map((s) => L.polyline(latlngs(s), { weight: 7, interactive: false }).addTo(map));
-  marker = L.circleMarker([0, 0], { radius: 10, color: "#fff", weight: 4, fillColor: "#0b57d0", fillOpacity: 1, interactive: false });
+  marker = L.marker([0, 0], {
+    interactive: false, keyboard: false,
+    icon: L.divIcon({
+      className: "car", iconSize: [40, 40],
+      html: '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="18" fill="#fff"/>' +
+        '<path d="M20 6 31 31 20 25.5 9 31z" fill="#2563eb" stroke="#142b45" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    }),
+  });
   map.fitBounds(L.featureGroup(lines).getBounds(), { padding: [20, 20] });
   map.on("dragstart", () => { if (mode) setFollowing(false); });
   recolour(segments[0].design_speed_kmph);
@@ -156,46 +180,63 @@ function onFix(fix) {
     if (mode === "sim") note = "simulated";
     else if (testSpeed !== null) note = "test speed";
   }
+  turnMarker(hit.chainage);
   showSegment(seg, hit, speed, note);
+}
+
+// Point the arrow along the road, once the direction of travel is known.
+function turnMarker(chainage) {
+  const ahead = 15 * (track.direction || 1);
+  const a = R.pointAt(segments, chainage), b = R.pointAt(segments, Math.min(simEnd(), Math.max(simStart(), chainage + ahead)));
+  const x = (b.lon - a.lon) * Math.cos((a.lat * Math.PI) / 180), y = b.lat - a.lat;
+  if (x || y) marker.getElement().firstElementChild.style.transform = `rotate(${(Math.atan2(x, y) * 180) / Math.PI}deg)`;
 }
 
 const metres = (m) => (m < 995 ? `${Math.max(10, Math.ceil(m / 10) * 10)} m` : `${(Math.ceil(m / 100) / 10).toFixed(1)} km`);
 
 const spokenDistance = (text) => text.replace(/ m$/, " metres").replace(/ km$/, " kilometres");
-const causeOf = ({ vertical_sd_m: v, horizontal_sd_m: h }) => (v < h ? "crest" : h < v ? "curve" : "curve/crest");
+const causeOf = ({ vertical_sd_m: v, horizontal_sd_m: h }) => (v < h ? "Sharp crest" : h < v ? "Sharp bend" : "Bend or crest");
 
 function showSegment(seg, hit, speed, note) {
   const state = R.statusAt(table, seg.available_sd_m, speed);
   const ahead = R.noOvertakingFor(table, segments, hit.index, hit.chainage, speed, track.direction);
   const isLong = ahead.metres > LONG_STRETCH_M;
   const noOvertaking = (toText) => (isLong ? WORDING.amber.long : WORDING.amber.headline(toText(metres(ahead.metres))));
-  let headline, detail, say = null, limit = null;
-  if (state === "overtake_ok") {
+  const red = state === "ssd_deficit" ? null : R.nextRed(table, segments, hit.index, hit.chainage, speed, track.direction);
+  let headline, detail, say = null, limit = null, shown = state;
+  if (red && red.metres <= COUNTDOWN_M) {
+    shown = "red_ahead";
+    limit = R.advisorySpeed(table, red.segment.available_sd_m);
+    const cause = causeOf(red.segment);
+    headline = WORDING.redAhead.headline(cause, metres(red.metres));
+    detail = WORDING.redAhead.detail(limit);
+    say = `${cause} ahead. Slow to ${limit}.`;
+  } else if (state === "overtake_ok") {
     ({ headline, detail } = WORDING.green);
   } else if (state === "no_overtaking") {
     headline = noOvertaking((d) => d);
     say = noOvertaking(spokenDistance);
-    detail = `You can see about ${seg.available_sd_m} m. Overtaking at ${speed} km/h needs ${Math.ceil(R.osd(table, speed))} m.`;
-    const red = R.nextRed(table, segments, hit.index, hit.chainage, speed, track.direction);
+    detail = `Overtaking at ${speed} km/h needs ${Math.ceil(R.osd(table, speed))} m.`;
     if (red && red.metres <= RED_AHEAD_M) {
-      detail += ` Blind ${causeOf(red.segment)} in ${metres(red.metres)}: slow to ${R.advisorySpeed(table, red.segment.available_sd_m)} km/h.`;
+      detail += ` ${causeOf(red.segment)} in ${metres(red.metres)}: slow to ${R.advisorySpeed(table, red.segment.available_sd_m)} km/h.`;
     }
   } else {
     limit = R.advisorySpeed(table, seg.available_sd_m);
     const cause = causeOf(seg);
     headline = WORDING.red.headline(cause, limit);
-    detail = `${noOvertaking((d) => d)}. You can see about ${seg.available_sd_m} m.`;
-    say = `Blind ${cause.replace("/", " or ")}. Slow to ${limit}.`;
+    detail = `${noOvertaking((d) => d)}.`;
+    say = `${cause}. Slow to ${limit}.`;
   }
   if (state !== "overtake_ok" && ahead.toRouteEnd && !isLong) detail += ` The mapped route ends in ${metres(ahead.metres)}.`;
   if (seg.confidence === "low") detail += " Low-confidence data here.";
 
-  setBanner(state, headline, detail);
+  setBanner(shown, headline, detail);
   $("speed").textContent = speed;
   $("speedNote").textContent = note;
+  $("view").textContent = `${seg.available_sd_m} m`;
   $("place").textContent = `km ${(hit.chainage / 1000).toFixed(2)}`;
   recolour(speed);
-  considerVoice(state, limit, say);
+  considerVoice(shown, limit, say);
 }
 
 function setBanner(state, headline, detail) {
@@ -208,7 +249,8 @@ function setBanner(state, headline, detail) {
 function showNothing(headline, detail) {
   setBanner("unknown", headline, detail);
   $("speed").textContent = "–";
-  $("speedNote").textContent = $("place").textContent = "";
+  $("speedNote").textContent = "";
+  $("view").textContent = $("place").textContent = "–";
   considerVoice("unknown", null, null);
 }
 
@@ -228,6 +270,8 @@ function speak(text) {
 
 // Speaks on entering amber or red, and again inside red when the next bend is much tighter.
 function considerVoice(state, limit, text) {
+  // Reaching the bend just announced is not news, unless it is tighter than announced.
+  if (state === "ssd_deficit" && spoken.state === "red_ahead" && limit >= spoken.limit) spoken.state = state;
   if (state === spoken.state && limit > spoken.limit) spoken.limit = limit; // an easier bend: compare the next one with this
   const isNew = state !== spoken.state || (limit !== null && limit <= spoken.limit - VOICE_LIMIT_DROP);
   if (!isNew) { pending = null; return; }

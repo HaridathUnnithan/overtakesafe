@@ -34,12 +34,13 @@ real highways. Do not quote them as findings.
 
 ## Pages
 
-- **Overview**: route picker, headline numbers, length in each status, and where each status sits along the route.
+- **Overview**: the coloured map with the headline numbers, the share of each colour, the three shortest views and the low-cost fixes.
 - **Map**: segments coloured by status at the speed set on the slider (40 to 100 km/h, starting at design speed). Click one for sight distances, curve radius, grade, recommendation and confidence, with its road profile below the map.
 - **Worst 10 spots**: ranked by overtaking sight distance needed minus available. A segment within 300 m
-  of a worse one counts as the same spot. Select a row for its details.
+  of a worse one counts as the same spot. Select a row for its details, or show the spot on the map.
 - **Driver alert**: a car drives the route and gets banners, and optional spoken alerts, for no-overtaking zones
-  and slow-downs. A simulation, not a navigation aid.
+  and slow-downs. It counts down to the next red stretch from 300 m, which is our own choice and not an IRC value
+  (`COUNTDOWN_M` in `alerts.py`). Buttons jump to the shortest views. A simulation, not a navigation aid.
 - **Method and credits**: assumptions, limitations and checks from the route's summary file, plus credits.
 
 The road profile is an estimate. The contract has no elevation field, so heights are added up from `grade_pct`.

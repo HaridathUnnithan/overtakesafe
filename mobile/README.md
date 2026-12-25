@@ -16,7 +16,7 @@ and the whole route recolour. Drag the position slider to jump to a spot, and us
 
 | Add to the address | Effect |
 |---|---|
-| `?route=NH744` | Which route to load (NH744 is the default) |
+| `?route=NH744` | Which route to load (NH744 is the default). The buttons at the top set this |
 | `?data=sample_results` | Force a folder. Otherwise `results/` is used, then `sample_results/` |
 | `?speed=80` | GPS mode only: pretend to drive at this speed |
 
@@ -51,7 +51,8 @@ Choose the root folder, not `/docs`, because the page reads `engine/` and `resul
   route's design speed is assumed.
 - **"No overtaking for next ___ m":** distance to the next green stretch, through any red in between. Beyond 2 km
   the banner and voice say "No overtaking here" instead.
-- **"Blind curve in ___ m":** a line on the amber banner when a red stretch starts within 1 km.
+- **"Sharp bend in ___ m":** a countdown on a red banner when a red stretch starts within 300 m. That distance is our own
+  choice, not an IRC value. Between 300 m and 1 km it is a line on the amber banner instead.
 - **"Slow to ___":** highest speed whose stopping distance fits, in steps of 5 km/h. Same answer as
   `engine/classify.py`, also below 40 km/h.
 - **Above the table's last row** the last slope continues. **Below its first overtaking distance** that distance
