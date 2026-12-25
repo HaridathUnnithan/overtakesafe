@@ -75,7 +75,7 @@ Speech uses the browser's own voices, so check the sound on the computer you rec
 ## Put it online (Streamlit Community Cloud)
 
 Deploy `dashboard/app.py` with Python 3.12 from a repository you own. Collaborators cannot deploy someone else's
-repository, so fork it first. The theme is in `.streamlit/config.toml` at the repo root, because the host only reads it there.
+repository, so fork it first. The dark theme is in `.streamlit/config.toml` at the repo root, because the host only reads it there.
 After a change to `main`, press **Sync fork** on GitHub. The app goes to sleep after 12 hours without visitors, and any
 visitor can wake it with one button.
 

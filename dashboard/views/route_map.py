@@ -120,10 +120,14 @@ def build_map(route, focus=None, wheel_zoom=True):
     # Dark casing under the colours keeps them readable on any base map.
     folium.PolyLine([[p[1], p[0]] for p in points], color="#05090d", weight=14, opacity=0.9,
                     interactive=False).add_to(m)
-    for point, label, side in ((points[0], "Start", "left"), (points[-1], "End", "right")):
+    for point, label, anchor in ((points[0], "Start", (60, 12)), (points[-1], "End", (-12, 12))):
         folium.CircleMarker(
             [point[1], point[0]], radius=6, color="#142b45", weight=2, fill=True, fill_color="#ffffff",
-            fill_opacity=1, tooltip=folium.Tooltip(label, permanent=True, direction=side)).add_to(m)
+            fill_opacity=1).add_to(m)
+        folium.Marker([point[1], point[0]], interactive=False, keyboard=False, icon=folium.DivIcon(
+            icon_size=(48, 24), icon_anchor=anchor,
+            html=f'<div style="font:700 13px/24px sans-serif;text-align:center;background:#fff;color:#142b45;'
+                 f'border-radius:5px">{label}</div>')).add_to(m)
     if focus:
         seg = route.segments[route.segments["seg_id"] == focus].iloc[0]
         bounds = [[min(p[1] for p in seg.coordinates) - 0.004, min(p[0] for p in seg.coordinates) - 0.004],
