@@ -15,7 +15,7 @@ STYLE = """<style>
 [data-testid="stMetric"], [class*="st-key-card"] {
   background: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .04); font-variant-numeric: tabular-nums;
 }
-[data-testid="stMainBlockContainer"] { padding-top: 3.5rem; max-width: 1280px; }
+[data-testid="stMainBlockContainer"] { padding-top: 3.5rem; max-width: 1760px; }
 [data-testid="stSidebarNav"]::before {
   content: "See the road before you overtake"; display: block; padding: 0 0 .75rem .5rem;
   font-size: .8rem; color: #64748b;
@@ -29,6 +29,8 @@ def use_style():
 
 
 def go_to(page):
+    # Streamlit forgets the Route box when a button switches page, so pick_route puts the choice back.
+    st.session_state["keep_route"] = st.session_state["route_id"]
     st.switch_page(st.session_state["pages"][page])
 
 
@@ -65,6 +67,9 @@ def pick_route(available):
             st.error(f"Route skipped. {message}")
         if not routes:
             st.stop()
+        kept = st.session_state.pop("keep_route", None)
+        if kept in routes:
+            st.session_state["route_id"] = kept
         chosen = st.selectbox("Route", list(routes), format_func=lambda r: routes[r].name, key="route_id")
     return routes[chosen]
 
