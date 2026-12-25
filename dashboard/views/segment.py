@@ -5,9 +5,9 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 from routes import STATUS, estimated_profile, street_view_looks
-from ui import chainage, number, radius, swatch
+from ui import CARD, GRID, INK, MUTED, chainage, number, radius, swatch
 
-INK, MUTED, GRID, BLUE, GREY = "#142b45", "#64748b", "#e2e8f0", "#2563eb", "#94a3b8"
+BLUE, GREY = "#60a5fa", "#64788c"
 WINDOW_M = 500
 
 
@@ -86,7 +86,7 @@ def profile_chart(route, seg):
                         hoverinfo="skip", row=2, col=1)
 
     # Shade the segment. Must follow the traces: Plotly skips panels that are still empty.
-    fig.add_vrect(x0=start, x1=end, fillcolor=STATUS[seg.status]["color"], opacity=0.25, line_width=0,
+    fig.add_vrect(x0=start, x1=end, fillcolor=STATUS[seg.status]["color"], opacity=0.35, line_width=0,
                   layer="below")
 
     # At least 20 m of height, so a gentle road does not look like a mountain.
@@ -94,7 +94,7 @@ def profile_chart(route, seg):
     ticks = [t for t in range(int(left // 200 * 200), int(right) + 1, 200) if t >= left]
     fig.update_layout(height=400, margin=dict(l=0, r=0, t=8, b=0), showlegend=False, barmode="overlay",
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                      font=dict(color=INK, size=14), hoverlabel=dict(bgcolor="white", font_color=INK))
+                      font=dict(color=INK, size=14), hoverlabel=dict(bgcolor=CARD, font_color=INK))
     fig.update_xaxes(range=[left, right], gridcolor=GRID, zeroline=False, fixedrange=True,
                      tickvals=ticks, ticktext=[chainage(t) for t in ticks], tickfont_color=MUTED)
     fig.update_xaxes(title="Chainage (km+m)", title_font_color=MUTED, row=2, col=1)

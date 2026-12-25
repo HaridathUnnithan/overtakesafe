@@ -10,7 +10,7 @@ from streamlit_folium import st_folium
 
 from routes import STATUS, status_breakdown, status_runs
 from speed_rule import at_speed, load_table
-from ui import chainage, number, page_header, radius, swatch
+from ui import MUTED, chainage, number, page_header, radius, swatch
 from views.segment import fix_label, show_segment
 
 LINE_WEIGHT = {"overtake_ok": 5, "no_overtaking": 6, "ssd_deficit": 8}
@@ -52,7 +52,7 @@ def show(route):
     km = status_breakdown(route)["km"]
     shown = st.pills("Show", list(STATUS), selection_mode="multi", default=list(STATUS),
                      format_func=lambda s: f"{STATUS[s]['icon']} {STATUS[s]['label']}", key="map_statuses")
-    st.markdown(" &emsp; ".join(f"{swatch(s)} <span style='color:#666'>{km[s]:.1f} km</span>" for s in STATUS),
+    st.markdown(" &emsp; ".join(f"{swatch(s)} <span style='color:{MUTED}'>{km[s]:.1f} km</span>" for s in STATUS),
                 unsafe_allow_html=True)
     if not shown:
         st.info("Pick at least one status to see it on the map.")
@@ -110,12 +110,15 @@ def build_map(route, focus=None, wheel_zoom=True):
 
     m = folium.Map(tiles=None, control_scale=True, zoom_control=True, zoom_snap=0.5,
                    scrollWheelZoom=wheel_zoom)
-    # Neither base map needs an API key. Slightly faded so the status colours stand out.
-    folium.TileLayer("OpenStreetMap", name="Street map", opacity=0.65).add_to(m)
-    folium.TileLayer("OpenTopoMap", name="Terrain map", opacity=0.65, show=False).add_to(m)
+    # Neither base map needs an API key. Both are drawn light, so a filter darkens them.
+    m.get_root().header.add_child(folium.Element(
+        "<style>.leaflet-container{background:#0d141c}.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) "
+        "saturate(.35) brightness(.85) contrast(.92)}</style>"))
+    folium.TileLayer("OpenStreetMap", name="Street map").add_to(m)
+    folium.TileLayer("OpenTopoMap", name="Terrain map", show=False).add_to(m)
 
-    # Pale casing under the colours keeps them readable on any base map.
-    folium.PolyLine([[p[1], p[0]] for p in points], color="#ffffff", weight=12, opacity=0.9,
+    # Dark casing under the colours keeps them readable on any base map.
+    folium.PolyLine([[p[1], p[0]] for p in points], color="#05090d", weight=14, opacity=0.9,
                     interactive=False).add_to(m)
     for point, label, side in ((points[0], "Start", "left"), (points[-1], "End", "right")):
         folium.CircleMarker(
@@ -125,7 +128,7 @@ def build_map(route, focus=None, wheel_zoom=True):
         seg = route.segments[route.segments["seg_id"] == focus].iloc[0]
         bounds = [[min(p[1] for p in seg.coordinates) - 0.004, min(p[0] for p in seg.coordinates) - 0.004],
                   [max(p[1] for p in seg.coordinates) + 0.004, max(p[0] for p in seg.coordinates) + 0.004]]
-        folium.PolyLine([[p[1], p[0]] for p in seg.coordinates], color="#142b45", weight=20, opacity=0.9,
+        folium.PolyLine([[p[1], p[0]] for p in seg.coordinates], color="#ffffff", weight=20, opacity=0.95,
                         interactive=False).add_to(m)
     folium.LayerControl(collapsed=True).add_to(m)
     KeepPageStill().add_to(m)

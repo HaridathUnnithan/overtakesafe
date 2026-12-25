@@ -1,24 +1,24 @@
 [theme]
-base = "light"
-primaryColor = "#2563eb"
-textColor = "#142b45"
-backgroundColor = "#f5f7fa"
-secondaryBackgroundColor = "#ffffff"
-borderColor = "#e2e8f0"
+base = "dark"
+primaryColor = "#3b82f6"
+textColor = "#f1f5f9"
+backgroundColor = "#0d141c"
+secondaryBackgroundColor = "#16212d"
+borderColor = "#2b3a4a"
 # Falls back to the system font when Google Fonts cannot be reached.
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap, sans-serif"
-headingFontSizes = ["2rem", "1.4rem", "1.15rem"]
-headingFontWeights = [700, 600, 600]
-metricValueFontSize = "1.75rem"
-metricValueFontWeight = 600
+font = "Overpass:https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap, sans-serif"
+headingFontSizes = ["3.4rem", "1.8rem", "1.3rem"]
+headingFontWeights = [900, 800, 800]
+metricValueFontSize = "3rem"
+metricValueFontWeight = 900
 baseRadius = "10px"
 showWidgetBorder = true
 showSidebarBorder = true
-dataframeHeaderBackgroundColor = "#f5f7fa"
+dataframeHeaderBackgroundColor = "#16212d"
 
 [theme.sidebar]
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#eaf1ff"
+backgroundColor = "#111a24"
+secondaryBackgroundColor = "#1e2c3b"
 
 [browser]
 gatherUsageStats = false
