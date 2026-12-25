@@ -72,7 +72,13 @@ h2 { margin: 0; font-size: clamp(30px, 3.6vw, 64px); line-height: 1.08; font-wei
 footer { padding: 30px var(--edge) 40px; font-size: 15px; color: #8fa0b0; background: var(--night); border-top: 1px solid var(--line); }
 footer p { margin: 0 0 8px; max-width: 120ch; }
 
+@media (max-height: 560px) and (min-width: 821px) { .claim { padding-bottom: 190px; } }
+@media (max-width: 380px) {
+  #roads button { padding-inline: 8px !important; font-size: 16px; }
+  .brand { font-size: 18px !important; gap: 8px; }
+}
 @media (max-width: 820px) {
+  #scale text { font-size: 30px; }
   header { flex-wrap: wrap; padding-block: 14px; }
   .brand { font-size: 20px; }
   header .button { order: 3; width: 100%; justify-content: center; }

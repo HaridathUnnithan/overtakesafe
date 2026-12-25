@@ -10,6 +10,7 @@ IIT Madras CoERS Road Safety Hackathon 2027 · Theme 01: Safer Speeds on Rural R
 | Demo video | **[TO FILL: video link]** |
 | Pitch deck | [docs/deck.pdf](docs/deck.pdf) |
 | Idea document | [docs/idea.pdf](docs/idea.pdf) |
+| Front page | [haridathunnithan.github.io/overtakesafe](https://haridathunnithan.github.io/overtakesafe/) |
 | Live dashboard | [overtakesafe.streamlit.app](https://overtakesafe.streamlit.app) |
 | Live phone page | [NH 744](https://haridathunnithan.github.io/overtakesafe/mobile/) and [NH 183](https://haridathunnithan.github.io/overtakesafe/mobile/?route=NH183) |
 
@@ -104,6 +105,7 @@ where our rule interprets the codes are in [docs/standards.md](docs/standards.md
 | [`dashboard/`](dashboard/README.md) | Streamlit map app and driver-alert simulation |
 | [`report/`](report/README.md) | PDF audit report and Street View validation |
 | [`mobile/`](mobile/README.md) | Live phone mode |
+| [`index.html`](index.html), `site/` | Front page. It uses the same data and status rule as the phone page |
 | [`docs/`](docs/) | Standards, evidence, idea document and pitch deck |
 | `results/` | Real engine output. `clearance_8m/` is a comparison run with a wider view at bends |
 | `sample_results/` | **Fake data** for development. Never shown while `results/` has a real road |
@@ -301,6 +303,7 @@ This is a screening tool. An engineer must check each flagged stretch on site be
 - Demo video: **[TO FILL: video link]**
 - Pitch deck: [docs/deck.pdf](docs/deck.pdf)
 - Idea document: [docs/idea.pdf](docs/idea.pdf)
+- Front page: https://haridathunnithan.github.io/overtakesafe/ links to everything below.
 - Live dashboard: https://overtakesafe.streamlit.app. If it is asleep, press the button on the page to wake it and wait a minute.
 - Live phone mode: https://haridathunnithan.github.io/overtakesafe/mobile/ for NH 744, or
   [NH 183](https://haridathunnithan.github.io/overtakesafe/mobile/?route=NH183). Press **Simulate** to try it without driving. On

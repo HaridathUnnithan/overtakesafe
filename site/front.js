@@ -127,7 +127,7 @@ function showPlace() {
 
 // The road ahead of the driver, to scale. What is in view is lit; the rest is dark.
 function drawScale(see, stop, pass) {
-  const small = innerWidth <= 820, W = small ? 700 : 1600, H = small ? 330 : 300, y = 96, h = small ? 120 : 110;
+  const small = innerWidth <= 820, W = small ? 720 : 1600, H = small ? 330 : 300, y = 96, h = small ? 120 : 110;
   const car = 30, full = Math.max(pass, 100) * 1.06, x = (m) => car + (Math.min(m, full) / full) * (W - car - 10);
   const mark = (m, text, row, color) => {
     const right = x(m) > W * 0.6;
