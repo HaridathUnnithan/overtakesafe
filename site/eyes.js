@@ -8,7 +8,7 @@ const RUN = 4.2; // seconds from pressing the button to first sight
 const LORRY = 0.55; // the lorry's share of the driver's speed
 
 const box = $("eyes"), stageBox = $("stage");
-let front, stage, spot, scene, clock = 0, rate = 1, mode = null, running = false, frame, before, slow = 0;
+let front, stage, spot, scene, clock = 0, rate = 1, mode = null, running = false, frame, before, slow = 0, near = false, stale = false;
 
 document.addEventListener("road", ({ detail }) => {
   const other = front?.id !== detail.id, faster = front && front.speed !== detail.speed;
@@ -16,7 +16,10 @@ document.addEventListener("road", ({ detail }) => {
   if (other) {
     $("eyesSpots").innerHTML = SPOTS[front.id].map((m) => `<button data-m="${m}">km ${(m / 1000).toFixed(1)}</button>`).join("");
     choose(SPOTS[front.id][0]);
-  } else if (faster) choose(spot.chainage_start_m);
+  } else if (faster && stage && scene) {
+    // The bend is the same at any speed: only the clock and the readouts start again, once the drawing is in view.
+    if (near) reset(); else stale = true;
+  }
 });
 
 function choose(m) {
@@ -127,6 +130,11 @@ $("eyesStay").addEventListener("click", () => play("stay"));
 $("eyesSlow").addEventListener("click", () => play("overtake", 0.2));
 $("eyesAgain").addEventListener("click", reset);
 $("eyesSpots").addEventListener("click", (e) => { if (e.target.dataset.m) choose(Number(e.target.dataset.m)); });
+
+new IntersectionObserver((seen) => {
+  near = seen[seen.length - 1].isIntersecting;
+  if (near && stale && scene) { stale = false; reset(); }
+}, { rootMargin: "60px" }).observe(box);
 
 // The 3D library is only fetched when the reader gets near.
 new IntersectionObserver(async (seen, watcher) => {

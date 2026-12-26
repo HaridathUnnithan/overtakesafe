@@ -5,54 +5,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OvertakeSafe: see the road before you overtake</title>
 <meta name="description" content="OvertakeSafe finds stretches of two-lane hill road where a driver cannot see far enough to stop or to overtake. A screening tool, to be checked on site.">
-<meta name="theme-color" content="#0d141c">
+<meta name="theme-color" content="#0b1118">
 <link rel="icon" href="site/icon.svg">
+<script>
+  // Entrances are only set up if they will also play: if the scripts fail, everything is simply visible.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("motion");
+    setTimeout(() => { if (!document.documentElement.classList.contains("ready")) document.documentElement.classList.remove("motion"); }, 5000);
+  }
+</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
 <link rel="stylesheet" href="mobile/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="site/front.css">
+<link rel="modulepreload" href="site/motion.js"><link rel="modulepreload" href="site/road.js"><link rel="modulepreload" href="mobile/rules.js">
 </head>
 <body>
-<section class="hero">
-  <div id="map" role="img" aria-label="Map of the road, coloured by how far a driver can see"></div>
-  <div class="shade"></div>
-
-  <header>
-    <a class="brand" href="./"><img src="site/icon.svg" alt="" width="34" height="34">OvertakeSafe</a>
-    <div id="roads" role="group" aria-label="Road">
-      <button data-road="NH744" aria-pressed="true">NH 744</button>
-      <button data-road="NH183" aria-pressed="false">NH 183</button>
-    </div>
-    <a class="button" href="https://overtakesafe.streamlit.app">Open the dashboard</a>
-  </header>
-
-  <div class="claim">
-    <h1 aria-live="polite">At <span id="kmph">50</span> km/h, drivers can’t see far enough to stop on <em><span id="redKm">18.2</span> km</em> of this road.</h1>
-    <p><span id="roadName">NH 744 Punalur–Aryankavu</span>, <span id="roadKm">32.9</span> km. Estimated from map and terrain data. Screening only, check on site. <b id="unvalidated" hidden>Not validated.</b></p>
+<a class="skip" href="#eyes">Skip the map</a>
+<header class="bar">
+  <a class="brand" href="./"><img src="site/icon.svg" alt="" width="34" height="34">OvertakeSafe</a>
+  <nav class="sections" aria-label="On this page">
+    <a href="#eyes">Driver’s eyes</a><a href="#sight">Sight distance</a><a href="#ride">Alerts</a><a href="#worst">Worst 10</a><a href="#report">Report</a><a href="#limits">Limits</a>
+  </nav>
+  <div id="roads" class="seg" role="group" aria-label="Road">
+    <button data-road="NH744" aria-pressed="true">NH 744</button>
+    <button data-road="NH183" aria-pressed="false">NH 183</button>
   </div>
+  <a class="button" href="https://overtakesafe.streamlit.app">Open the dashboard</a>
+  <i id="rail"></i>
+</header>
+
+<main>
+<section class="hero">
+  <div class="stage"><div id="map" role="img" aria-label="Map of the road, coloured by how far a driver can see"></div></div>
+  <div class="shade"></div>
+  <div class="claim">
+    <h1><span class="unseen" id="claimSay" aria-live="polite">At 50 km/h, drivers can’t see far enough to stop on 18.2 km of this road.</span>
+      <span aria-hidden="true"><span class="line"><span>At <span data-kmph>50</span> km/h, drivers can’t</span></span>
+      <span class="line"><span>see far enough to stop on</span></span>
+      <span class="line big"><span><em><span id="redKm">18.2</span> km</em> of this road.</span></span></span></h1>
+    <p><span id="roadName">NH 744 Punalur–Aryankavu</span>, <span id="roadKm">32.9</span> km. Estimated from map and terrain data. Screening only, check on site. <b data-unvalidated hidden>Not validated.</b></p>
+  </div>
+  <button id="whole" class="ghost-button">See the whole road</button>
+  <div id="tip" aria-hidden="true"><b id="tipKm"></b><span id="tipSee"></span><small id="tipWhy"></small></div>
 
   <div class="console">
-    <label class="speed" for="speed">
-      <span>Drive at</span>
-      <output id="speedOut" for="speed">50 km/h</output>
-      <input id="speed" type="range" min="40" max="80" step="5" value="50">
-      <span class="ends"><i>40</i><i>80</i></span>
-    </label>
+    <div class="speed">
+      <label for="speed">Drive at</label>
+      <output id="speedOut" for="speed"><span data-kmph>50</span> km/h</output>
+      <span class="slider"><input id="speed" class="speed-input" type="range" min="40" max="80" step="5" value="50"><i class="track"></i><i class="thumb"></i>
+        <span class="ticks" aria-hidden="true"><i>40</i><i>50</i><i>60</i><i>70</i><i>80</i></span></span>
+    </div>
     <div class="road">
-      <ul id="legend"></ul>
-      <canvas id="strip" tabindex="0" role="slider" aria-label="Place on the road" aria-valuemin="0"></canvas>
+      <div id="legend">
+        <button data-only="ssd_deficit" aria-pressed="false"><b><span id="n-ssd_deficit">18.2</span> km</b><span><i class="red"></i>can’t stop in time</span></button>
+        <button data-only="no_overtaking" aria-pressed="false"><b><span id="n-no_overtaking">14.7</span> km</b><span><i class="amber"></i>no overtaking</span></button>
+        <button data-only="overtake_ok" aria-pressed="false"><b><span id="n-overtake_ok">0.0</span> km</b><span><i class="green"></i>overtaking OK</span></button>
+        <p><b id="n-spots">36</b><span>separate red spots</span></p>
+        <button id="drive"><svg class="pp" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="go" d="M5 3l12 7-12 7z"/><path class="halt" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><span id="driveText">Drive the road</span></button>
+      </div>
+      <canvas id="strip" tabindex="0" role="slider" aria-label="Place on the road"></canvas>
       <div class="ends"><i>Start</i><span id="hint">Tap anywhere on the road</span><i id="endKm">End</i></div>
     </div>
   </div>
 </section>
 
 <section id="eyes" data-state="loading" aria-labelledby="eyesTitle">
-  <div class="eyes-head">
+  <div class="eyes-head" data-rise>
     <div>
       <h2 id="eyesTitle">Through the driver’s eyes</h2>
       <p>You’re behind a slow lorry at <span id="eyesKm">km 5.6</span>. The other lane looks empty. Would you overtake? <b id="eyesUnvalidated" hidden>This road’s results are not validated.</b></p>
     </div>
-    <div id="eyesSpots" role="group" aria-label="Bend"></div>
+    <div id="eyesSpots" class="seg" role="group" aria-label="Bend"></div>
   </div>
   <div id="stage">
     <canvas id="eyesCanvas" role="img" aria-label="Drawing of the road from the driver’s seat, behind a lorry, with a bend to the right ahead"></canvas>
@@ -85,52 +109,126 @@
   </div>
 </section>
 
-<section class="view">
-  <h2>What the driver sees at <span id="spotKm">km 5.6</span></h2>
-  <p class="lead" id="spotText"></p>
+<i class="lane" data-rise></i>
+<section class="view" id="sight">
+  <div class="view-head">
+    <div data-rise>
+      <h2>What the driver sees at <span id="spotKm">km 5.6</span></h2>
+      <p class="lead" id="spotText"></p>
+    </div>
+    <div class="advice" data-rise style="--i:1"><p id="sign" class="sign on">20</p><p id="signText"></p></div>
+  </div>
   <div id="scale"></div>
-  <p class="small" id="spotNote"></p>
+  <div class="view-foot">
+    <div class="speed light"><label for="speed2">Try another speed</label><output for="speed2"><span data-kmph>50</span> km/h</output>
+      <span class="slider"><input id="speed2" class="speed-input" type="range" min="40" max="80" step="5" value="50"><i class="track"></i><i class="thumb"></i>
+        <span class="ticks" aria-hidden="true"><i>40</i><i>50</i><i>60</i><i>70</i><i>80</i></span></span></div>
+    <p class="small" id="spotNote"></p>
+  </div>
 </section>
 
-<section class="tools">
-  <a class="tool wide" href="https://overtakesafe.streamlit.app/driver-alert">
-    <img src="site/driver-alert.webp" alt="Driver alert showing a red warning over a map of the road" width="984" height="571" loading="lazy">
-    <h3>Driver alert</h3>
-    <p>Ride along the road and hear the warning before each sharp bend. A simulation.</p>
-  </a>
-  <a class="tool phone" href="mobile/">
-    <img src="site/phone.webp" alt="Phone page showing a countdown to a sharp bend" width="600" height="1221" loading="lazy">
-    <h3>Phone page</h3>
-    <p>The same warnings on a phone, by GPS or a replayed drive. A prototype, not for real driving.</p>
-  </a>
-  <a class="tool" href="https://overtakesafe.streamlit.app/worst-spots">
-    <img src="site/worst.webp" alt="The ten worst spots as ranked cards, with the details of one spot beside them" width="1000" height="640" loading="lazy">
-    <h3>Worst 10 spots</h3>
-    <p>Where to send an engineer first, with a low-cost fix to consider at each one.</p>
-  </a>
-  <a class="tool" id="pdf" href="report/pdf/NH744_audit.pdf">
-    <img src="site/report.webp" alt="First page of the audit report" width="1000" height="640" loading="lazy">
-    <h3>Audit report (PDF)</h3>
-    <p>The whole road on paper, for the office that has to act on it.</p>
-  </a>
+<i class="lane" data-rise></i>
+<section id="ride" data-state="no_overtaking">
+  <div class="head" data-rise><h2>A warning before the bend</h2><p>One simulated drive on two screens: the driver alert on the dashboard and the phone page. Both count down to the next stretch where a driver can’t stop in time.</p></div>
+  <div class="screens">
+    <article class="alert" data-rise>
+      <div class="banner"><div class="face"><svg class="bend" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M14 44V24Q14 14 24 14H38M30 5l9 9-9 9" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="words"><strong>Loading the drive</strong><p></p></div><span class="sign"></span></div><i class="left"></i></div>
+      <div class="frame" id="alertMap"><div class="sheet"></div><span class="here"></span><span class="osm"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></span></div>
+      <dl class="readout"><div><dt>Speed</dt><dd><span data-kmph>50</span> km/h</dd></div><div><dt>Driver can see</dt><dd data-ride-see></dd></div><div><dt>Position</dt><dd data-ride-at></dd></div></dl>
+    </article>
+    <article class="handset" data-rise style="--i:2"><div class="screen">
+      <div class="phone-top"><b>OvertakeSafe</b><span>Simulated</span></div>
+      <div class="banner"><div class="words"><strong>Loading the drive</strong><p></p></div></div>
+      <div class="frame light" id="phoneMap"><div class="sheet"></div><span class="here"></span><span class="osm"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></span></div>
+      <dl class="readout"><div><dt>Speed</dt><dd><span data-kmph>50</span> km/h</dd></div><div><dt>You can see</dt><dd data-ride-see></dd></div><div><dt>Position</dt><dd data-ride-at></dd></div></dl>
+      <p class="proto"><b>Prototype, not for real driving.</b></p>
+    </div></article>
+  </div>
+  <div class="deck" data-rise>
+    <button id="ridePlay" class="main"><svg class="pp" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="go" d="M5 3l12 7-12 7z"/><path class="halt" d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg><span id="ridePlayText">Play</span></button>
+    <button id="rideAgain"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M4.5 6.5A7 7 0 1 1 3 11M4 2v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replay</span></button>
+    <div class="seg" id="rideSpeeds" role="group" aria-label="Speed in km/h"><button data-v="40">40</button><button data-v="50">50</button><button data-v="60">60</button><button data-v="80">80</button></div>
+    <button id="rideVoice" aria-pressed="false"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 7.5v5h3.5L11 16V4L6.5 7.5z" fill="currentColor"/><path class="waves" d="M13.5 7.5q2 2.5 0 5M15.7 5q4 5 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span id="rideVoiceText">Voice off</span></button>
+    <span class="progress"><i id="rideBar"></i></span>
+    <p>Simulation, shown at 3 times real speed. It doesn’t know about traffic, weather or road works.</p>
+  </div>
+  <div class="links" data-rise><a class="go" href="https://overtakesafe.streamlit.app/driver-alert">Open the driver alert</a><a class="go" data-phone href="mobile/">Open the phone page</a></div>
 </section>
 
-<section class="limits">
-  <h2>What it can’t tell you</h2>
+<i class="lane" data-rise></i>
+<section id="worst" data-view="cards">
+  <div class="head split" data-rise><div><h2>Worst 10 spots</h2><p>Where to send an engineer first: the shortest views, against the <span data-stop>60</span> m a driver needs to stop at <span data-kmph>50</span> km/h. <b data-unvalidated hidden>This road’s results are not validated.</b></p></div>
+    <div class="seg" id="spotView" role="group" aria-label="Show as"><button data-view="cards" aria-pressed="true">Ranked cards</button><button data-view="table" aria-pressed="false">Table</button></div></div>
+  <div class="pair">
+    <div class="pick">
+      <ol id="spots"></ol>
+      <div id="spotTable"><table><thead><tr><th>#</th><th>Place</th><th>In view</th><th>To stop</th><th>Short by</th><th>Advisory</th></tr></thead><tbody id="spotRows"></tbody></table></div>
+    </div>
+    <div class="spot-map" data-rise>
+      <div id="worstMap" role="img" aria-label="Map of the ten spots"></div>
+      <button id="spotWhole" class="ghost-button">See the whole road</button>
+      <span class="osm"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></span>
+      <div id="spotBox" aria-live="polite"><h3 id="spotTitle"></h3><dl id="spotFacts"></dl><p id="spotFix"></p></div>
+    </div>
+  </div>
+  <div class="links" data-rise><a class="go" href="https://overtakesafe.streamlit.app/worst-spots">Open the worst 10 with fixes and road profile</a></div>
+</section>
+
+<section id="report">
+  <button class="stack" data-read="1" aria-label="Look through the first pages of the audit report" data-rise>
+    <img data-page="3" alt="" width="1100" height="1556" loading="lazy"><img data-page="2" alt="" width="1100" height="1556" loading="lazy"><img data-page="1" alt="First page of the audit report" width="1100" height="1556" loading="lazy">
+    <span class="look">Look inside</span>
+  </button>
+  <div class="about" data-rise style="--i:1">
+    <h2>The whole road on paper</h2>
+    <p class="lead">A PDF audit report for the office that has to act on it.</p>
+    <ul>
+      <li><button data-read="1"><b>Page 1</b>The road in four figures, its map, and what to do first</button></li>
+      <li><button data-read="2"><b>Page 2</b>Ten spots with a fix to consider and a rough cost for each</button></li>
+      <li><button data-read="3"><b>Page 3</b>Sight distance along the route, and what changes at other speeds</button></li>
+      <li><button data-read="4"><b>Page 4</b>Limitations, rough cost for the route, and credits</button></li>
+    </ul>
+    <p class="buttons"><a class="button" data-pdf href="report/pdf/NH744_audit.pdf">Open the full report (PDF)</a></p>
+    <p class="small">A desk study. The appendix lists every segment of the road.</p>
+  </div>
+</section>
+
+<i class="lane" data-rise></i>
+<section id="limits" class="limits">
+  <h2 data-rise>What it can’t tell you</h2>
   <ul>
-    <li><b>It measures view, not crashes.</b> Red means the view is short, not that a crash will happen there.</li>
-    <li><b>It doesn’t see trees or buildings.</b> It works from road shape and 30 m terrain data, which misses small crests.</li>
-    <li><b>It assumes 5 m of clear space beside every bend.</b> At km 17.7 on NH 744 the ground looks open, so that red spot is likely a false alarm.</li>
-    <li><b>The check against the real road isn’t finished.</b> There is no accuracy figure yet, and an engineer must check every stretch on site before any work.</li>
+    <li data-rise><strong>View</strong><b>It measures view, not crashes.</b> Red means the view is short, not that a crash will happen there.</li>
+    <li data-rise style="--i:1"><strong>30 m</strong><b>It doesn’t see trees or buildings.</b> It works from road shape and 30 m terrain data, which misses small crests.</li>
+    <li data-rise style="--i:2"><strong>5 m</strong><b>It assumes 5 m of clear space beside every bend.</b> At km 17.7 on NH 744 the ground looks open, so that red spot is likely a false alarm.</li>
+    <li data-rise style="--i:3"><strong>0 of 35</strong><b>The check against the real road isn’t finished.</b> No road check has been done by a person yet. There is no accuracy figure, and an engineer must check every stretch on site before any work.</li>
   </ul>
 </section>
+</main>
 
 <footer>
-  <p>Sight distances: IRC:73-2023, Tables 5.2 and 5.3. Road data and map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps. Map library: Leaflet. 3D library: three.js (MIT). Typeface: Overpass (OFL). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
-  <p>Built by the team with help from Claude (Anthropic). <a href="https://overtakesafe.streamlit.app/method">Method and credits</a> · <a href="https://github.com/HaridathUnnithan/overtakesafe">Code on GitHub</a></p>
+  <div class="foot">
+    <div class="about"><a class="brand" href="./"><img src="site/icon.svg" alt="" width="34" height="34">OvertakeSafe</a>
+      <p>Finds where a driver on a two-lane hill road can’t see far enough to stop or to overtake. A screening tool, to be checked on site.</p>
+      <p>An entry for the IIT Madras CoERS Road Safety Hackathon 2027, Theme 01: Safer Speeds.</p></div>
+    <nav aria-label="Tools"><h3>Tools</h3><a href="https://overtakesafe.streamlit.app">Dashboard</a><a href="https://overtakesafe.streamlit.app/driver-alert">Driver alert</a><a data-phone href="mobile/">Phone page</a><a href="https://overtakesafe.streamlit.app/worst-spots">Worst 10 spots</a></nav>
+    <nav aria-label="Roads"><h3>Roads</h3><a href="./?route=NH744">NH 744 Punalur–Aryankavu</a><a href="report/pdf/NH744_audit.pdf">NH 744 report (PDF)</a><a href="./?route=NH183">NH 183 Mundakayam–Kumily, not validated</a><a href="report/pdf/NH183_audit.pdf">NH 183 report (PDF)</a></nav>
+    <nav aria-label="Method"><h3>Method</h3><a href="https://overtakesafe.streamlit.app/method">Method and credits</a><a href="https://github.com/HaridathUnnithan/overtakesafe/blob/main/docs/standards.md">Standards used</a><a href="https://github.com/HaridathUnnithan/overtakesafe">Code on GitHub</a></nav>
+  </div>
+  <div class="credits">
+    <p>Sight distances: IRC:73-2023, Tables 5.2 and 5.3. Road data and map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps. Map library: Leaflet. 3D library: three.js (MIT). Typeface: Overpass (OFL). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+    <p>Built by the team with help from Claude (Anthropic).</p>
+  </div>
 </footer>
+
+<dialog id="reader" aria-label="Audit report pages">
+  <div class="tools"><p id="readerCount"></p><button id="readerBack">Previous</button><button id="readerNext">Next</button><a class="button" data-pdf href="report/pdf/NH744_audit.pdf">Full PDF</a><button id="readerClose">Close</button></div>
+  <div class="paper"><img id="readerPage" alt=""></div>
+</dialog>
 <script src="mobile/vendor/leaflet/leaflet.js"></script>
 <script type="module" src="site/eyes.js"></script>
+<script type="module" src="site/sight.js"></script>
+<script type="module" src="site/ride.js"></script>
+<script type="module" src="site/worst.js"></script>
 <script type="module" src="site/front.js"></script>
 </body>
 </html>
