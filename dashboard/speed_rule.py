@@ -41,6 +41,10 @@ class SpeedTable:
     def ssd_at(self, speed):
         return float(np.interp(speed, self.speeds, self.ssd))
 
+    def stop_at(self, speed):
+        """Like ssd_at, but below the first row it runs straight down to 0 m at 0 km/h, as advisory() does."""
+        return float(np.interp(speed, (0, *self.speeds), (0, *self.ssd)))
+
     def osd_at(self, speed):
         return float(np.interp(speed, self.speeds, self.osd))
 
