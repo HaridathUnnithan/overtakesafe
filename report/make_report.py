@@ -605,7 +605,7 @@ def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, bas
         Spacer(1, 6),
         para(key_assumptions_text(segments, table_irc, clearance_runs, clearance, design)),
         Spacer(1, 3), route_map,
-        para(f"Black numbers are the {len(spots)} most dangerous spots, listed on the next page. "
+        para(f"Black numbers are the {len(spots)} shortest views, listed on the next page. "
              "Distances (km) run from the start of the study route, not from the official kilometre "
              "stones. " + (map_credit or "Plain background, not a surveyed map."), SMALL),
     ]
@@ -625,12 +625,12 @@ def build(summary, segments, out, rate_rows, rates, table_irc, sample=False, bas
     cut_off = max(s["available_sd_m"] for s in segments) > CHART_TOP * max(
         s["required_osd_m"] for s in segments)
     story += [
-        para(f"The {len(spots)} most dangerous spots", H2),
+        para(f"The {len(spots)} shortest views", H2),
         para("Places where a driver cannot stop in time come first (red bar), then places where only "
              "overtaking is unsafe (amber bar). Within each group, the largest share of missing "
              "sight distance ranks highest. Each spot is at most about 300 m long. The coordinates "
              "open Google Street View.", BODY),
-        spots_table(spots, rates, looks) if spots else para("No dangerous spots were found."),
+        spots_table(spots, rates, looks) if spots else para("No red or amber spots were found."),
         KeepTogether([
             para("Sight distance along the route", H2), draw_profile(segments),
             para("Bars are cut off at the top of the chart where the view is longer.", SMALL)
