@@ -46,6 +46,45 @@
   </div>
 </section>
 
+<section id="eyes" data-state="loading" aria-labelledby="eyesTitle">
+  <div class="eyes-head">
+    <div>
+      <h2 id="eyesTitle">Through the driver’s eyes</h2>
+      <p>You’re behind a slow lorry at <span id="eyesKm">km 5.6</span>. The other lane looks empty. Would you overtake? <b id="eyesUnvalidated" hidden>This road’s results are not validated.</b></p>
+    </div>
+    <div id="eyesSpots" role="group" aria-label="Bend"></div>
+  </div>
+  <div id="stage">
+    <canvas id="eyesCanvas" role="img" aria-label="Drawing of the road from the driver’s seat, behind a lorry, with a bend to the right ahead"></canvas>
+    <svg class="cab" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="dashTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39424a"/><stop offset=".25" stop-color="#1d242a"/><stop offset="1" stop-color="#0b0f13"/></linearGradient>
+        <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a545d"/><stop offset=".3" stop-color="#20272d"/><stop offset="1" stop-color="#0c1014"/></linearGradient>
+      </defs>
+      <path d="M-900 0H2500V26Q1500 34 800 34T-900 26Z" fill="#12171c"/>
+      <path d="M1452 0H1540L1720 760H1600Z" fill="#171d22"/><path d="M1452 0H1462L1612 760H1600Z" fill="#39424a"/>
+      <path d="M-900 760Q100 748 470 742Q560 690 800 688T1130 742Q1300 748 2500 770V900H-900Z" fill="url(#dashTop)"/>
+      <path d="M560 790Q600 716 800 714T1040 790Z" fill="#07090b"/>
+      <text id="eyesSpeed" x="800" y="768" text-anchor="middle">50</text><text class="unit" x="800" y="788" text-anchor="middle">km/h</text>
+      <g id="wheel"><circle cx="800" cy="1030" r="318" fill="none" stroke="url(#rim)" stroke-width="42"/><circle cx="800" cy="1030" r="300" fill="none" stroke="#0a0d10" stroke-width="4"/>
+        <path d="M790 700h20v26h-20z" fill="#66727c"/><path d="M500 960Q800 880 1100 960V1000Q800 930 500 1000Z" fill="#171d22"/></g>
+    </svg>
+    <p class="gap" aria-hidden="true"><b id="eyesGap"></b> away</p>
+    <div class="answer" aria-hidden="true"><strong id="eyesBig"></strong><p id="eyesWhat"></p><p id="eyesWhy"></p></div>
+    <p class="off">The drawing can’t run in this browser. The distances for this bend are in the section below.</p>
+  </div>
+  <div class="eyes-bar">
+    <div class="eyes-buttons">
+      <button id="eyesGo">Overtake</button>
+      <button id="eyesStay">Stay behind</button>
+      <button id="eyesSlow">Slow motion</button>
+      <button id="eyesAgain">Start again</button>
+    </div>
+    <p>Illustration from estimated distances, not a photo or a crash prediction. The bend’s shape is from the map. The bank, trees and vehicles are drawn so that the view matches our estimate.</p>
+    <p id="eyesSay" class="unseen" aria-live="polite"></p>
+  </div>
+</section>
+
 <section class="view">
   <h2>What the driver sees at <span id="spotKm">km 5.6</span></h2>
   <p class="lead" id="spotText"></p>
@@ -87,10 +126,11 @@
 </section>
 
 <footer>
-  <p>Sight distances: IRC:73-2023, Tables 5.2 and 5.3. Road data and map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps. Map library: Leaflet. Typeface: Overpass (OFL). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
+  <p>Sight distances: IRC:73-2023, Tables 5.2 and 5.3. Road data and map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), via Overture Maps. Map library: Leaflet. 3D library: three.js (MIT). Typeface: Overpass (OFL). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.</p>
   <p>Built by the team with help from Claude (Anthropic). <a href="https://overtakesafe.streamlit.app/method">Method and credits</a> · <a href="https://github.com/HaridathUnnithan/overtakesafe">Code on GitHub</a></p>
 </footer>
 <script src="mobile/vendor/leaflet/leaflet.js"></script>
+<script type="module" src="site/eyes.js"></script>
 <script type="module" src="site/front.js"></script>
 </body>
 </html>

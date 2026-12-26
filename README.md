@@ -105,7 +105,7 @@ where our rule interprets the codes are in [docs/standards.md](docs/standards.md
 | [`dashboard/`](dashboard/README.md) | Streamlit map app and driver-alert simulation |
 | [`report/`](report/README.md) | PDF audit report and Street View validation |
 | [`mobile/`](mobile/README.md) | Live phone mode |
-| [`index.html`](index.html), `site/` | Front page. It uses the same data and status rule as the phone page |
+| [`index.html`](index.html), `site/` | Front page, with a drawn driver's view of some of the worst bends. It uses the same data and status rule as the phone page |
 | [`docs/`](docs/) | Standards, evidence, idea document and pitch deck |
 | `results/` | Real engine output. `clearance_8m/` is a comparison run with a wider view at bends |
 | `sample_results/` | **Fake data** for development. Never shown while `results/` has a real road |
@@ -181,7 +181,7 @@ The last one needs [Node.js](https://nodejs.org).
 python -m unittest engine.test_classify engine.test_profile engine.test_sight
 python -m unittest discover dashboard/tests
 python -m unittest report.test_report
-node --test mobile/test/rules.test.mjs
+node --test mobile/test/rules.test.mjs site/test/bend.test.mjs
 ```
 
 ### Add another road
@@ -209,7 +209,7 @@ Every crash, cost and research source is linked in [docs/evidence.md](docs/evide
 | Licence | Libraries |
 |---|---|
 | BSD | NumPy, pandas, Rasterio, contextily, ReportLab, Leaflet |
-| MIT | PyYAML, jsonschema, pyproj, Plotly, Folium, streamlit-folium |
+| MIT | three.js, PyYAML, jsonschema, pyproj, Plotly, Folium, streamlit-folium |
 | Apache 2.0 | Streamlit, Apache Arrow (PyArrow) |
 | Matplotlib licence | Matplotlib |
 
