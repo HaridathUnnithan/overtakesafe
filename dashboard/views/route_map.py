@@ -38,13 +38,17 @@ class KeepPageStill(MacroElement):
 def show(route):
     page_header(route, "Sight-distance map")
     table = load_table()
-    speed, design = speed_slider(route, table)
+    with st.container(border=True, key="card-controls"):
+        controls, result = st.columns([2, 3], gap="large", vertical_alignment="center")
+    with controls:
+        speed, design = speed_slider(route, table)
     engine_status = route.segments["status"]
     route = at_speed(route, speed, table)
     title, detail = headline(route, speed)
-    st.subheader(title)
-    st.markdown(detail)
-    table_notes(table)
+    with result:
+        st.header(title)
+        st.markdown(detail)
+        table_notes(table)
     if speed == design and (differ := int((engine_status != route.segments["status"]).sum())):
         st.warning(f"{differ} segments have a different status in the engine's file than the shared rule gives at "
                    f"{design} km/h. The engine may have used another table or design speed.", icon="⚠️")

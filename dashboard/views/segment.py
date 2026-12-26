@@ -1,10 +1,13 @@
 """Detail panel for one segment, used under the map and under the worst-spots table."""
+import math
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from routes import STATUS, estimated_profile, street_view_looks
+from routes import STATUS, estimated_profile, false_alarms, street_view_looks
+from speed_rule import load_table
 from ui import CARD, GRID, INK, MUTED, chainage, number, radius, swatch
 
 BLUE, GREY = "#60a5fa", "#64788c"
@@ -14,10 +17,10 @@ WINDOW_M = 500
 def show_segment(route, seg_id, speed=None):
     """speed is set when the route has been worked out at a speed other than the engine's."""
     seg = route.segments[route.segments["seg_id"] == seg_id].iloc[0]
-    st.subheader(f"Km {chainage(seg.chainage_start_m)} to {chainage(seg.chainage_end_m)}")
+    st.header(f"Km {chainage(seg.chainage_start_m)} to {chainage(seg.chainage_end_m)}")
     st.markdown(swatch(seg.status), unsafe_allow_html=True)
 
-    cards = st.container(horizontal=True)       # wraps to two rows when the window is narrow
+    cards = st.container(horizontal=True, key="numbers")       # wraps to two rows when the window is narrow
     cards.metric("Driver can see", number(seg.available_sd_m, "m"), border=True)
     cards.metric("Needed to overtake", number(seg.required_osd_m, "m"), border=True)
     cards.metric("Needed to stop", number(seg.required_ssd_m, "m"), border=True)
@@ -25,6 +28,7 @@ def show_segment(route, seg_id, speed=None):
 
     st.info(f"**Check on site first.** {fix_label(seg, speed)}: {seg.recommendation}", icon=":material/construction:")
     street_view_note(route, seg_id)
+    what_the_fix_changes(route, seg, speed)
     grade = "not given" if pd.isna(seg.grade_pct) else f"{seg.grade_pct:+.1f}%"
     st.markdown(
         f"Curve radius: **{radius(seg.curve_radius_m)}** &ensp; Grade: **{grade}** &ensp; "
@@ -47,6 +51,43 @@ def street_view_note(route, seg_id):
     elif view:
         st.caption(f"In Street View the view here looks {view}: {seen}. Judged by eye, not measured."
                    if view != "unclear" else f"Street View was not clear here: {seen}.")
+
+
+def fix_numbers(seg, speed, table):
+    """What slowing to the advisory speed does to the stopping distance, or None where no slowing is needed.
+    The view stays the same. Distances to stop are rounded up."""
+    if pd.isna(seg.available_sd_m) or pd.isna(seg.advisory_speed_kmph):
+        return None
+    see, now, then = int(seg.available_sd_m), math.ceil(table.stop_at(speed)), int(seg.advisory_speed_kmph)
+    stop = math.ceil(table.stop_at(then) - 1e-9)
+    return dict(see=see, now=now, speed=int(speed), then=then, stop=stop) if see < now and stop <= see else None
+
+
+def what_the_fix_changes(route, seg, speed):
+    table = load_table()
+    n = fix_numbers(seg, speed or seg.design_speed_kmph, table)
+    if not n:
+        return
+    with st.container(border=True, key="card-fix"):
+        st.markdown("### What the advisory speed changes")
+        st.html(
+            '<div class="fix">'
+            + _side(f"Now, at {n['speed']} km/h", f"{n['now'] - n['see']} m too short", "bad", n["see"], n["now"], n["now"])
+            + _side(f"At the advised {n['then']} km/h", "Can stop within the view", "good", n["see"], n["stop"], n["now"])
+            + "</div>")
+        below = (f" The IRC table starts at {table.speeds[0]:.0f} km/h, so the distance below that is scaled down in a straight line."
+                 if n["then"] < table.speeds[0] else "")
+        st.caption(f"This holds only if drivers slow down. The view stays at {n['see']} m, and overtaking still needs "
+                   f"{number(seg.required_osd_m, 'm')}, so the signs and centre line tell drivers not to overtake.{below}")
+        if seg.seg_id in false_alarms(route):
+            st.markdown(":orange[**Likely false alarm here:** the real view is probably longer, so check on site before using these numbers.]")
+
+
+def _side(title, result, tone, see, stop, longest):
+    color = "#f87171" if tone == "bad" else "#4ade80"
+    return (f'<div><h4>{title}</h4><strong class="{tone}">{result}</strong>'
+            f'<div class="line"><span>Can see</span><div style="width:{100 * see / longest:.0f}%;background:#60a5fa">{see} m</div></div>'
+            f'<div class="line"><span>To stop</span><div style="width:{100 * stop / longest:.0f}%;background:{color}">{stop} m</div></div></div>')
 
 
 def fix_label(seg, speed):

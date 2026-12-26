@@ -5,8 +5,8 @@ import pandas as pd
 import streamlit as st
 
 import audit_report
-from routes import (RESULTS_DIR, SAMPLE_DIR, STATUS, RouteError, load_route, segments_path,
-                    street_view_looks)
+from routes import (RESULTS_DIR, SAMPLE_DIR, STATUS, RouteError, check_progress, load_route,
+                    segments_path, street_view_looks)
 from speed_rule import TABLE_PATH
 
 
@@ -23,7 +23,36 @@ STYLE = """<style>
   font-size: .8rem; color: #a9b8c6;
 }
 .st-key-red-length [data-testid="stMetricValue"] { color: #ef4b45; }
-@media (max-width: 640px) { h1 { font-size: 2.3rem !important; } }
+[class*="st-key-spot-"] { position: relative; padding: .7rem 1rem .8rem; background: #111a24; }
+[class*="st-key-spot-"]:hover { border-color: #60a5fa; }
+[class*="st-key-spot-open"] { background: #1e2c3b; border: 2px solid #60a5fa; }
+[class*="st-key-spot-"] [data-testid="stElementContainer"], [class*="st-key-spot-"] .stButton { position: static; }
+[class*="st-key-spot-"] button { position: static; }
+[class*="st-key-spot-"] button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+[class*="st-key-spot-"] button p { font-size: 1.35rem; font-weight: 800; }
+.st-key-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 45%), 1fr)); }
+.st-key-numbers [data-testid="stMetricValue"] { font-size: 2.1rem; }
+.track { height: 16px; border-radius: 4px; overflow: hidden;
+  background: repeating-linear-gradient(135deg, #dc2626 0 7px, #8f1d1d 7px 14px); }
+.track div { height: 100%; background: #60a5fa; border-right: 3px solid #0d141c; }
+.doubt .track { filter: grayscale(.75); }
+.spot .ends { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; white-space: nowrap; font-size: .92rem; color: #a9b8c6; }
+.spot .ends b { color: #f1f5f9; }
+.flag { margin-top: 5px; font-size: .92rem; font-weight: 600; color: #fbbf4c; }
+.fix { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+.fix h4 { margin: 0; padding: 0; font-size: 1rem; font-weight: 600; color: #a9b8c6; }
+.fix strong { display: block; margin: .1rem 0 .7rem; font-size: 1.7rem; font-weight: 900; line-height: 1.15; }
+.fix .bad { color: #ef4b45; } .fix .good { color: #4ade80; }
+.fix .line { display: grid; grid-template-columns: 4.6rem 1fr; align-items: center; margin-top: 6px; font-size: .92rem; }
+.fix .line div { height: 22px; border-radius: 4px; padding-left: 7px; font-weight: 700; line-height: 23px; color: #0d141c;
+  white-space: nowrap; }
+@media (max-width: 640px) {
+  h1 { font-size: 2.3rem !important; }
+  .fix { grid-template-columns: 1fr; }
+  .st-key-spotlist { flex-direction: row; overflow-x: auto; padding-bottom: 8px; }      /* swipe sideways */
+  .st-key-spotlist > * { flex: 0 0 310px; }
+  .spot .ends { font-size: .8rem; gap: 4px; }
+}
 </style>"""
 
 
@@ -111,6 +140,10 @@ def page_header(route, title):
         st.markdown(f"**{route.name}**", width="content")
         if not route.is_sample:
             st.badge("Screening only, check on site", icon=":material/engineering:", color="blue")
+            planned, by_person, _ = check_progress(route)
+            if planned:
+                st.page_link(st.session_state["pages"]["method"], icon=":material/fact_check:",
+                             label=f"**{by_person} of {planned}** road checks done by a person")
             if not street_view_looks(route):
                 st.badge("Not validated", icon=":material/report:", color="orange")
     if route.is_sample:

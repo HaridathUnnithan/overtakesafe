@@ -1,3 +1,4 @@
+import math
 import json
 import sys
 import tempfile
@@ -22,6 +23,11 @@ class SpeedRuleTests(unittest.TestCase):
     def test_interpolates_between_rows(self):
         self.assertEqual((TABLE.ssd_at(80), TABLE.osd_at(80)), (130, 470))
         self.assertEqual((TABLE.ssd_at(70), TABLE.osd_at(70)), (105, 385))
+
+    def test_slowing_to_the_advisory_speed_always_fits_the_view(self):
+        self.assertEqual((TABLE.stop_at(20), TABLE.stop_at(40), TABLE.stop_at(50)), (22.5, 45, 60))
+        for see in range(10, 181):
+            self.assertLessEqual(math.ceil(TABLE.stop_at(TABLE.advisory(see)) - 1e-9), see)
 
     def test_advisory_is_highest_speed_that_can_stop(self):
         self.assertEqual([float(TABLE.advisory(m)) for m in (0, 30, 45, 79.9, 80, 105, 500)],

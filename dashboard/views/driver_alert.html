@@ -28,6 +28,10 @@
     display: flex; align-items: center; justify-content: center; font-size: 27px; font-weight: 700; box-shadow: 0 0 0 3px #fff;
   }
   #limit[hidden] { display: none; }
+  #only { padding: 8px 22px 6px; background: #fbbf24; color: #142b45; font-weight: 600; }
+  #countdown { height: 12px; background: #7f1d1d; }
+  #countdown[hidden] { display: none; }
+  #countdown div { height: 100%; background: #fff; }
   #map { flex: 1; min-height: 0; background: #0d141c; }
   #panel { display: flex; color: #fff; }
   #panel div { flex: 1; padding: 10px 18px 12px; border-left: 1px solid #334155; }
@@ -47,6 +51,7 @@
   #seek { flex: 1; min-width: 140px; accent-color: #60a5fa; }
   .car { filter: drop-shadow(0 1px 3px rgba(0,0,0,.5)); }
   @media (max-width: 600px) {
+    #only { padding: 7px 12px 5px; font-size: 14px; }
     #banner { min-height: 92px; padding: 10px 12px; gap: 10px; }
     #icon { width: 34px; height: 34px; }
     #title { font-size: 20px; }
@@ -61,9 +66,11 @@
 </head>
 <body>
 <div id="display">
+  <div id="only"><b>Simulation only, not live navigation.</b> It does not know about traffic, weather or road works.</div>
   <div id="banner"><svg id="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
     stroke-linejoin="round" aria-hidden="true"></svg><div id="words"><div id="title"></div><div id="detail"></div></div>
     <div id="limit" aria-label="Advisory speed in km/h" hidden></div></div>
+  <div id="countdown" hidden><div></div></div>
   <div id="map"></div>
   <div id="panel">
     <div><span>Speed</span><b id="speed"></b></div>
@@ -218,7 +225,9 @@ function draw() {
   car.getElement().firstElementChild.style.transform = `rotate(${heading(at)}deg)`;
   const about = alert.kind === "slow" ? inZone(red, at) ?? nextRed(at) : null;
   if (about !== glowing) { glowing = about; glow.setLatLngs(about ? between(about.start, about.end) : []); }
-  const ahead = nextRed(at);
+  const ahead = nextRed(at), left = ahead ? ahead.start - at : Infinity;
+  $("countdown").hidden = !!inZone(red, at) || left > countdown;      // fills up as the red stretch gets closer
+  $("countdown").firstElementChild.style.width = `${100 * (1 - Math.min(left, countdown) / countdown)}%`;
   $("nextRed").textContent = inZone(red, at) ? "Here" : ahead ? (ahead.start - at >= 1000 ? longText(ahead.start - at) : countTo(ahead.start - at)) : "None";
   $("title").textContent = alert.title;
   $("detail").textContent = alert.detail;
