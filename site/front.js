@@ -1,178 +1,396 @@
-// The front page's road: the same status rule and data as the phone page and dashboard.
+// The front page's road: data, speed, the opening, the strip and the map behind the headline.
+// Every number is worked out from the engine's results with the shared status rule in mobile/rules.js.
+// Tells the other sections about changes with two events: "road" (road or speed) and "place" (position).
 import * as R from "../mobile/rules.js";
+import { still, tween, risers, pills, whileSeen, clamp, inOut, out } from "./motion.js";
+import { STATUS, CAR, RoadDrawing, baseMap, redraw, middle, km, startOf, endOf, segmentAt, headingAt, shortest, falseAlarm } from "./road.js";
 
 const $ = (id) => document.getElementById(id);
-const STATUS = {
-  ssd_deficit: { color: "#ef3b36", label: "can’t stop in time" },
-  no_overtaking: { color: "#f59e0b", label: "no overtaking" },
-  overtake_ok: { color: "#16a34a", label: "overtaking OK" },
-};
 const FIRST_PLACE = { NH744: 5570 }; // the bend used in the demo; otherwise the shortest view
-const FALSE_ALARM = { NH744: 17670 }; // report/worst_ten_check.csv: open ground beside the bend
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEYS = Object.keys(STATUS);
+const hero = document.querySelector(".hero"), strip = $("strip");
 
-const map = L.map("map", { zoomControl: false, scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: 0.1 });
+const map = baseMap("map", { dragging: !L.Browser.mobile, attributionControl: true });
 map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-}).addTo(map);
-const pin = L.marker([0, 0], { interactive: false, keyboard: false, icon: L.divIcon({ className: "pin", iconSize: [22, 22] }) });
+map.attributionControl.addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors');
+const drawing = new RoadDrawing(map, { width: innerWidth > 820 ? 7 : 5 });
+const icon = (className, html, size) => L.divIcon({ className, html, iconSize: [size, size] });
+const car = L.marker([0, 0], { interactive: false, keyboard: false, zIndexOffset: 900, icon: icon("car-pin", CAR, 44) });
+const ghost = L.marker([0, 0], { interactive: false, keyboard: false, icon: icon("ghost", "", 26) });
+let rings = [];
 
 const read = async (url) => {
   const answer = await fetch(url);
   if (!answer.ok) throw new Error(url);
   return answer.json();
 };
-const table = R.checkTable(await read("engine/irc_table.json"));
-const roads = {};
-let road, layers, place, drawn = 1;
+const loading = {};
+const load = (id) => (loading[id] ??= Promise.all([read(`results/${id}_segments.geojson`), read(`results/${id}_summary.json`)])
+  .then(([geo, summary]) => ({ id, summary, segments: R.loadSegments(geo) })));
 
-async function open(id) {
-  if (!roads[id]) {
-    const [geo, summary] = await Promise.all([read(`results/${id}_segments.geojson`), read(`results/${id}_summary.json`)]);
-    roads[id] = { id, summary, segments: R.loadSegments(geo) };
+let table, road, speed = Number($("speed").value);
+let place = 0; // where the reader is on the road, in metres
+let carAt = 0; // where the car is drawn: it glides to `place`
+let pen = Infinity; // how far the road has been drawn
+let hoverAt = null, only = null, opening = null, drive = null, glide = null, counting = null, colouring = null;
+let shown = null; // the numbers on the page right now, on their way to the exact ones
+
+// ---------- numbers ----------
+
+// Kilometres of each class and separate red spots, from the start up to `upto`.
+function count(upto = Infinity) {
+  const sum = { ssd_deficit: 0, no_overtaking: 0, overtake_ok: 0, spots: 0 };
+  let before = null;
+  for (const s of road.segments) {
+    if (s.chainage_start_m >= upto) break;
+    sum[s.now] += (Math.min(upto, s.chainage_end_m) - s.chainage_start_m) / 1000;
+    if (s.now === "ssd_deficit" && before !== s.now) sum.spots++;
+    before = s.now;
   }
-  road = roads[id];
-  layers?.remove();
-  const line = road.segments.map((s) => s.line);
-  layers = L.featureGroup([L.polyline(line, { color: "#05090d", weight: 17, interactive: false })]).addTo(map);
-  road.lines = road.segments.map((s) => L.polyline(s.line, { weight: 9 }).on("click", () => go(middle(s))).addTo(layers));
+  return sum;
+}
+
+function write(n) {
+  shown = n;
+  $("redKm").textContent = n.ssd_deficit.toFixed(1);
+  for (const k of KEYS) $(`n-${k}`).textContent = n[k].toFixed(1);
+  $("n-spots").textContent = Math.round(n.spots);
+}
+
+function countTo(exact) {
+  counting?.stop();
+  const from = shown;
+  counting = tween(600, (t) => write(t === 1 ? exact : Object.fromEntries(Object.keys(exact).map((k) => [k, from[k] + (exact[k] - from[k]) * t]))));
+}
+
+// ---------- road and speed ----------
+
+const paintOf = ({ rgb }) => `rgb(${rgb.map(Math.round)})`;
+
+// Work out every segment again for this speed. Colours change outwards from the car.
+function judge(animate) {
+  const len = endOf(road) - startOf(road);
+  for (const s of road.segments) {
+    s.now = R.statusAt(table, s.available_sd_m, speed);
+    s.from = { rgb: s.rgb ?? STATUS[s.now].rgb, tall: s.tall ?? 0 };
+    s.to = { rgb: STATUS[s.now].rgb, tall: s.now === "ssd_deficit" ? 1 : 0 };
+    s.wait = Math.abs(middle(s) - place) / len;
+  }
+  colouring?.stop();
+  const step = (t) => {
+    for (const s of road.segments) {
+      const u = t === 1 ? 1 : out(clamp((t * 1.6 - s.wait * 0.6)));
+      s.rgb = s.from.rgb.map((c, i) => c + (s.to.rgb[i] - c) * u);
+      s.tall = s.from.tall + (s.to.tall - s.from.tall) * u;
+      s.paint = paintOf(s);
+    }
+    redraw(); drawStrip();
+  };
+  if (animate) colouring = tween(560, step, { ease: (t) => t }); else step(1);
+}
+
+function tell() {
+  document.dispatchEvent(new CustomEvent("road", { detail: { id: road.id, road, table, segments: road.segments, speed, place,
+    stop: Math.round(R.ssd(table, speed)), pass: Math.round(R.osd(table, speed)) } }));
+}
+
+function say() {
+  clearTimeout(say.wait);
+  say.wait = setTimeout(() => {
+    $("claimSay").textContent = `At ${speed} km/h, drivers can’t see far enough to stop on ${count().ssd_deficit.toFixed(1)} km of this road.`;
+  }, 400);
+}
+
+function showSpeed() {
+  for (const input of document.querySelectorAll("input.speed-input")) {
+    input.value = speed;
+    input.setAttribute("aria-valuetext", `${speed} km/h`);
+    input.parentElement.style.setProperty("--at", (speed - input.min) / (input.max - input.min));
+  }
+  for (const el of document.querySelectorAll("[data-kmph]")) el.textContent = speed;
+}
+
+function setSpeed(v) {
+  if (v === speed || !road) return;
+  settle();
+  speed = v;
+  showSpeed();
+  judge(true);
+  countTo(count());
+  showPlace();
+  say();
+  tell();
+}
+
+async function open(id, first) {
+  settle();
+  const next = await load(id);
+  if (next === road) return;
+  const change = !!road;
+  stopDriving();
+  road = next;
+  road.lines = null;
+  for (const s of road.segments) { s.rgb = null; s.tall = undefined; }
+  const spot = road.segments.find((s) => s.chainage_start_m === FIRST_PLACE[id]) ?? shortest(road, 1)[0];
+  place = carAt = middle(spot);
+  judge(false);
   $("roadName").textContent = road.summary.route_name;
   $("roadKm").textContent = road.summary.length_km.toFixed(1);
-  $("endKm").textContent = `km ${(last().chainage_end_m / 1000).toFixed(1)}`;
-  $("unvalidated").hidden = id === "NH744";
-  $("pdf").href = `report/pdf/${id}_audit.pdf`;
+  $("endKm").textContent = km(endOf(road));
+  for (const el of document.querySelectorAll("[data-unvalidated]")) el.hidden = id === "NH744";
+  for (const el of document.querySelectorAll("[data-pdf]")) el.href = `report/pdf/${id}_audit.pdf`;
+  for (const el of document.querySelectorAll("[data-phone]")) el.href = id === "NH744" ? "mobile/" : `mobile/?route=${id}`;
   for (const b of $("roads").children) b.setAttribute("aria-pressed", b.dataset.road === id);
-  const first = road.segments.find((s) => s.chainage_start_m === FIRST_PLACE[id])
-    ?? road.segments.reduce((a, b) => (b.available_sd_m < a.available_sd_m ? b : a));
-  place = middle(first);
-  fit();
-  paint();
-}
-
-const middle = (s) => (s.chainage_start_m + s.chainage_end_m) / 2;
-const last = () => road.segments[road.segments.length - 1];
-const speed = () => Number($("speed").value);
-
-// Fit the road into the part of the map that no text covers.
-function fit() {
-  const hero = document.querySelector(".hero").getBoundingClientRect();
-  const consoleH = document.querySelector(".console").offsetHeight;
-  document.querySelector(".hero").style.setProperty("--console", `${consoleH}px`);
-  document.querySelector(".shade").style.height = `${document.querySelector(".claim p").getBoundingClientRect().bottom - hero.top + 70}px`;
-  map.invalidateSize();
-  const wide = innerWidth > 820, text = document.querySelector(".claim p").getBoundingClientRect().bottom - hero.top;
-  map.fitBounds(layers.getBounds(), {
-    animate: false,
-    paddingTopLeft: wide ? [innerWidth * 0.12, text + 6] : [26, text + 20],
-    paddingBottomRight: [wide ? innerWidth * 0.05 : 26, consoleH + 34],
+  strip.setAttribute("aria-valuemin", startOf(road));
+  strip.setAttribute("aria-valuemax", endOf(road));
+  rings.forEach((r) => r.marker.remove());
+  rings = shortest(road, 6).filter((s) => !falseAlarm(road, s)).slice(0, 4).map((s) => {
+    const at = R.pointAt(road.segments, middle(s));
+    return { at: middle(s), marker: L.marker([at.lat, at.lon], { interactive: false, keyboard: false, icon: icon("ring", "<i></i>", 24) }).addTo(map) };
   });
+  drawing.setRoad(road);
+  tell();
+  say();
+  if (change) hero.classList.add("swap");
+  setTimeout(() => hero.classList.remove("swap"), 500);
+  begin(first ? 2900 : 2100, first ? 250 : 500, change);
 }
 
-function paint() {
-  const v = speed(), km = { ssd_deficit: 0, no_overtaking: 0, overtake_ok: 0 };
-  let spots = 0, before = null;
-  road.segments.forEach((s, i) => {
-    s.now = R.statusAt(table, s.available_sd_m, v);
-    km[s.now] += (s.chainage_end_m - s.chainage_start_m) / 1000;
-    if (s.now === "ssd_deficit" && before !== s.now) spots++;
-    before = s.now;
-    road.lines[i].setStyle({ color: STATUS[s.now].color });
-  });
-  $("speedOut").textContent = `${v} km/h`;
-  $("kmph").textContent = v;
-  $("redKm").textContent = km.ssd_deficit.toFixed(1);
-  $("legend").innerHTML = Object.entries(STATUS).map(([k, s]) =>
-    `<li><b>${km[k].toFixed(1)} km</b><i style="background:${s.color}"></i>${s.label}</li>`).join("") +
-    `<li><b>${spots}</b>separate red spots</li>`;
-  showPlace();
-  document.dispatchEvent(new CustomEvent("road", { detail: { id: road.id, segments: road.segments, speed: v, stop: Math.round(R.ssd(table, v)), pass: Math.round(R.osd(table, v)) } }));
+// ---------- the opening: the road draws itself, the numbers count what has been drawn, the car drives in ----------
+
+function begin(ms, delay, fly) {
+  fit(fly);
+  const from = startOf(road), to = endOf(road), goal = place, exact = count();
+  if (still()) { setPen(Infinity); write(exact); showPlace(); moveCar(goal); hero.dataset.opening = "done"; return; }
+  setPen(from); write(count(from)); carAt = from; showPlace(); moveCar(from);
+  hero.dataset.opening = "on";
+  const parts = [
+    tween(ms, (t) => { const m = from + (to - from) * t; setPen(t === 1 ? Infinity : m); write(t === 1 ? exact : count(m)); }, { ease: (t) => 1 - (1 - t) ** 1.7, delay }),
+    tween(ms * 0.72, (t) => moveCar(from + (goal - from) * t, t < 1), { ease: inOut, delay: delay + ms * 0.42,
+      done: () => { opening = null; hero.dataset.opening = "done"; } }),
+  ];
+  opening = { finish: () => parts.forEach((p) => p.finish()) };
 }
 
-function drawStrip() {
-  const c = $("strip"), dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight, g = c.getContext("2d");
-  c.width = w * dpr; c.height = h * dpr; g.scale(dpr, dpr);
-  const start = road.segments[0].chainage_start_m, x = (m) => ((m - start) / (last().chainage_end_m - start)) * w;
-  for (const s of road.segments) {
-    g.fillStyle = x(s.chainage_start_m) <= drawn * w ? STATUS[s.now].color : "#2b3a4a";
-    const top = s.now === "ssd_deficit" ? 0 : 14; // red also stands taller, so colour is not the only sign
-    g.fillRect(x(s.chainage_start_m), top, x(s.chainage_end_m) - x(s.chainage_start_m) + 0.6, h - top);
-  }
-  g.fillStyle = "#0d141c"; g.fillRect(x(place) - 5, 0, 10, h);
-  g.fillStyle = "#fff"; g.fillRect(x(place) - 2, 0, 4, h);
+// Any use of a control ends the opening at its exact final state.
+function settle() {
+  opening?.finish();
+  opening = null;
+  counting?.finish();
 }
 
-function go(m) {
-  place = Math.min(last().chainage_end_m - 1, Math.max(road.segments[0].chainage_start_m + 1, m));
+function setPen(m) {
+  pen = drawing.upto = m;
+  drawing.draw(); drawStrip();
+  for (const r of rings) r.marker.getElement()?.classList.toggle("on", r.at <= m);
+}
+
+// ---------- the car and the place ----------
+
+let angle = 0;
+function moveCar(m, moving = false) {
+  const back = clamp(carAt - m, -1400, 1400);
+  carAt = m;
+  const at = R.pointAt(road.segments, m);
+  car.setLatLng([at.lat, at.lon]).addTo(map);
+  const want = headingAt(road, m, 110) + (moving && back > 1 ? 180 : 0), turn = ((((want - angle) % 360) + 540) % 360) - 180;
+  angle += moving ? turn * 0.25 : turn;
+  car.getElement().firstElementChild.style.transform = `rotate(${angle}deg)`;
+  const tail = moving ? clamp(m - Math.sign(-back || 1) * 1300, startOf(road), endOf(road)) : m;
+  drawing.trail = moving && pen >= m ? { from: tail, to: m } : null;
+  drawing.draw(); drawStrip();
+}
+
+function go(m, smooth = true) {
+  settle();
+  place = clamp(m, startOf(road) + 1, endOf(road) - 1);
+  glide?.stop();
+  if (smooth) {
+    const from = carAt;
+    glide = tween(clamp(Math.abs(place - from) / 18, 220, 900), (t) => moveCar(from + (place - from) * t, t < 1), { ease: inOut });
+  } else moveCar(place);
   showPlace();
 }
 
 function showPlace() {
-  const s = road.segments.find((q) => place <= q.chainage_end_m) ?? last(), v = speed();
-  const at = R.pointAt(road.segments, place), km = `km ${(s.chainage_start_m / 1000).toFixed(1)}`;
-  pin.setLatLng([at.lat, at.lon]).addTo(map);
-  drawStrip();
-  $("strip").setAttribute("aria-valuemax", last().chainage_end_m);
-  $("strip").setAttribute("aria-valuenow", Math.round(place));
-  $("strip").setAttribute("aria-valuetext", `${km}, ${STATUS[s.now].label}`);
-  $("hint").textContent = `${km}: a driver can see ${s.available_sd_m} m`;
-  const stop = Math.round(R.ssd(table, v)), pass = Math.round(R.osd(table, v)), see = s.available_sd_m;
-  $("spotKm").textContent = km;
-  $("spotText").textContent = `The road is in view for about ${see} m. At ${v} km/h, stopping takes ${stop} m and overtaking needs ${pass} m of clear road.` +
-    (see < stop ? ` Slowing to ${R.advisorySpeed(table, see)} km/h makes the stop fit.` : "");
-  drawScale(see, stop, pass);
-  $("spotNote").textContent = `Drawn to scale. ` + (s.chainage_start_m === FALSE_ALARM[road.id]
-    ? "Likely a false alarm: the ground beside this bend looks open in Street View. "
-    : "") + `Confidence in the data here: ${s.confidence}. Stopping and overtaking distances: IRC:73-2023.`;
+  const s = segmentAt(road, place), text = `${km(s.chainage_start_m)}: a driver can see ${s.available_sd_m} m`;
+  strip.setAttribute("aria-valuenow", Math.round(place));
+  strip.setAttribute("aria-valuetext", `${text}, ${STATUS[s.now].label}`);
+  $("hint").textContent = text;
+  if (showPlace.last === s && showPlace.speed === speed) return;
+  showPlace.last = s; showPlace.speed = speed;
+  document.dispatchEvent(new CustomEvent("place", { detail: { road, table, segment: s, speed } }));
 }
 
-// The road ahead of the driver, to scale. What is in view is lit; the rest is dark.
-function drawScale(see, stop, pass) {
-  const small = innerWidth <= 820, W = small ? 720 : 1600, H = small ? 330 : 300, y = 96, h = small ? 120 : 110;
-  const car = 30, full = Math.max(pass, 100) * 1.06, x = (m) => car + (Math.min(m, full) / full) * (W - car - 10);
-  const mark = (m, text, row, color) => {
-    const right = x(m) > W * 0.6;
-    return `<path d="M${car} ${y + h + 26 + row * 50}H${x(m)}" stroke="${color}" stroke-width="8"/>
-      <path d="M${x(m)} ${y - 10}V${y + h + 34 + row * 50}" stroke="${color}" stroke-width="4"/>
-      <text x="${right ? x(m) - 14 : x(m) + 14}" y="${y + h + (right ? 60 : 34) + row * 50}" text-anchor="${right ? "end" : "start"}">${text}</text>`;
+// "Drive the road": the whole road in about 45 seconds, on the map and the strip together.
+function driveOn() {
+  settle();
+  if (place >= endOf(road) - 60) go(startOf(road), false);
+  let before = null, frame;
+  const perMs = (endOf(road) - startOf(road)) / 45000;
+  const tick = (now) => {
+    if (before !== null) {
+      place = Math.min(endOf(road) - 1, place + Math.min(60, now - before) * perMs);
+      moveCar(place, true); showPlace();
+      if (place >= endOf(road) - 2) return stopDriving();
+    }
+    before = now;
+    frame = requestAnimationFrame(tick);
   };
-  const over = see >= full;
-  $("scale").innerHTML = `<svg viewBox="0 0 ${W} ${H + 46}" role="img" aria-label="In view ${see} m, to stop ${stop} m, to overtake ${pass} m">
-    <rect x="0" y="${y}" width="${W}" height="${h}" fill="#1b2733"/>
-    <rect x="0" y="${y}" width="${x(see)}" height="${h}" fill="#7f93a6"/>
-    <path d="M0 ${y + h / 2}H${W}" stroke="#fff" stroke-width="5" stroke-dasharray="34 26" opacity=".85"/>
-    <g transform="translate(${car - 26} ${y + h * 0.75 - 13})"><rect width="26" height="26" rx="6" fill="#2563eb" stroke="#fff" stroke-width="3"/></g>
-    <path d="M${x(see)} ${y - 36}V${y + h}" stroke="#142b45" stroke-width="4"/>
-    <text x="${x(see) + (x(see) > W * 0.6 ? -14 : 14)}" y="${y - 20}" text-anchor="${x(see) > W * 0.6 ? "end" : "start"}">In view: ${see} m${over ? " or more" : ""}</text>
-    ${mark(stop, `To stop: ${stop} m`, 0, "#dc2626")}${mark(pass, `To overtake: ${pass} m`, 1, "#d08700")}</svg>`;
+  frame = requestAnimationFrame(tick);
+  drive = { stop: () => cancelAnimationFrame(frame) };
+  showDrive();
+}
+function stopDriving() {
+  if (!drive) return;
+  drive.stop(); drive = null;
+  moveCar(place); showDrive();
+}
+function showDrive() {
+  $("drive").classList.toggle("on", !!drive);
+  $("driveText").textContent = drive ? "Pause" : "Drive the road";
 }
 
-const pick = (e) => {
-  const box = $("strip").getBoundingClientRect(), start = road.segments[0].chainage_start_m;
-  go(start + ((e.clientX - box.left) / box.width) * (last().chainage_end_m - start));
-};
-$("strip").addEventListener("pointerdown", (e) => { $("strip").setPointerCapture(e.pointerId); pick(e); });
-$("strip").addEventListener("pointermove", (e) => { if (e.buttons) pick(e); });
-$("strip").addEventListener("keydown", (e) => {
-  const step = { ArrowRight: 100, ArrowUp: 100, ArrowLeft: -100, ArrowDown: -100, PageUp: 1000, PageDown: -1000 }[e.key];
-  if (step) { e.preventDefault(); go(place + step); }
-});
-$("speed").addEventListener("input", paint);
+// ---------- strip ----------
+
+const across = (m) => (m - startOf(road)) / (endOf(road) - startOf(road));
+
+function drawStrip() {
+  if (!road) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), w = strip.clientWidth, h = strip.clientHeight, g = strip.getContext("2d");
+  if (strip.width !== Math.round(w * dpr) || strip.height !== Math.round(h * dpr)) { strip.width = Math.round(w * dpr); strip.height = Math.round(h * dpr); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = "#22303d"; g.fillRect(0, h - 3, w, 3);
+  const x = (m) => across(m) * w, rise = (endOf(road) - startOf(road)) * 0.05, hot = hoverAt === null ? null : segmentAt(road, hoverAt);
+  for (const s of road.segments) {
+    const up = pen === Infinity ? 1 : out(clamp((pen - s.chainage_start_m) / rise));
+    if (!up) break;
+    const tall = (h - 15 + 15 * s.tall) * up; // red also stands taller, so colour is not the only sign
+    g.globalAlpha = only && s.now !== only ? 0.18 : 1;
+    g.fillStyle = s.paint;
+    g.fillRect(x(s.chainage_start_m), h - tall, x(s.chainage_end_m) - x(s.chainage_start_m) + 0.6, tall);
+    if (s === hot) { g.globalAlpha = 0.55; g.fillStyle = "#fff"; g.fillRect(x(s.chainage_start_m) - 0.5, 0, Math.max(4, x(s.chainage_end_m) - x(s.chainage_start_m) + 1), h); }
+  }
+  g.globalAlpha = 1;
+  g.fillStyle = "#0b1118"; g.fillRect(x(carAt) - 5, 0, 10, h);
+  g.fillStyle = "#fff"; g.fillRect(x(carAt) - 2, 0, 4, h);
+}
+
+// Point at the map or the strip, and both answer.
+function hover(m, x, y) {
+  hoverAt = m;
+  const tip = $("tip"), s = m === null ? null : segmentAt(road, m);
+  drawing.hot = s;
+  tip.classList.toggle("on", !!s);
+  hero.classList.toggle("on-road", !!s);
+  if (s) {
+    const at = R.pointAt(road.segments, m);
+    ghost.setLatLng([at.lat, at.lon]).addTo(map);
+    tip.dataset.now = s.now;
+    $("tipKm").textContent = km(s.chainage_start_m);
+    $("tipSee").textContent = `${s.available_sd_m} m in view`;
+    const need = Math.round(s.now === "ssd_deficit" ? R.ssd(table, speed) : R.osd(table, speed));
+    $("tipWhy").textContent = `${STATUS[s.now].label[0].toUpperCase()}${STATUS[s.now].label.slice(1)}. ${s.now === "ssd_deficit" ? "Stopping" : "Overtaking"} needs ${need} m.`;
+    const half = tip.offsetWidth / 2 + 10;
+    tip.style.transform = `translate(${clamp(x, half, hero.clientWidth - half)}px, ${y}px) translate(-50%, -100%)`;
+  } else ghost.remove();
+  drawing.draw(); drawStrip();
+}
+
+function atPointer(e) {
+  const b = strip.getBoundingClientRect(), h = hero.getBoundingClientRect();
+  return { m: startOf(road) + clamp((e.clientX - b.left) / b.width) * (endOf(road) - startOf(road) - 1), x: e.clientX - h.left, y: b.top - h.top - 10 };
+}
+
+// ---------- layout ----------
+
+// Fit the road into the part of the map that no text covers.
+function fit(fly = false) {
+  const consoleH = document.querySelector(".console").offsetHeight, wide = innerWidth > 820;
+  hero.style.setProperty("--console", `${consoleH}px`);
+  const bottom = (el) => { let y = el.offsetHeight; while (el && el !== hero) { y += el.offsetTop; el = el.offsetParent; } return y; };
+  const claim = bottom(document.querySelector(".claim h1")), text = bottom(document.querySelector(".claim p"));
+  map.invalidateSize({ animate: false });
+  const bounds = L.latLngBounds(road.segments.flatMap((s) => s.line.map((p) => [p.lat, p.lon])));
+  const room = {
+    paddingTopLeft: wide ? [Math.max(innerWidth * 0.4, document.querySelector(".claim p").offsetWidth + 70), Math.min(claim - 30, hero.clientHeight * 0.45)] : [26, text + 26],
+    paddingBottomRight: [wide ? innerWidth * 0.06 : 26, consoleH + (wide ? 62 : 76)],
+  };
+  $("whole").classList.remove("on");
+  if (fly && !still()) map.flyToBounds(bounds, { ...room, duration: 1.7 }); else map.fitBounds(bounds, { ...room, animate: false });
+}
+
+// ---------- wiring ----------
+
+for (const input of document.querySelectorAll("input.speed-input")) input.addEventListener("input", () => setSpeed(Number(input.value)));
+document.addEventListener("set-speed", (e) => setSpeed(e.detail));
+document.addEventListener("go-to", (e) => { stopDriving(); go(e.detail); });
 $("roads").addEventListener("click", (e) => { if (e.target.dataset.road) open(e.target.dataset.road); });
+$("drive").addEventListener("click", () => (drive ? stopDriving() : driveOn()));
+$("whole").addEventListener("click", () => fit(true));
+hero.addEventListener("pointerdown", (e) => { if (e.target.closest(".console")) settle(); });
+
+strip.addEventListener("pointerdown", (e) => { if (!road) return; stopDriving(); strip.setPointerCapture(e.pointerId); const p = atPointer(e); go(p.m); hover(p.m, p.x, p.y); });
+strip.addEventListener("pointermove", (e) => { if (!road || opening) return; const p = atPointer(e); hover(p.m, p.x, p.y); if (e.buttons) go(p.m, false); });
+for (const end of ["pointerleave", "pointercancel"]) strip.addEventListener(end, () => road && hover(null));
+strip.addEventListener("pointerup", (e) => { if (e.pointerType !== "mouse") hover(null); });
+strip.addEventListener("keydown", (e) => {
+  const to = { ArrowRight: place + 100, ArrowUp: place + 100, ArrowLeft: place - 100, ArrowDown: place - 100, PageUp: place + 1000, PageDown: place - 1000, Home: 0, End: Infinity }[e.key];
+  if (to !== undefined) { e.preventDefault(); stopDriving(); go(to, false); }
+});
+
+map.on("mousemove", (e) => {
+  if (opening || !road) return;
+  const m = drawing.hit(e.containerPoint);
+  if (m !== null) hover(m, e.containerPoint.x, e.containerPoint.y - 16); else if (hoverAt !== null) hover(null);
+});
+map.on("mouseout", () => hoverAt !== null && hover(null));
+map.on("click", (e) => { const m = road && drawing.hit(e.containerPoint, 24); if (m) { stopDriving(); go(m); } });
+map.on("dblclick", (e) => { map.flyTo(e.latlng, Math.min(16, map.getZoom() + 1.5), { duration: still() ? 0 : 0.8 }); $("whole").classList.add("on"); });
+map.on("dragend", () => $("whole").classList.add("on"));
+
+// Point at a number to see only that part of the road; press to keep it.
+let kept = null;
+const pickOut = (k) => { if (only === k) return; only = drawing.only = k; drawing.draw(); drawStrip(); };
+for (const b of document.querySelectorAll("#legend button")) {
+  b.addEventListener("pointerenter", () => pickOut(b.dataset.only));
+  b.addEventListener("pointerleave", () => pickOut(kept));
+  b.addEventListener("click", () => {
+    kept = kept === b.dataset.only ? null : b.dataset.only;
+    for (const q of document.querySelectorAll("#legend button")) q.setAttribute("aria-pressed", q.dataset.only === kept);
+    pickOut(kept);
+  });
+}
+
 let wait;
-addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { fit(); showPlace(); }, 120); });
+addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { if (road) { settle(); fit(); drawStrip(); } }, 140); });
+whileSeen(hero, (seen) => { drawing.live = seen; if (seen) drawing.draw(); else stopDriving(); });
 
-await open(new URLSearchParams(location.search).get("route") === "NH183" ? "NH183" : "NH744");
-document.fonts?.ready.then(() => { fit(); });
+// The bar at the top: how far down the page, and which section.
+const links = [...document.querySelectorAll("nav.sections a")].map((a) => ({ a, el: document.querySelector(a.hash) }));
+let due = false;
+function onScroll() {
+  due = false;
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $("rail").style.transform = `scaleX(${max > 0 ? clamp(scrollY / max) : 0})`;
+  document.querySelector(".bar").classList.toggle("solid", scrollY > 40);
+  const now = links.filter(({ el }) => el.getBoundingClientRect().top < innerHeight * 0.45).pop();
+  for (const l of links) if (l === now) l.a.setAttribute("aria-current", "true"); else l.a.removeAttribute("aria-current");
+}
+addEventListener("scroll", () => { if (!due) { due = true; requestAnimationFrame(onScroll); } }, { passive: true });
+onScroll();
 
-// One opening move: the road colours in from its start.
-if (!still) {
-  const t0 = performance.now(), n = road.lines.length, lines = road.lines;
-  lines.forEach((l) => l.setStyle({ opacity: 0 }));
-  (function step(t) {
-    drawn = Math.max(0, Math.min(1, (t - t0) / 1400));
-    lines.forEach((l, i) => l.setStyle({ opacity: i / n <= drawn ? 1 : 0 }));
-    drawStrip();
-    if (drawn < 1) requestAnimationFrame(step);
-  })(t0);
+risers(); pills(); showSpeed();
+document.documentElement.classList.add("ready");
+try {
+  table = R.checkTable(await read("engine/irc_table.json"));
+  const id = new URLSearchParams(location.search).get("route") === "NH183" ? "NH183" : "NH744";
+  await Promise.all([load(id), Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1200))])]);
+  await open(id, true);
+  load(id === "NH744" ? "NH183" : "NH744").catch(() => {}); // so that switching is immediate
+} catch (error) {
+  console.error(error);
+  hero.dataset.opening = "done";
+  $("hint").textContent = "The road data did not load. Reload the page to try again.";
 }

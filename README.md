@@ -105,7 +105,7 @@ where our rule interprets the codes are in [docs/standards.md](docs/standards.md
 | [`dashboard/`](dashboard/README.md) | Streamlit map app and driver-alert simulation |
 | [`report/`](report/README.md) | PDF audit report and Street View validation |
 | [`mobile/`](mobile/README.md) | Live phone mode |
-| [`index.html`](index.html), `site/` | Front page, with a drawn driver's view of some of the worst bends. It uses the same data and status rule as the phone page |
+| [`index.html`](index.html), `site/` | Front page: the road drawn from the results, a speed slider, a drawn driver's view of some of the worst bends, and a simulated drive with warnings. It uses the same data and status rule as the phone page. Motion helpers are described at the top of `site/motion.js` |
 | [`docs/`](docs/) | Standards, evidence, idea document and pitch deck |
 | `results/` | Real engine output. `clearance_8m/` is a comparison run with a wider view at bends |
 | `sample_results/` | **Fake data** for development. Never shown while `results/` has a real road |
