@@ -7,7 +7,7 @@ IIT Madras CoERS Road Safety Hackathon 2027 · Theme 01: Safer Speeds on Rural R
 
 | What | Where |
 |---|---|
-| Demo video | **[TO FILL: video link]** |
+| Demo video | [Watch on Google Drive](https://drive.google.com/file/d/1ynosxUrpcP2uIya_xopkqBQGxjPWax-M/view?usp=sharing) |
 | Pitch deck | [docs/deck.pdf](docs/deck.pdf) |
 | Idea document | [docs/idea.pdf](docs/idea.pdf) |
 | Front page | [haridathunnithan.github.io/overtakesafe](https://haridathunnithan.github.io/overtakesafe/) |
@@ -105,7 +105,7 @@ where our rule interprets the codes are in [docs/standards.md](docs/standards.md
 | [`dashboard/`](dashboard/README.md) | Streamlit map app and driver-alert simulation |
 | [`report/`](report/README.md) | PDF audit report and Street View validation |
 | [`mobile/`](mobile/README.md) | Live phone mode |
-| [`index.html`](index.html), `site/` | Front page: the road drawn from the results, a speed slider, a drawn driver's view of some of the worst bends, and a simulated drive with warnings. It uses the same data and status rule as the phone page. Motion helpers are described at the top of `site/motion.js` |
+| [`index.html`](index.html), `site/` | Front page, animated: the road drawn from the results, a speed slider, a drawn driver's view of some of the worst bends, a drawing of how sight distance is measured, a simulated drive with warnings, the 10 worst spots, and the pages of the audit report. It uses the same data and status rule as the phone page. Motion helpers are described at the top of `site/motion.js` |
 | [`docs/`](docs/) | Standards, evidence, idea document and pitch deck |
 | `results/` | Real engine output. `clearance_8m/` is a comparison run with a wider view at bends |
 | `sample_results/` | **Fake data** for development. Never shown while `results/` has a real road |
@@ -213,6 +213,9 @@ Every crash, cost and research source is linked in [docs/evidence.md](docs/evide
 | Apache 2.0 | Streamlit, Apache Arrow (PyArrow) |
 | Matplotlib licence | Matplotlib |
 
+The typeface on the front page and dashboard is Overpass (SIL Open Font License), loaded from Google Fonts. The music in the
+demo video is ["Contemplation"](https://opengameart.org/content/contemplation-0) by Joth (CC0, public domain).
+
 ### AI credit
 
 Built by the team with help from **Claude**, an AI assistant by Anthropic. It helped write the code, and helped research, draft
@@ -300,7 +303,7 @@ This is a screening tool. An engineer must check each flagged stretch on site be
 
 ## 7. Demo and pitch links
 
-- Demo video: **[TO FILL: video link]**
+- Demo video: https://drive.google.com/file/d/1ynosxUrpcP2uIya_xopkqBQGxjPWax-M/view?usp=sharing
 - Pitch deck: [docs/deck.pdf](docs/deck.pdf)
 - Idea document: [docs/idea.pdf](docs/idea.pdf)
 - Front page: https://haridathunnithan.github.io/overtakesafe/ links to everything below.
