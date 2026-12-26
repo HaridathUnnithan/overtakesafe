@@ -86,6 +86,7 @@ function paint() {
     `<li><b>${km[k].toFixed(1)} km</b><i style="background:${s.color}"></i>${s.label}</li>`).join("") +
     `<li><b>${spots}</b>separate red spots</li>`;
   showPlace();
+  document.dispatchEvent(new CustomEvent("road", { detail: { id: road.id, segments: road.segments, speed: v, stop: Math.round(R.ssd(table, v)), pass: Math.round(R.osd(table, v)) } }));
 }
 
 function drawStrip() {
